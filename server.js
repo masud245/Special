@@ -4,10 +4,29 @@ const path = require('path');
 const crypto = require('crypto');
 
 // Literal path so Vercel bundles index.html with the function
-const page = fs.readFileSync(path.join(__dirname, 'index.html'));
+const raw = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const PORT = process.env.PORT || 3000;
+const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'studyzone-a067d';
+
+/* ---------- Two versions of the page ----------
+   1. full   : the creator site (title, logo, social tags, login, builder)
+   2. viewer : served for /?m=ID links. It has NO <title>, NO og/twitter tags,
+      NO description, NO favicon, NO logo, NO header/footer. So when the link is
+      pasted into WhatsApp / Messenger / Telegram etc. no site name or logo shows. */
+const strip = (html, tag) => html.replace(new RegExp('<!--' + tag + '_START-->[\\s\\S]*?<!--' + tag + '_END-->', 'g'), '');
+const VIEWER_HEAD =
+  '<meta name="robots" content="noindex,nofollow,noarchive">' +
+  '<meta name="referrer" content="no-referrer">' +
+  '<link rel="icon" href="data:,">';
+const fullPage = raw;
+const viewerPage = ['SITE', 'MAKE', 'CREATOR']
+  .reduce(strip, raw)
+  .replace(/<!--HEAD_START-->[\s\S]*?<!--HEAD_END-->/, VIEWER_HEAD);
+
 // Kept in memory only: cleared when the server restarts or sleeps
 const messages = new Map();
+const MAX_MESSAGES = 3000;
+const rate = new Map(); // uid -> timestamps (anti-spam only)
 
 const manifest = JSON.stringify({
   name: 'মনের বার্তা',
@@ -16,8 +35,8 @@ const manifest = JSON.stringify({
   start_url: '/',
   display: 'standalone',
   lang: 'bn',
-  background_color: '#1d2250',
-  theme_color: '#1d2250',
+  background_color: '#0f1330',
+  theme_color: '#0f1330',
   icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
 });
 
@@ -40,7 +59,7 @@ const assets = {
   '/favicon.svg': { type: 'image/svg+xml', body: FAVICON },
   '/favicon.ico': { type: 'image/svg+xml', body: FAVICON },
   '/site.webmanifest': { type: 'application/manifest+json', body: manifest },
-  '/robots.txt': { type: 'text/plain; charset=utf-8', body: 'User-agent: *\nAllow: /\n' }
+  '/robots.txt': { type: 'text/plain; charset=utf-8', body: 'User-agent: *\nAllow: /\nDisallow: /*?m=\n' }
 };
 
 const SECURITY = {
@@ -58,9 +77,74 @@ function send(res, code, data) {
   res.end(JSON.stringify(data));
 }
 
+/* ---------- Firebase ID-token verification (no extra packages) ---------- */
+let certs = null;
+let certsExp = 0;
+async function getCerts() {
+  if (certs && Date.now() < certsExp) return certs;
+  const r = await fetch('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com');
+  if (!r.ok) throw new Error('certs unavailable');
+  const m = /max-age=(\d+)/.exec(r.headers.get('cache-control') || '');
+  certs = await r.json();
+  certsExp = Date.now() + (m ? Number(m[1]) : 3600) * 1000;
+  return certs;
+}
+const b64json = (s) => JSON.parse(Buffer.from(s, 'base64url').toString('utf8'));
+
+async function verifyToken(token) {
+  const parts = String(token).split('.');
+  if (parts.length !== 3) throw new Error('bad token');
+  const header = b64json(parts[0]);
+  const payload = b64json(parts[1]);
+  if (header.alg !== 'RS256') throw new Error('bad alg');
+  const cert = (await getCerts())[header.kid];
+  if (!cert) throw new Error('unknown key');
+  const ok = crypto.createVerify('RSA-SHA256')
+    .update(parts[0] + '.' + parts[1])
+    .verify(cert, Buffer.from(parts[2], 'base64url'));
+  const now = Math.floor(Date.now() / 1000);
+  if (!ok ||
+      payload.aud !== PROJECT_ID ||
+      payload.iss !== 'https://securetoken.google.com/' + PROJECT_ID ||
+      !payload.sub || payload.exp <= now || payload.iat > now + 300 ||
+      !payload.firebase || payload.firebase.sign_in_provider !== 'google.com') {
+    throw new Error('invalid token');
+  }
+  return { uid: payload.sub, name: payload.name || '', email: payload.email || '' };
+}
+
+async function authUser(req) {
+  const h = req.headers.authorization || '';
+  if (!h.startsWith('Bearer ')) return null;
+  try { return await verifyToken(h.slice(7)); } catch (e) { return null; }
+}
+
+function tooFast(uid) {
+  const now = Date.now();
+  const list = (rate.get(uid) || []).filter((t) => now - t < 60000);
+  if (list.length >= 12) { rate.set(uid, list); return true; }
+  list.push(now);
+  rate.set(uid, list);
+  if (rate.size > 5000) rate.delete(rate.keys().next().value);
+  return false;
+}
+
+async function readJson(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 2e6) { const e = new Error('too large'); e.code = 413; throw e; }
+    chunks.push(chunk);
+  }
+  try { return JSON.parse(Buffer.concat(chunks).toString()); }
+  catch (e) { const err = new Error('bad json'); err.code = 400; throw err; }
+}
+
 http.createServer(async (req, res) => {
   try {
-    const url = req.url.split('?')[0];
+    const u = new URL(req.url, 'http://localhost');
+    const url = u.pathname;
 
     if (req.method === 'GET' && url === '/healthz') return send(res, 200, { ok: true });
 
@@ -70,20 +154,16 @@ http.createServer(async (req, res) => {
       return res.end(a.body);
     }
 
+    // Create a message — login required
     if (req.method === 'POST' && url === '/api/messages') {
-      const chunks = [];
-      let size = 0;
-      for await (const chunk of req) {
-        size += chunk.length;
-        if (size > 2e6) return send(res, 413, { error: 'too large' });
-        chunks.push(chunk);
-      }
-      const body = JSON.parse(Buffer.concat(chunks).toString());
-      const id = crypto.randomBytes(6).toString('base64url');
+      const user = await authUser(req);
+      if (!user) return send(res, 401, { error: 'login required' });
+      if (tooFast(user.uid)) return send(res, 429, { error: 'slow down' });
+      let body;
+      try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
       const doc = {};
-      for (const key of ['n', 'm', 't', 'f']) {
-        doc[key] = String(body[key] || '').slice(0, 600);
-      }
+      for (const key of ['n', 'm', 't', 'f']) doc[key] = String(body[key] || '').slice(0, 600);
+      if (!doc.n.trim() || !doc.m.trim()) return send(res, 400, { error: 'name and message required' });
       for (const key of ['bg', 'fg', 'nc']) {
         const v = String(body[key] || '');
         doc[key] = COLOR.test(v) ? v : '';
@@ -92,18 +172,63 @@ http.createServer(async (req, res) => {
       doc.a = ANIMS.includes(body.a) ? body.a : 'heart';
       doc.s = body.s ? 1 : 0;
       doc.p = String(body.p || '').startsWith('data:image/jpeg;base64,') ? body.p : '';
+      const now = Date.now();
+      const unlock = Number(body.u);
+      doc.u = Number.isFinite(unlock) && unlock > now && unlock < now + 366 * 864e5 ? Math.floor(unlock) : 0;
+      doc.o = user.uid; // owner
+      doc.c = now;      // created
+      doc.v = 0;        // views
+      const id = crypto.randomBytes(6).toString('base64url');
       messages.set(id, doc);
-      if (messages.size > 100) messages.delete(messages.keys().next().value);
+      if (messages.size > MAX_MESSAGES) messages.delete(messages.keys().next().value);
       return send(res, 201, { id });
     }
 
-    if (req.method === 'GET' && url.startsWith('/api/messages/')) {
-      const doc = messages.get(url.split('/').pop());
-      return doc ? send(res, 200, doc) : send(res, 404, { error: 'not found' });
+    // My messages — login required
+    if (req.method === 'GET' && url === '/api/my') {
+      const user = await authUser(req);
+      if (!user) return send(res, 401, { error: 'login required' });
+      const list = [];
+      for (const [id, d] of messages) {
+        if (d.o === user.uid) list.push({ id, n: d.n, t: d.t, c: d.c, v: d.v, u: d.u, s: d.s, p: d.p ? 1 : 0 });
+      }
+      list.sort((a, b) => b.c - a.c);
+      return send(res, 200, { items: list });
     }
 
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...SECURITY });
-    res.end(page);
+    // Delete my message — login required
+    if (req.method === 'DELETE' && url.startsWith('/api/messages/')) {
+      const user = await authUser(req);
+      if (!user) return send(res, 401, { error: 'login required' });
+      const id = url.split('/').pop();
+      const d = messages.get(id);
+      if (!d || d.o !== user.uid) return send(res, 404, { error: 'not found' });
+      messages.delete(id);
+      return send(res, 200, { ok: true });
+    }
+
+    // Read a message — public, the receiver does NOT need to log in
+    if (req.method === 'GET' && url.startsWith('/api/messages/')) {
+      const d = messages.get(url.split('/').pop());
+      if (!d) return send(res, 404, { error: 'not found' });
+      const now = Date.now();
+      if (d.u && d.u > now) {
+        return send(res, 200, { locked: 1, u: d.u, now, n: d.n, bg: d.bg, fg: d.fg, nc: d.nc, font: d.font, a: d.a });
+      }
+      d.v++;
+      const { o, v, c, ...pub } = d;
+      return send(res, 200, pub);
+    }
+
+    // Pages
+    const isViewer = u.searchParams.has('m');
+    const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...SECURITY };
+    if (isViewer) {
+      headers['Referrer-Policy'] = 'no-referrer';
+      headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive';
+    }
+    res.writeHead(200, headers);
+    res.end(isViewer ? viewerPage : fullPage);
   } catch (err) {
     console.error(err.message);
     send(res, 500, { error: 'server error' });
