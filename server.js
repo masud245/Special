@@ -70,7 +70,7 @@ const SECURITY = {
 
 const COLOR = /^#[0-9a-f]{6}$/i;
 const FONTS = ['Hind Siliguri', 'Galada', 'Atma', 'Tiro Bangla'];
-const ANIMS = ['heart', 'balloon', 'flower', 'star', 'party'];
+const ANIMS = ['heart', 'balloon', 'flower', 'star', 'party', 'fireworks', 'petals', 'snow', 'fireflies', 'aurora'];
 
 function send(res, code, data) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY });
@@ -175,6 +175,8 @@ http.createServer(async (req, res) => {
       const now = Date.now();
       const unlock = Number(body.u);
       doc.u = Number.isFinite(unlock) && unlock > now && unlock < now + 366 * 864e5 ? Math.floor(unlock) : 0;
+      // k: 1 = show countdown while locked (default), 0 = hide countdown, message simply opens at the set time
+      doc.k = (body.k === 0 || body.k === false || body.k === '0') ? 0 : 1;
       doc.o = user.uid; // owner
       doc.c = now;      // created
       doc.v = 0;        // views
@@ -190,7 +192,7 @@ http.createServer(async (req, res) => {
       if (!user) return send(res, 401, { error: 'login required' });
       const list = [];
       for (const [id, d] of messages) {
-        if (d.o === user.uid) list.push({ id, n: d.n, t: d.t, c: d.c, v: d.v, u: d.u, s: d.s, p: d.p ? 1 : 0 });
+        if (d.o === user.uid) list.push({ id, n: d.n, t: d.t, c: d.c, v: d.v, u: d.u, k: d.k === 0 ? 0 : 1, s: d.s, p: d.p ? 1 : 0 });
       }
       list.sort((a, b) => b.c - a.c);
       return send(res, 200, { items: list });
@@ -213,7 +215,7 @@ http.createServer(async (req, res) => {
       if (!d) return send(res, 404, { error: 'not found' });
       const now = Date.now();
       if (d.u && d.u > now) {
-        return send(res, 200, { locked: 1, u: d.u, now, n: d.n, bg: d.bg, fg: d.fg, nc: d.nc, font: d.font, a: d.a });
+        return send(res, 200, { locked: 1, u: d.u, k: d.k === 0 ? 0 : 1, now, n: d.n, bg: d.bg, fg: d.fg, nc: d.nc, font: d.font, a: d.a });
       }
       d.v++;
       const { o, v, c, ...pub } = d;

@@ -141,10 +141,27 @@ footer p{margin:2px 0;color:var(--mut)}
 .tm b{display:block;font-size:2rem;line-height:1.2}
 .tm small{font-size:.8rem;opacity:.8}
 
+/* High-graphics scenes */
+#aur{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;filter:blur(38px) saturate(1.4);opacity:.8}
+#aur i{position:absolute;left:-25%;width:150%;height:42%;border-radius:50%;mix-blend-mode:screen;animation:aur 14s ease-in-out infinite alternate}
+#aur i:nth-child(1){top:-8%;background:linear-gradient(90deg,transparent,rgba(44,255,154,.6),rgba(53,167,255,.5),transparent)}
+#aur i:nth-child(2){top:12%;background:linear-gradient(90deg,transparent,rgba(179,136,255,.6),rgba(255,122,168,.5),transparent);animation-duration:19s;animation-delay:-6s}
+#aur i:nth-child(3){top:30%;background:linear-gradient(90deg,transparent,rgba(127,216,255,.45),rgba(138,255,193,.45),transparent);animation-duration:23s;animation-delay:-11s}
+@keyframes aur{0%{transform:translateX(-10%) skewY(-6deg) scaleY(.8)}100%{transform:translateX(10%) skewY(6deg) scaleY(1.25)}}
+#view.hg #name{text-shadow:0 0 16px currentColor,0 0 44px color-mix(in srgb,currentColor 55%,transparent)}
+#view.hg #pic{animation:rise 1.4s ease both,glowpic 4s ease-in-out 1.4s infinite alternate}
+@keyframes glowpic{from{box-shadow:0 14px 40px rgba(0,0,0,.3),0 0 0 rgba(255,255,255,0)}to{box-shadow:0 14px 50px rgba(0,0,0,.35),0 0 46px rgba(255,255,255,.35)}}
+
 /* Special message: sealed envelope gate */
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:14px;background:rgba(255,200,87,.1);border:1px dashed rgba(255,200,87,.5);cursor:pointer;font-weight:500}
 .chk input{width:22px;height:22px;flex:none;margin-top:4px;padding:0;accent-color:#ffc857}
 .chk small{display:block;font-weight:400;opacity:.8;font-size:.88rem;line-height:1.5}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer;font-weight:500}
+.sw small{display:block;font-weight:400;opacity:.8;font-size:.88rem;line-height:1.5}
+.sw input{-webkit-appearance:none;appearance:none;flex:none;width:54px;height:30px;margin:0;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.25);position:relative;cursor:pointer;transition:background .2s}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:linear-gradient(135deg,#ffd978,#ff9f5a)}
+.sw input:checked::after{transform:translateX(24px)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 #gate{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center;
  background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--a) 30%,transparent),transparent 62%),var(--b);color:var(--f);transition:opacity .8s}
@@ -261,6 +278,11 @@ footer p{margin:2px 0;color:var(--mut)}
      <option value="#4b1d7a,#ffffff,#ffe14d,Galada,party">উৎসব</option>
      <option value="#0b3d2e,#f4fff8,#f5c542,Tiro Bangla,star">ঈদের চাঁদ</option>
      <option value="#06283d,#e6f7ff,#4fd1c5,Hind Siliguri,star">সমুদ্র নীল</option>
+     <option value="#0a0a1f,#fdf6ff,#ffc857,Galada,fireworks">🎆 আতশবাজির রাত</option>
+     <option value="#fff0f5,#5a1636,#d6246e,Tiro Bangla,petals">🌸 পাপড়ি বৃষ্টি</option>
+     <option value="#0b1d3a,#eef6ff,#9fd8ff,Atma,snow">❄️ তুষারপাত</option>
+     <option value="#06120c,#f1fff2,#d9ff7a,Tiro Bangla,fireflies">✨ জোনাকির রাত</option>
+     <option value="#050818,#eaf6ff,#7fffd4,Hind Siliguri,aurora">🌌 অরোরা আলো</option>
      <option value="#3a1c0b,#fff4e6,#ffb347,Galada,heart">সোনালি সন্ধ্যা</option>
      <option value="#fff8f0,#7a0c1c,#d4141f,Atma,flower">শুভ নববর্ষ</option>
     </select>
@@ -289,10 +311,16 @@ footer p{margin:2px 0;color:var(--mut)}
      <option value="flower">ফুল 🌸</option>
      <option value="star">তারা ⭐</option>
      <option value="party">পার্টি 🎉</option>
+     <option value="fireworks">আতশবাজি 🎆 (হাই-গ্রাফিক্স)</option>
+     <option value="petals">পাপড়ি বৃষ্টি 🌸 (হাই-গ্রাফিক্স)</option>
+     <option value="snow">তুষারপাত ❄️ (হাই-গ্রাফিক্স)</option>
+     <option value="fireflies">জোনাকি ✨ (হাই-গ্রাফিক্স)</option>
+     <option value="aurora">অরোরা 🌌 (হাই-গ্রাফিক্স)</option>
     </select>
     <label for="when">⏰ নির্দিষ্ট সময়ে খুলবে (ইচ্ছা হলে)</label>
     <input id="when" type="datetime-local">
     <p class="fine">এই সময়ের আগে লিঙ্কে ঢুকলে কাউন্টডাউন দেখা যাবে। জন্মদিনের সারপ্রাইজের জন্য দারুণ।</p>
+    <label class="sw" id="cdw" for="cd" hidden><span>⏳ কাউন্টডাউন দেখাবে<small id="cdt"></small></span><input type="checkbox" id="cd" checked></label>
     <label class="chk" for="special"><input type="checkbox" id="special"><span>💌 বিশেষ বার্তা<small>যাকে পাঠাবে সে লিঙ্কে ক্লিক করলে আগে একটি সিল করা খাম দেখবে। "মেসেজ খুলুন" চাপলে খাম খুলবে, আতশবাজি আর অ্যানিমেশনের সঙ্গে বার্তা ফুটে উঠবে।</small></span></label>
     <button type="button" class="btn" id="go">লিঙ্ক তৈরি করো</button>
     <p id="note" role="status"></p>
@@ -338,7 +366,8 @@ footer p{margin:2px 0;color:var(--mut)}
     <div class="tile"><div class="ic">⏰</div><h3>নির্দিষ্ট সময়ে খোলা</h3><p>সময় ঠিক করে দাও, তার আগে কাউন্টডাউন দেখা যাবে।</p></div>
     <div class="tile"><div class="ic">📊</div><h3>কতবার দেখা হলো</h3><p>"আমার বার্তা" পেজে প্রতিটি বার্তার ভিউ দেখো।</p></div>
     <div class="tile"><div class="ic">🎬</div><h3>অ্যানিমেটেড বার্তা</h3><p>শব্দ একে একে ফুটে ওঠে, সঙ্গে ভেসে ওঠে হৃদয়, বেলুন বা তারা।</p></div>
-    <div class="tile"><div class="ic">🅰️</div><h3>সুন্দর বাংলা ফন্ট</h3><p>চার ধরনের বাংলা ফন্ট আর ১০টি থিম থেকে বেছে নাও।</p></div>
+    <div class="tile"><div class="ic">🅰️</div><h3>সুন্দর বাংলা ফন্ট</h3><p>চার ধরনের বাংলা ফন্ট আর ১৫টি থিম থেকে বেছে নাও।</p></div>
+    <div class="tile"><div class="ic">🎆</div><h3>হাই-গ্রাফিক্স অ্যানিমেশন</h3><p>আতশবাজি, পাপড়ি বৃষ্টি, তুষারপাত, জোনাকি আর অরোরার আলো — সিনেমাটিক ইফেক্টে বার্তা।</p></div>
     <div class="tile"><div class="ic">📱</div><h3>সব ডিভাইসে ঠিকঠাক</h3><p>ফোন, ট্যাবলেট বা কম্পিউটার — সবখানে সুন্দরভাবে দেখা যায়।</p></div>
    </div>
   </section>
@@ -350,7 +379,7 @@ footer p{margin:2px 0;color:var(--mut)}
   <div class="tm" id="tm">
    <div><b>০</b><small>দিন</small></div><div><b>০</b><small>ঘণ্টা</small></div><div><b>০</b><small>মিনিট</small></div><div><b>০</b><small>সেকেন্ড</small></div>
   </div>
-  <p class="fine" style="color:inherit;opacity:.8;margin-top:22px">সময় হলে বার্তাটি নিজে থেকেই খুলে যাবে।</p>
+  <p class="fine" id="wnote" style="color:inherit;opacity:.8;margin-top:22px">সময় হলে বার্তাটি নিজে থেকেই খুলে যাবে।</p>
  </section>
 
  <section id="gate" hidden aria-live="polite">
@@ -386,6 +415,7 @@ footer p{margin:2px 0;color:var(--mut)}
  <p>&copy; <span id="yr">2026</span> মনের বার্তা। সর্বস্বত্ব সংরক্ষিত।</p>
 </footer>
 <!--SITE_END-->
+<div id="aur" hidden aria-hidden="true"><i></i><i></i><i></i></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <!-- ================= Core: message viewer, effects, page navigation ================= -->
@@ -398,14 +428,16 @@ function decode(s){
   const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/'));
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
 }
-const THEMES={heart:['❤️','💕'],balloon:['🎈'],flower:['🌸','🌺','🌼'],star:['⭐','✨'],party:['🎉','🎊','🥳']};
+const THEMES={heart:['❤️','💕'],balloon:['🎈'],flower:['🌸','🌺','🌼'],star:['⭐','✨'],party:['🎉','🎊','🥳'],
+  fireworks:['✨','🎆'],petals:['🌸'],snow:['❄️'],fireflies:['✨'],aurora:['⭐','✨']};
+const HG=['fireworks','petals','snow','fireflies','aurora'];
 const FONTS=['Hind Siliguri','Galada','Atma','Tiro Bangla'];
 const COLOR=/^#[0-9a-f]{6}$/i;
 const bn=n=>Number(n).toLocaleString('bn-BD');
 
 /* ---------- Effects engine (fireworks, sparkles, emoji confetti) ---------- */
 const cv=$('fx'),cx=cv.getContext('2d');
-let P=[],raf=0,amb=false,DPR=1;
+let P=[],raf=0,amb=false,DPR=1,hg='',fc=0;
 function fit(){DPR=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR}
 addEventListener('resize',fit);fit();
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -429,10 +461,26 @@ function startFx(){if(!raf)raf=requestAnimationFrame(loop)}
 function loop(){
   cx.clearRect(0,0,cv.width,cv.height);
   if(amb)twinkle();
+  if(hg)scene();
   P=P.filter(p=>p.l>0&&p.y<cv.height+60);
   for(const p of P){
     p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=p.d;p.vy*=p.d;p.l--;
-    if(p.k==='s'){
+    if(p.k==='p'){
+      p.x+=Math.sin(p.l/30+p.ph)*.9*DPR;p.a+=p.w;
+      cx.globalCompositeOperation='source-over';cx.shadowBlur=0;cx.globalAlpha=.9;cx.fillStyle=p.c;
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.scale(1,.3+.7*Math.abs(Math.sin(p.l/25+p.ph)));
+      cx.beginPath();cx.ellipse(0,0,p.r,p.r*.55,0,0,6.283);cx.fill();cx.restore();
+    }else if(p.k==='n'){
+      p.x+=Math.sin(p.l/40+p.ph)*.5*DPR;
+      cx.globalCompositeOperation='source-over';cx.globalAlpha=.85;cx.fillStyle=p.c;cx.shadowColor='#bfe6ff';cx.shadowBlur=4*DPR;
+      cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill();
+    }else if(p.k==='f'){
+      p.vx=Math.max(-.7*DPR,Math.min(.7*DPR,p.vx+rnd(-.03,.03)*DPR));p.vy=Math.max(-.7*DPR,Math.min(.7*DPR,p.vy+rnd(-.03,.03)*DPR));
+      if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;
+      cx.globalCompositeOperation='lighter';cx.fillStyle=p.c;cx.shadowColor=p.c;cx.shadowBlur=16*DPR;
+      cx.globalAlpha=Math.max(0,Math.min(1,p.l/80,(p.m-p.l)/80))*(.55+.45*Math.sin(p.l/14+p.ph));
+      cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill();
+    }else if(p.k==='s'){
       cx.globalCompositeOperation='lighter';
       cx.globalAlpha=Math.max(0,p.l/p.m);cx.fillStyle=p.c;
       cx.shadowColor=p.c;cx.shadowBlur=10*DPR;
@@ -444,10 +492,34 @@ function loop(){
     }
   }
   cx.globalAlpha=1;cx.shadowBlur=0;cx.globalCompositeOperation='source-over';
-  raf=(P.length||amb)?requestAnimationFrame(loop):0;
+  raf=(P.length||amb||hg)?requestAnimationFrame(loop):0;
+}
+function scene(){
+  fc++;
+  if(P.length>320)return;
+  const W=cv.width,Ht=cv.height,pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(hg==='fireworks'){
+    if(fc%55===0)firework(rnd(.12,.88)*W,rnd(.1,.5)*Ht,'#ffc857');
+    twinkle();
+  }else if(hg==='petals'){
+    if(fc%6===0)P.push({k:'p',x:rnd(-.1,1.1)*W,y:-30*DPR,vx:rnd(.3,1.2)*DPR,vy:rnd(1,2.4)*DPR,g:0,d:1,l:900,m:900,r:rnd(7,14)*DPR,a:rnd(0,6),w:rnd(-.05,.05),ph:rnd(0,6),c:pick(['#ffb7c9','#ff8fab','#ffe0ec','#ffffff'])});
+  }else if(hg==='snow'){
+    if(fc%3===0)P.push({k:'n',x:rnd(0,W),y:-10*DPR,vx:0,vy:rnd(.8,2.2)*DPR,g:0,d:1,l:1400,m:1400,r:rnd(1.5,4.2)*DPR,ph:rnd(0,6),c:'#ffffff'});
+  }else if(hg==='fireflies'){
+    if(fc%10===0&&P.filter(p=>p.k==='f').length<45)P.push({k:'f',x:rnd(0,W),y:rnd(.2,1)*Ht,vx:rnd(-.4,.4)*DPR,vy:rnd(-.4,.4)*DPR,g:0,d:1,l:rnd(500,900),m:900,r:rnd(2,4.5)*DPR,ph:rnd(0,6),c:pick(['#fff6a8','#b6ffb0','#ffd27a'])});
+  }else if(hg==='aurora'){
+    twinkle();twinkle();
+  }
+}
+function startScene(a){
+  if(!HG.includes(a)||REDUCED)return;
+  hg=a;fc=0;$('view').classList.add('hg');
+  if(a==='aurora')$('aur').hidden=false;
+  startFx();
 }
 function floaters(data){
-  for(let i=0;i<24;i++){
+  const N=HG.includes(data.a)?8:24;
+  for(let i=0;i<N;i++){
     const h=document.createElement('div');
     h.className='h';const set=THEMES[data.a]||THEMES.heart;h.textContent=set[i%set.length];
     h.style.cssText=`left:${Math.random()*95}%;font-size:${14+Math.random()*22}px;animation-duration:${6+Math.random()*7}s;animation-delay:${Math.random()*6}s`;
@@ -455,7 +527,7 @@ function floaters(data){
   }
 }
 let cur=null,timers=[],tick=0;
-function stopGate(){timers.forEach(clearTimeout);timers=[];clearInterval(tick);amb=false;P=[];$('gate').hidden=true;$('gate').className='';$('env').className='env';$('open').disabled=false}
+function stopGate(){timers.forEach(clearTimeout);timers=[];clearInterval(tick);amb=false;P=[];hg='';$('aur').hidden=true;$('view').classList.remove('hg');$('gate').hidden=true;$('gate').className='';$('env').className='env';$('open').disabled=false}
 $('open').onclick=()=>{
   if(!cur)return;
   const data=cur,nc=COLOR.test(data.nc)?data.nc:'#ffc857',later=(f,t)=>timers.push(setTimeout(f,t));
@@ -463,17 +535,17 @@ $('open').onclick=()=>{
   const boom=()=>firework(rnd(.15,.85)*cv.width,rnd(.12,.5)*cv.height,nc);
   if(!REDUCED){later(boom,650);later(boom,950);later(boom,1250);later(boom,1550);later(boom,2200);later(boom,2700)}
   later(()=>$('gate').classList.add('out'),1900);
-  later(()=>{$('view').hidden=false;scrollTo(0,0);floaters(data);if(!REDUCED)confetti(THEMES[data.a]||THEMES.heart)},2000);
+  later(()=>{$('view').hidden=false;scrollTo(0,0);floaters(data);startScene(data.a);if(!REDUCED)confetti(THEMES[data.a]||THEMES.heart)},2000);
   later(()=>{$('gate').hidden=true;amb=false},2800);
 };
 
 function countdown(data){
   const off=(data.now||Date.now())-Date.now();
-  const boxes=document.querySelectorAll('#tm b');
+  const boxes=document.querySelectorAll('#tm b'),show=data.k!==0;
   const t=()=>{
     const s=Math.max(0,Math.floor((data.u-(Date.now()+off))/1000));
     if(s<=0){clearInterval(tick);timers.push(setTimeout(render,1500));return}
-    [Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].forEach((v,i)=>boxes[i].textContent=bn(v));
+    if(show)[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].forEach((v,i)=>boxes[i].textContent=bn(v));
   };
   t();tick=setInterval(t,1000);
 }
@@ -512,6 +584,8 @@ async function render(){
   if(locked){
     $('wname').textContent=String(data.n);
     $('wname').style.color=COLOR.test(data.nc)?data.nc:'';
+    $('tm').hidden=data.k===0;
+    $('wnote').textContent=data.k===0?'নির্দিষ্ট সময়ে বার্তাটি নিজে থেকেই ফুটে উঠবে।':'সময় হলে বার্তাটি নিজে থেকেই খুলে যাবে।';
     countdown(data);
     return;
   }
@@ -533,7 +607,7 @@ async function render(){
     S.fontFamily=f;
     $('gname').textContent=String(data.n);
     g.hidden=false;amb=!REDUCED;startFx();
-  } else floaters(data);
+  } else {floaters(data);startScene(data.a)}
 }
 
 /* ---------- Page navigation (creator site) ---------- */
@@ -639,6 +713,13 @@ $('theme').onchange=()=>{
 };
 $('text').oninput=()=>{$('cc').textContent=bn($('text').value.length)};
 (function(){const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);$('when').min=d.toISOString().slice(0,16)})();
+function syncCd(){
+  $('cdw').hidden=!$('when').value;
+  $('cdt').textContent=$('cd').checked
+    ?'অন: লিঙ্কে ঢুকলে সময় পর্যন্ত কাউন্টডাউন চলবে।'
+    :'অফ: কাউন্টডাউন দেখা যাবে না, ঠিক ওই সময়ে বার্তা ফুটে উঠবে।';
+}
+$('when').addEventListener('input',syncCd);$('when').addEventListener('change',syncCd);$('cd').addEventListener('change',syncCd);syncCd();
 
 async function shrink(file){
   const img=await createImageBitmap(file);
@@ -666,7 +747,7 @@ $('go').onclick=async()=>{
     const file=$('photo').files[0];
     const body={n,m,t:$('title').value.trim(),f:$('from').value.trim(),a:$('anim').value,
       bg:$('bg').value,fg:$('fg').value,nc:$('nc').value,font:$('font').value,
-      p:file?await shrink(file):'',s:$('special').checked?1:0,u};
+      p:file?await shrink(file):'',s:$('special').checked?1:0,u,k:$('cd').checked?1:0};
     const r=await fetch('/api/messages',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(body)});
     if(r.status===401){$('note').textContent='লগইন সেশন শেষ হয়েছে। লগআউট করে আবার লগইন করো।';$('go').disabled=false;return}
     if(r.status===429){$('note').textContent='একটু ধীরে! এক মিনিট পরে আবার চেষ্টা করো।';$('go').disabled=false;return}
@@ -712,7 +793,7 @@ function row(it){
   const b=document.createElement('b');b.textContent=(it.t?it.t+' — ':'')+it.n;
   const s=document.createElement('small');
   let txt='📅 '+new Date(it.c).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})+' • 👁 '+bn(it.v)+' বার দেখা হয়েছে';
-  if(it.u&&it.u>Date.now())txt+=' • ⏰ '+new Date(it.u).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'-এ খুলবে';
+  if(it.u&&it.u>Date.now())txt+=' • ⏰ '+new Date(it.u).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'-এ খুলবে'+(it.k===0?' (কাউন্টডাউন অফ)':'');
   if(it.s)txt+=' • 💌 বিশেষ';
   s.textContent=txt;info.append(b,s);
   const ac=document.createElement('div');ac.className='ac';
