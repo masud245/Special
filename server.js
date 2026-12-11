@@ -90,6 +90,7 @@ http.createServer(async (req, res) => {
       }
       doc.font = FONTS.includes(body.font) ? body.font : '';
       doc.a = ANIMS.includes(body.a) ? body.a : 'heart';
+      doc.s = body.s ? 1 : 0;
       doc.p = String(body.p || '').startsWith('data:image/jpeg;base64,') ? body.p : '';
       messages.set(id, doc);
       if (messages.size > 100) messages.delete(messages.keys().next().value);
