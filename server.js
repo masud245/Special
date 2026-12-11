@@ -3,8 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const read = f => fs.readFileSync(path.join(__dirname, f));
-const page = read('index.html');
+// Literal path so Vercel bundles index.html with the function
+const page = fs.readFileSync(path.join(__dirname, 'index.html'));
 const PORT = process.env.PORT || 3000;
 // Kept in memory only: cleared when the server restarts or sleeps
 const messages = new Map();
@@ -21,11 +21,24 @@ const manifest = JSON.stringify({
   icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
 });
 
+// Logo and favicon are embedded here so they never depend on extra files at deploy time
+const GRAD = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7aa8"/><stop offset="1" stop-color="#ffc857"/></linearGradient></defs>';
+const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="মনের বার্তা">' + GRAD +
+  '<rect width="64" height="64" rx="16" fill="#1d2250"/>' +
+  '<rect x="11" y="21" width="40" height="28" rx="5" fill="none" stroke="url(#g)" stroke-width="3.5"/>' +
+  '<path d="M13 24 L31 38 L49 24" fill="none" stroke="url(#g)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<path d="M47 27c-5.500-3.800-8.500-6.500-8.500-9.800a5 5 0 0 1 8.500-3.300 5 5 0 0 1 8.500 3.300c0 3.300-3 6-8.500 9.800z" fill="#ff7aa8" stroke="#1d2250" stroke-width="2.500" stroke-linejoin="round"/></svg>';
+const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + GRAD +
+  '<rect width="64" height="64" rx="14" fill="#1d2250"/>' +
+  '<rect x="9" y="20" width="42" height="30" rx="6" fill="none" stroke="url(#g)" stroke-width="5"/>' +
+  '<path d="M12 24 L30 38 L48 24" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<path d="M46 28c-6-4-9-7-9-10.500a5.500 5.500 0 0 1 9-3.500 5.500 5.500 0 0 1 9 3.500c0 3.500-3 6.500-9 10.500z" fill="#ff7aa8" stroke="#1d2250" stroke-width="3" stroke-linejoin="round"/></svg>';
+
 // Static assets served from memory
 const assets = {
-  '/logo.svg': { type: 'image/svg+xml', body: read('logo.svg') },
-  '/favicon.svg': { type: 'image/svg+xml', body: read('favicon.svg') },
-  '/favicon.ico': { type: 'image/svg+xml', body: read('favicon.svg') },
+  '/logo.svg': { type: 'image/svg+xml', body: LOGO },
+  '/favicon.svg': { type: 'image/svg+xml', body: FAVICON },
+  '/favicon.ico': { type: 'image/svg+xml', body: FAVICON },
   '/site.webmanifest': { type: 'application/manifest+json', body: manifest },
   '/robots.txt': { type: 'text/plain; charset=utf-8', body: 'User-agent: *\nAllow: /\n' }
 };
