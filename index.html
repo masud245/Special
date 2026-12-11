@@ -110,7 +110,7 @@ footer p{margin:2px 0;opacity:.75}
 </head>
 <body>
 <header class="site">
- <a class="brand" href="/" aria-label="মনের বার্তা — হোম">
+ <a class="brand" id="brand" href="/" aria-label="মনের বার্তা — হোম">
   <img src="/logo.svg" alt="" width="42" height="42">
   <span>মনের বার্তা</span>
  </a>
@@ -204,11 +204,10 @@ footer p{margin:2px 0;opacity:.75}
   <h1 id="name"></h1>
   <p id="msg"></p>
   <p id="vfrom"></p>
-  <a class="cta" href="/">তুমিও একটি বার্তা বানাও</a>
  </section>
 </main>
 
-<footer>
+<footer id="foot">
  <div class="fb"><img src="/logo.svg" alt="" width="26" height="26">মনের বার্তা</div>
  <p>প্রিয়জনের জন্য ভালোবাসা দিয়ে তৈরি।</p>
  <p>&copy; <span id="yr">2026</span> মনের বার্তা। সর্বস্বত্ব সংরক্ষিত।</p>
@@ -240,6 +239,10 @@ async function render(){
   }catch(e){ data={n:'দুঃখিত',m:'বার্তাটি আনা গেল না। একটু পরে আবার চেষ্টা করো।'}; }
   $('make').hidden=!!data; $('view').hidden=!data;
   $('nav').hidden=!!data;
+  $('foot').hidden=!!data;
+  // Viewer mode: logo stays, but it is no longer a link back to the creator page
+  if(data){ $('brand').removeAttribute('href'); $('brand').style.cursor='default'; }
+  else { $('brand').setAttribute('href','/'); $('brand').style.cursor=''; }
   document.querySelectorAll('.h').forEach(h=>h.remove());
   if(!data){
     document.body.style.background=''; document.body.style.color=''; document.title='মনের বার্তা — প্রিয়জনের জন্য সুন্দর অ্যানিমেটেড বার্তা';
