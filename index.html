@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>তোমার জন্য একটি বার্তা</title>
+<link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;overflow-x:hidden;
+ background:#1d2250;color:#fdf6ff;font:18px/1.7 'Hind Siliguri',sans-serif}
+main{width:100%;max-width:520px;position:relative;z-index:1}
+h1{font:400 2.2rem/1.4 Galada,cursive;margin:0 0 16px;text-align:center}
+label{display:block;margin:14px 0 4px}
+input,textarea,button{width:100%;font:inherit;border-radius:12px;border:2px solid #6970b8;padding:12px}
+input,textarea{background:#fff;color:#1d2250}
+button{margin-top:14px;background:#ffc857;color:#1d2250;border-color:#ffc857;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid #ff7aa8;outline-offset:2px}
+#view{text-align:center}
+#name{font-size:clamp(2.6rem,12vw,4.5rem);color:#ffc857;animation:rise 1.4s ease both;overflow-wrap:anywhere}
+#msg{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.25rem}
+#msg span{opacity:0;animation:show .8s ease forwards}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.6)}}
+@keyframes show{to{opacity:1}}
+.h{position:fixed;bottom:-40px;color:#ff7aa8;animation:float linear infinite;pointer-events:none}
+@keyframes float{to{transform:translateY(-115vh) rotate(40deg)}}
+@media (prefers-reduced-motion:reduce){#name,#msg span{animation:none;opacity:1}.h{display:none}}
+</style>
+</head>
+<body>
+<main>
+ <section id="make" hidden>
+  <h1>একটি বিশেষ বার্তা পাঠাও</h1>
+  <label for="to">যার জন্য লিখছো, তার নাম</label>
+  <input id="to" maxlength="40">
+  <label for="text">তোমার কথা</label>
+  <textarea id="text" rows="5" maxlength="600"></textarea>
+  <button id="go">লিঙ্ক তৈরি করো</button>
+  <p id="note" role="status"></p>
+  <div id="result" hidden>
+   <input id="link" readonly aria-label="তৈরি হওয়া লিঙ্ক">
+   <button id="share">লিঙ্ক শেয়ার করো</button>
+  </div>
+ </section>
+ <section id="view" hidden>
+  <h1 id="name"></h1>
+  <p id="msg"></p>
+ </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function encode(obj){
+  const bytes=new TextEncoder().encode(JSON.stringify(obj));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+}
+function decode(s){
+  const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/'));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
+}
+function render(){
+  let data=null;
+  try{ if(location.hash.length>1) data=decode(location.hash.slice(1)); }catch(e){}
+  $('make').hidden=!!data; $('view').hidden=!data;
+  document.querySelectorAll('.h').forEach(h=>h.remove());
+  if(!data) return;
+  $('name').textContent=String(data.n);
+  $('msg').textContent='';
+  String(data.m).split(/(\s+)/).forEach((word,i)=>{
+    const s=document.createElement('span');
+    s.textContent=word; s.style.animationDelay=(1.2+i*0.08)+'s';
+    $('msg').appendChild(s);
+  });
+  for(let i=0;i<24;i++){
+    const h=document.createElement('div');
+    h.className='h'; h.textContent=i%3?'♥':'✦';
+    h.style.cssText=`left:${Math.random()*95}%;font-size:${14+Math.random()*22}px;animation-duration:${6+Math.random()*7}s;animation-delay:${Math.random()*6}s`;
+    document.body.appendChild(h);
+  }
+}
+$('go').onclick=()=>{
+  const n=$('to').value.trim(), m=$('text').value.trim();
+  if(!n||!m){ $('note').textContent='নাম আর বার্তা দুটোই লেখো।'; return; }
+  $('link').value=location.href.split('#')[0]+'#'+encode({n,m});
+  $('result').hidden=false;
+  $('note').textContent=location.protocol==='file:'?'ওয়েবসাইটটি অনলাইনে তুললে তবেই এই লিঙ্ক অন্যের ফোনে কাজ করবে।':'';
+};
+$('share').onclick=async()=>{
+  const url=$('link').value;
+  try{
+    if(navigator.share) await navigator.share({url});
+    else { await navigator.clipboard.writeText(url); $('note').textContent='লিঙ্ক কপি হয়েছে।'; }
+  }catch(e){ $('link').select(); }
+};
+addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>
