@@ -307,7 +307,7 @@ html.eo body{padding-bottom:48vh}
 .ai-m.b code{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px}
 .ai-m.b pre code{background:none;padding:0}
 .ai-m.b p{margin:0 0 8px}.ai-m.b p:last-child{margin:0}
-.ai-m.err{border-color:rgba(255,138,138,.5);color:#ff9d9d}
+.ai-m.err{white-space:pre-wrap;border-color:rgba(255,138,138,.5);color:#ff9d9d}
 .ai-empty{margin:auto;text-align:center;color:var(--mut);font-size:.95rem}
 .ai-in{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
 .ai-in textarea{flex:1;min-height:46px;max-height:140px;resize:none}
@@ -1476,13 +1476,13 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
     try{
       const r=await fetch('/api/ai',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({model:sel.value,messages:hist.slice(-20)})});
       const j=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error(j.error||'error');
+      if(!r.ok){const er=new Error(j.error||'error');er.info=j.status?('['+j.status+'] '+(j.detail||'')):'';throw er}
       hist.push({role:'model',text:j.text});
       wait.innerHTML=md(j.text);
     }catch(e){
       hist.pop();
       wait.className='ai-m b err';
-      wait.textContent=({'slow down':'একটু ধীরে — এক মিনিট পরে আবার চেষ্টা করো।','not configured':'এআই এখনো চালু করা হয়নি।'})[e.message]||'উত্তর আনা গেল না। একটু পরে আবার চেষ্টা করো।';
+      wait.textContent=({'slow down':'একটু ধীরে — এক মিনিট পরে আবার চেষ্টা করো।','not configured':'এআই এখনো চালু করা হয়নি।'})[e.message]||('উত্তর আনা গেল না। একটু পরে আবার চেষ্টা করো।'+(e.info?'\n'+e.info:''));
     }
     busy=false;sendB.disabled=false;log.scrollTop=log.scrollHeight;txt.focus();
   }

@@ -464,7 +464,12 @@ http.createServer(async (req, res) => {
           }),
           signal: AbortSignal.timeout(45000)
         });
-        if (!r.ok) { console.error('gemini ' + r.status); return send(res, 502, { error: 'ai error' }); }
+        if (!r.ok) {
+          let detail = '';
+          try { detail = String(((await r.json()).error || {}).message || '').replace(/AIza[\w-]+|AQ\.[\w.-]+/g, '***').slice(0, 200); } catch (e) { /* ignore */ }
+          console.error('gemini ' + r.status + ' ' + detail);
+          return send(res, 502, { error: 'ai error', status: r.status, detail });
+        }
         const j = await r.json();
         const text = (((j.candidates || [])[0] || {}).content || {}).parts;
         const out = (text || []).map((p) => p.text || '').join('').trim();
