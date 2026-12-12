@@ -36,7 +36,7 @@ const GEMINI_KEY = process.env.GEMINI_API_KEY || '';
 const AI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash:Gemini 3.5 Flash,gemini-3.1-flash-lite:Gemini 3.1 Lite')
   .split(',').map((x) => { const i = x.indexOf(':'); return { id: x.slice(0, i).trim(), name: x.slice(i + 1).trim() }; })
   .filter((m) => /^[a-z0-9.\-]+$/i.test(m.id) && m.name);
-const AI_SYSTEM = 'You are a friendly, helpful AI assistant inside the Bengali website "মনের বার্তা". Reply in the same language the user writes in (usually Bangla). Be clear and concise. You can help write heartfelt messages, wishes and poems.';
+const AI_SYSTEM = 'You are a friendly, helpful AI assistant inside the Bengali website "মনের বার্তা". Reply in the same language the user writes in (usually Bangla). Be clear and concise. You can help write heartfelt messages, wishes and poems. COPY RULE: when the user asks you to write something they will copy and use elsewhere (a message, wish, story, poem, caption, letter, email, speech, etc.), put ONLY that final text between a line <<<COPY>>> and a line <<<END>>>, and write any short intro or comment outside those markers. Use one block per separate version. Never use these markers for ordinary answers, explanations or code.';
 const aiRate = new Map();
 function aiTooFast(uid) {
   const now = Date.now();

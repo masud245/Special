@@ -332,6 +332,13 @@ html.ai-on body{overflow:hidden}
 #aiSend{display:flex;align-items:center;gap:8px;white-space:nowrap;flex:none;padding:12px 24px;border-radius:999px;border:0;background:#ff0033;color:#fff;font:700 1.05rem 'Hind Siliguri',sans-serif;cursor:pointer;box-shadow:0 0 22px rgba(255,0,51,.35)}
 #aiSend:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 #aiNote{pointer-events:none;margin:8px 0 0;text-align:center;font-size:.9rem;color:#ff9d9d}
+#aiLog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ai-m.b>div+div,.ai-m.b>div+.ai-copy,.ai-m.b>.ai-copy+div{margin-top:12px}
+.ai-copy{border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-left:4px solid #ff3366;overflow:hidden}
+.ai-copy .cb{padding:16px 18px;white-space:pre-wrap;line-height:1.8;font-size:1.12rem;color:#fff}
+.ai-copy .cp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border:0;border-top:1px solid rgba(255,255,255,.12);background:rgba(255,0,51,.16);color:#ff6b88;font:700 1.05rem 'Hind Siliguri',sans-serif;cursor:pointer}
+.ai-copy .cp:active{background:rgba(255,0,51,.3)}
+.ai-copy .cp.ok{background:rgba(40,200,120,.2);color:#6fe3a5}
 #aiOvl{position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
 #aiSide{position:absolute;top:0;left:0;bottom:0;width:min(300px,86vw);z-index:8;background:#121214;border-right:1px solid rgba(255,255,255,.1);transform:translateX(-102%);transition:transform .3s;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(0,0,0,.6)}
 #aiSide.open{transform:none}
@@ -1490,12 +1497,37 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
       return p.split(/\n{2,}/).filter(x=>x.trim()).map(x=>'<p>'+x.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</p>').join('');
     }).join('');
   }
+  async function copyText(t){
+    try{await navigator.clipboard.writeText(t);return true}catch(e){}
+    try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
+  }
+  function card(el,body){
+    const c=document.createElement('div');c.className='ai-copy';
+    const b=document.createElement('div');b.className='cb';b.textContent=body;
+    const k=document.createElement('button');k.type='button';k.className='cp';k.textContent='📋 কপি করুন';
+    k.onclick=async()=>{
+      const ok=await copyText(body);
+      k.textContent=ok?'✅ কপি হয়েছে':'কপি করা গেল না';k.classList.toggle('ok',ok);
+      setTimeout(()=>{k.textContent='📋 কপি করুন';k.classList.remove('ok')},1800);
+    };
+    c.append(b,k);el.appendChild(c);
+  }
+  function fill(el,text){
+    el.innerHTML='';
+    const prose=x=>{x=x.replace(/<<<END>>>|<<<COPY>>>/g,'');if(x.trim()){const d=document.createElement('div');d.innerHTML=md(x);el.appendChild(d)}};
+    const re=/<<<COPY>>>([\s\S]*?)(?:<<<END>>>|$)/g;let last=0,m;
+    while((m=re.exec(text))){prose(text.slice(last,m.index));if(m[1].trim())card(el,m[1].trim());last=re.lastIndex}
+    prose(text.slice(last));
+  }
+  log.addEventListener('copy',e=>e.preventDefault());
+  log.addEventListener('cut',e=>e.preventDefault());
+  log.addEventListener('contextmenu',e=>e.preventDefault());
   const cur=()=>sessions.find(s=>s.id===sid);
   const down=()=>{scroll.scrollTop=scroll.scrollHeight};
   const saveS=()=>store.set(KEY(),JSON.stringify(sessions.filter(s=>s.msgs.length).slice(0,40)));
   function bubble(role,text,err){
     const d=document.createElement('div');d.className='ai-m '+(role==='user'?'u':'b')+(err?' err':'');
-    if(role==='user'||err)d.textContent=text;else d.innerHTML=md(text);
+    if(role==='user'||err)d.textContent=text;else fill(d,text);
     log.appendChild(d);return d;
   }
   function show(){
@@ -1569,7 +1601,7 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
       const j=await r.json().catch(()=>({}));
       if(!r.ok){const er=new Error(j.error||'error');er.info=j.status?('['+j.status+'] '+(j.detail||'')):'';throw er}
       s.msgs.push({role:'model',text:j.text});
-      wait.className='ai-m b';wait.innerHTML=md(j.text);
+      wait.className='ai-m b';fill(wait,j.text);
       saveS();drawList();
     }catch(e){
       s.msgs.pop();txt.value=t;fit();
