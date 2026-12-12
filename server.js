@@ -31,6 +31,14 @@ const messages = new Map();
 const MAX_MESSAGES = 3000;
 const rate = new Map(); // uid -> timestamps (anti-spam only)
 const zipCache = new Map(); // compressed page cache
+// The viewer page is identical for every link, so it is compressed once at start-up
+// and served with no database wait, no per-request work and a short browser/CDN cache.
+const pack = (html) => ({
+  html,
+  br: zlib.brotliCompressSync(Buffer.from(html), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }),
+  gzip: zlib.gzipSync(Buffer.from(html), { level: 9 })
+});
+const viewerPack = pack(viewerPage);
 
 /* ---------- AI chat (Gemini) ----------
    Set GEMINI_API_KEY in the hosting environment variables (never put the key in index.html).
@@ -222,13 +230,24 @@ async function putMessage(id, doc) {
   }
   await fsCall(DB + '/messages/' + id, 'PATCH', { fields: { o: { stringValue: doc.o }, v: { integerValue: '0' }, json: { stringValue: JSON.stringify(doc) } } });
 }
+const mcache = new Map(); // short-lived cache so repeated opens never wait for the database
+const MC_TTL = 60000;
+const MC_MAX = 100;
 async function getMessage(id) {
   if (!SA) return messages.get(id);
   if (!validId(id)) return null;
+  const hit = mcache.get(id);
+  if (hit && hit.t > Date.now()) return hit.d;
   const d = await fsCall(DB + '/messages/' + id);
-  return d && fromFs(d);
+  const doc = d && fromFs(d);
+  if (doc) {
+    mcache.set(id, { d: doc, t: Date.now() + MC_TTL });
+    if (mcache.size > MC_MAX) mcache.delete(mcache.keys().next().value);
+  }
+  return doc;
 }
 async function deleteMessage(id) {
+  mcache.delete(id);
   if (!SA) return void messages.delete(id);
   await fsCall(DB + '/messages/' + id, 'DELETE');
 }
@@ -389,6 +408,8 @@ async function readJson(req) {
   catch (e) { const err = new Error('bad json'); err.code = 400; throw err; }
 }
 
+if (SA) accessToken().catch((e) => console.error(e.message)); // warm up so the first visitor is not slow
+
 http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://localhost');
@@ -421,6 +442,22 @@ http.createServer(async (req, res) => {
         try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
         await saveSite(cleanSite(body));
         return send(res, 200, { ok: true });
+      }
+      if (req.method === 'GET' && url === '/api/admin/stats') {
+        let total = 0, views = 0;
+        const owners = new Set();
+        if (!SA) { for (const d of messages.values()) { total++; views += d.v || 0; owners.add(d.o); } }
+        else {
+          const rows = await fsCall(DB + ':runQuery', 'POST', { structuredQuery: { from: [{ collectionId: 'messages' }], select: { fields: [{ fieldPath: 'o' }, { fieldPath: 'v' }] }, limit: 1000 } });
+          for (const r of rows || []) {
+            if (!r.document) continue;
+            const f = r.document.fields || {};
+            total++; views += Number((f.v && f.v.integerValue) || 0);
+            if (f.o) owners.add(f.o.stringValue);
+          }
+        }
+        await loadFeatures();
+        return send(res, 200, { messages: total, views, users: owners.size, capped: total >= 1000, features: features.length, enabled: features.filter((x) => x.on).length });
       }
       if (req.method === 'GET' && url === '/api/admin/features') {
         await loadFeatures(true);
@@ -562,6 +599,15 @@ http.createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
 
+    // Photo of a message, as a normal image so the text can appear before the photo finishes loading
+    if (req.method === 'GET' && /^\/api\/messages\/[^/]+\/photo$/.test(url)) {
+      const d = await getMessage(url.split('/')[3]);
+      if (!d || !d.p || (d.u && d.u > Date.now())) { res.writeHead(404, SECURITY); return res.end(); }
+      const buf = Buffer.from(d.p.slice('data:image/jpeg;base64,'.length), 'base64');
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400', 'Content-Length': buf.length, ...SECURITY, 'Referrer-Policy': 'no-referrer' });
+      return res.end(buf);
+    }
+
     // Read a message — public, the receiver does NOT need to log in
     if (req.method === 'GET' && url.startsWith('/api/messages/')) {
       const id = url.split('/').pop();
@@ -574,8 +620,8 @@ http.createServer(async (req, res) => {
       const feats = (d.x && d.x.length) ? await loadFeatures() : features;
       const xf = (d.x || []).map((fid) => feats.find((f) => f.id === fid)).filter((f) => f && f.on)
         .map((f) => ({ id: f.id, place: f.place, h: f.h, html: f.html }));
-      const { o, v, c, x, ...pub } = d;
-      send(res, 200, { ...pub, xf });
+      const { o, v, c, x, p, ...pub } = d;
+      send(res, 200, { ...pub, p: p ? '/api/messages/' + id + '/photo' : '', xf });
       await addView(id, d); // after the reply, so the visitor never waits for the view counter
       return;
     }
@@ -587,9 +633,16 @@ http.createServer(async (req, res) => {
       headers['Referrer-Policy'] = 'no-referrer';
       headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive';
     }
-    const html = withSite(isViewer ? viewerPage : fullPage, await loadSite());
     const ae = String(req.headers['accept-encoding'] || '');
     const enc = /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : '';
+    if (isViewer) {
+      headers['Cache-Control'] = 'public, max-age=300, stale-while-revalidate=86400';
+      if (!enc) { res.writeHead(200, headers); return res.end(viewerPack.html); }
+      const vb = viewerPack[enc];
+      res.writeHead(200, { ...headers, 'Content-Encoding': enc, Vary: 'Accept-Encoding', 'Content-Length': vb.length });
+      return res.end(vb);
+    }
+    const html = withSite(fullPage, await loadSite());
     if (!enc) { res.writeHead(200, headers); return res.end(html); }
     const key = enc + crypto.createHash('md5').update(html).digest('hex');
     let body = zipCache.get(key);

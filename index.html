@@ -50,7 +50,7 @@ a{color:inherit}
 .ub button{border:0;border-radius:999px;padding:6px 12px;font:600 .8rem 'Hind Siliguri',sans-serif;background:rgba(255,255,255,.12);color:var(--ink);cursor:pointer}
 .ub button:hover{background:rgba(255,255,255,.2)}
 
-main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:8px 24px 100px;position:relative;z-index:1}
+main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:8px 24px 130px;position:relative;z-index:1}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;padding:13px 22px;border-radius:14px;border:1px solid transparent;
@@ -215,16 +215,122 @@ footer p{margin:2px 0;color:var(--mut)}
 @keyframes beat{50%{transform:scale(1.15)}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,200,87,.7)}100%{box-shadow:0 0 0 24px rgba(255,200,87,0)}}
 
-/* Floating 3D dock */
-#nav{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:center;perspective:600px;pointer-events:none}
-.dk{display:flex;gap:4px;padding:4px;border-radius:999px;pointer-events:auto;transform:rotateX(8deg);
- background:linear-gradient(180deg,rgba(58,64,140,.95),rgba(30,35,95,.97));border:1px solid rgba(255,255,255,.2);
- box-shadow:0 3px 0 #0e1138,0 10px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2)}
-.k{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;text-decoration:none;color:#fdf6ff;font-size:.88rem;font-weight:600;white-space:nowrap;transition:transform .15s,background .2s}
-.k i{font-style:normal;font-size:1rem}
-.k:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}
-.k:active{transform:translateY(1px)}
-.k.on{background:linear-gradient(160deg,#ffd978,#ff9f5a);color:#1d2250;box-shadow:0 2px 0 #b8631f,inset 0 1px 0 rgba(255,255,255,.6)}
+/* Bottom navigation bar: floating, line icons, raised centre button */
+#nav,#anav{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+.dk{display:grid;grid-template-columns:repeat(5,1fr);align-items:stretch;max-width:560px;margin:0 auto;pointer-events:auto;background:#20254a;border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#anav .dk{grid-template-columns:repeat(4,1fr)}
+.k{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:6px 2px;text-decoration:none;color:var(--mut);font-size:.72rem;font-weight:500;line-height:1.2;white-space:nowrap;transition:color .15s}
+.k svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.k:hover{color:var(--ink)}
+.k.on{color:var(--gold)}
+.k.on::before{content:"";position:absolute;top:0;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 4px 4px;background:var(--gold)}
+.k.mid{justify-content:flex-end;color:var(--mut)}
+.k.mid .ci{display:grid;place-items:center;width:56px;height:56px;margin-top:-30px;border-radius:50%;background:linear-gradient(135deg,#ffd978,#ff9f5a);color:#1d2250;border:4px solid #20254a;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.k.mid .ci svg{width:26px;height:26px;stroke-width:2.2}
+.k.mid.on::before{display:none}
+.k.mid.on{color:var(--gold)}
+
+
+/* Home: sample card, trust points, templates, admin stats */
+.hero>*{animation:rise .6s both}.hero>:nth-child(2){animation-delay:.08s}.hero>:nth-child(3){animation-delay:.16s}.hero>:nth-child(n+4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.demo{margin:30px 0 6px;padding:22px 22px 18px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.28);animation:bob 6s ease-in-out infinite!important}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.demo b{display:block;font:400 1.5rem/1.3 Galada,cursive;color:var(--gold)}
+.demo p{margin:8px 0 10px;min-height:5.2em;font-size:1rem;line-height:1.7}
+.demo p::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--gold);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.demo small{color:var(--mut)}
+.pts{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:0}
+.pts li{padding:14px 0;border-top:1px solid var(--line)}
+.pts b{display:block;font-weight:600}.pts span{font-size:.9rem;color:var(--mut)}
+.tpl{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.tpl button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 .9rem 'Hind Siliguri',sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.tpl button:hover{background:rgba(255,255,255,.07);border-color:var(--gold)}
+.stg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0 4px}
+.stg:empty{display:none}
+.st-c{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.st-c b{display:block;font-size:1.6rem;line-height:1.2;color:var(--gold)}
+.st-c small{color:var(--mut);font-size:.85rem}
+@media (min-width:700px){.stg{grid-template-columns:repeat(4,1fr)}.pts{grid-template-columns:repeat(3,1fr);gap:24px}.pts li{border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){.hero>*,.demo{animation:none!important}.demo p::after{animation:none}}
+
+/* Visual refresh: paper letter, icon tiles, theme swatches */
+.demo{position:relative;padding:26px 24px 22px;background:linear-gradient(165deg,#fffaf0,#f1e6d0);border:0;border-radius:6px;color:#3b2f2f;box-shadow:0 22px 44px rgba(0,0,0,.4),0 2px 0 rgba(255,255,255,.6) inset}
+.demo::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#d6246e,#ffc857)}
+.demo .dm-ic{position:absolute;right:16px;top:16px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(214,36,110,.1);color:#b81f5c}
+.demo .dm-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.demo b{color:#b81f5c}
+.demo p::after{background:#b81f5c}
+.pts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 0}
+.pts li{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);text-align:center}
+.pts i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(242,196,109,.12);color:var(--gold)}
+.pts svg,.tpl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pts span{font-size:.82rem;font-weight:500;color:var(--ink)}
+.tpl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tpl button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px 10px;border-radius:14px;font-size:.8rem}
+.tpl button svg{color:var(--gold)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px;margin:6px 0 4px}
+.sw button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--mut);font:500 .72rem 'Hind Siliguri',sans-serif;cursor:pointer}
+.sw button i{display:block;width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
+.sw button.on{border-color:var(--gold);color:var(--ink)}
+.sw button.on i{border-color:var(--gold)}
+
+/* AI page: prompt tiles, tone chips, reply actions */
+#ai svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#aiModelBtn,#aiSend{display:inline-flex;align-items:center;gap:6px}
+#aiModelBtn svg{width:16px;height:16px}
+#aiSide .nw,#aiSide .d{display:inline-grid;place-items:center}
+.ai-q{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px;margin:22px auto 0}
+.ai-q button{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;font:500 .92rem 'Hind Siliguri',sans-serif;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.ai-q button:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.28)}
+.ai-q svg{color:#7fb7ff}
+.ai-tone{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px 8px;pointer-events:auto}
+.ai-tone button{padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#d7dbef;font:500 .82rem 'Hind Siliguri',sans-serif;cursor:pointer}
+.ai-tone button.on{background:#fff;color:#0b0d18;border-color:#fff}
+.ai-act{display:flex;gap:8px;margin-top:12px}
+.ai-act button,.ai-copy .ca .cp{padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#e6e9f7;font:500 .8rem 'Hind Siliguri',sans-serif;cursor:pointer}
+.ai-act button:hover,.ai-copy .ca .cp:hover{background:rgba(255,255,255,.1)}
+.ai-copy .ca{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ai-copy .ca .cp{margin:0;width:auto}
+.ai-copy .ca .cp.use{background:#fff;color:#0b0d18;border-color:#fff}
+@media (max-width:420px){.ai-q{grid-template-columns:1fr 1fr}.ai-q button{padding:12px 10px;font-size:.84rem}}
+
+/* AI page: login / profile at the top right */
+#ai .ai-acct{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:7;display:flex;align-items:center}
+#ai .ai-gl{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 12px;border:0;border-radius:999px;background:#fff;color:#1f1f1f;font:600 .88rem 'Hind Siliguri',sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#ai .ai-gl svg{width:18px;height:18px;fill:initial;stroke:none}
+#ai .ai-gl:disabled{opacity:.6}
+#ai .ai-av{position:relative;display:none;place-items:center;color:#fff;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#2a3070;overflow:hidden;cursor:pointer}
+.in #ai .ai-av{display:grid}
+#ai .ai-av img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+
+/* Login card icons, live preview, AI polish */
+.login .lock svg{width:30px;height:30px;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.login li{display:flex;align-items:center;gap:12px;padding:6px 0}
+.login li svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lp{position:relative;margin:14px 0 4px;padding:30px 18px 18px;border-radius:14px;border:1px solid var(--line);background:#1d2250;color:#fdf6ff;transition:background .3s,color .3s}
+.lp::before{content:"লাইভ প্রিভিউ";position:absolute;top:9px;left:18px;font:500 .7rem 'Hind Siliguri',sans-serif;letter-spacing:.04em;opacity:.55}
+.lp b{display:block;font-size:1.4rem;line-height:1.3;color:#ffc857}
+.lp p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.7}
+.lp small{display:block;margin-top:8px;opacity:.75}
+.pol{display:flex;flex-wrap:wrap;gap:8px}
+.pol .btn{width:auto;margin-top:8px;padding:9px 16px;font-size:.9rem}
+.pol .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Header 3-dot button and dropdown menu */
+.hr{display:flex;align-items:center;gap:8px}
+#more{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+#more:hover,#more[aria-expanded=true]{background:rgba(255,255,255,.08)}
+#more svg{width:20px;height:20px}
+#mm{position:fixed;top:60px;right:max(12px,calc(50vw - 508px));z-index:45;min-width:210px;padding:6px;border-radius:12px;background:#20254a;border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.45)}
+#mm a,#mm button{display:block;width:100%;padding:11px 14px;border:0;border-radius:8px;background:none;color:var(--ink);font:500 .95rem 'Hind Siliguri',sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+#mm a:hover,#mm button:hover{background:rgba(255,255,255,.08)}
+#mm .sep{height:1px;margin:6px 4px;background:var(--line)}
+#mm .out{color:#ff9a9a}
+#mm .mi-mine,#mm .adm-only,#mm .in-only{display:none}
+.in #mm .mi-mine,.in #mm .in-only{display:block}
+.adm #mm .adm-only{display:block}
 
 @media (max-width:560px){
  body{font-size:16.5px}
@@ -232,13 +338,12 @@ footer p{margin:2px 0;color:var(--mut)}
  .card{padding:22px 16px}
  .row{grid-template-columns:1fr}
  .ub span{display:none}
- .k{padding:0 11px}
- .k:not(.on) span{display:none}
+ .k{font-size:.7rem}
  .shr{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
  .env,.seal,#open{animation:none}.env .paper,.env .flap{transition-duration:.01s}
- .k{transition:none}.dk{transform:none}
+ .k{transition:none}
  #name,#pic,#msg span{animation:none;opacity:1}.h{display:none}html{scroll-behavior:auto}
 }
 
@@ -262,8 +367,7 @@ body{background:#171b38}
 .tile .ic{background:none;place-items:start;width:auto;height:auto;margin-bottom:8px;font-size:1.5rem}
 
 /* Admin: pencil editor, menu button, bottom sheets, admin dock */
-#anav{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:center;perspective:600px;pointer-events:none}
-#fab{position:fixed;left:14px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px);z-index:60;width:52px;height:52px;border-radius:50%;border:0;display:none;place-items:center;background:#fff;color:#2563eb;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer}
+#fab{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 100px);z-index:60;width:52px;height:52px;border-radius:50%;border:0;display:none;place-items:center;background:#fff;color:#2563eb;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer}
 .adm #fab{display:grid}
 #fab svg{width:24px;height:24px}
 #pcl{position:fixed;inset:0;z-index:70;pointer-events:none}
@@ -288,7 +392,7 @@ html.eo body{padding-bottom:48vh}
 .sheet .bar .btn{margin:0;justify-content:center;width:100%}
 #edOpts{max-height:28vh;overflow:auto}
 #edOpts label{display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400}
-#tst{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 130px);transform:translateX(-50%) translateY(10px);z-index:95;max-width:88vw;padding:10px 18px;border-radius:999px;background:#fff;color:#1d2250;font-size:.92rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#tst{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 130px);transform:translateX(-50%) translateY(10px);z-index:95;max-width:88vw;padding:10px 18px;border-radius:999px;background:#fff;color:#1d2250;font-size:.92rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #tst.on{opacity:1;transform:translateX(-50%)}
 
 /* AI chat page — full-screen, large layout */
@@ -316,7 +420,7 @@ html.ai-on body{overflow:hidden}
 .ai-m.think{color:#8a8a8f}
 #ai .ai-ic{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#c9c9d0;font-size:1.3rem;cursor:pointer;backdrop-filter:blur(8px);display:grid;place-items:center}
 #ai .ai-ic:active{transform:scale(.94)}
-#ai .ai-dock{position:absolute;left:0;right:0;bottom:0;padding:60px 14px calc(78px + env(safe-area-inset-bottom));background:linear-gradient(to top,#030407 55%,rgba(3,4,7,0));pointer-events:none;display:none}
+#ai .ai-dock{position:absolute;left:0;right:0;bottom:0;padding:60px 14px calc(100px + env(safe-area-inset-bottom));background:linear-gradient(to top,#030407 55%,rgba(3,4,7,0));pointer-events:none;display:none}
 .in #ai .ai-dock{display:block}
 #ai .ai-box{pointer-events:auto;position:relative;max-width:720px;margin:0 auto;border-radius:22px;background:#0b0d18;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 4px 28px rgba(0,0,0,.55)}
 #ai .ai-box textarea{display:block;width:100%;min-height:96px;max-height:220px;resize:none;border:0;outline:0;box-shadow:none;background:transparent;color:#fff;font:inherit;font-size:1.15rem;line-height:1.6;padding:20px 22px 8px;border-radius:22px 22px 0 0}
@@ -361,16 +465,32 @@ html.ai-on body{overflow:hidden}
 <header class="site">
  <div class="in-w">
   <a class="brand" id="brand" href="/" aria-label="মনের বার্তা — হোম">
-   <img src="/logo.svg" alt="" width="38" height="38">
+   <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY3YWE4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZjODU3Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiMxZDIyNTAiLz48cmVjdCB4PSIxMSIgeT0iMjEiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyOCIgcng9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNnKSIgc3Ryb2tlLXdpZHRoPSIzLjUiLz48cGF0aCBkPSJNMTMgMjQgTDMxIDM4IEw0OSAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTQ3IDI3Yy01LjUtMy44LTguNS02LjUtOC41LTkuOGE1IDUgMCAwIDEgOC41LTMuMyA1IDUgMCAwIDEgOC41IDMuM2MwIDMuMy0zIDYtOC41IDkuOHoiIGZpbGw9IiNmZjdhYTgiIHN0cm9rZT0iIzFkMjI1MCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" alt="" width="38" height="38">
    <span>মনের বার্তা</span>
   </a>
-  <div class="ub" id="ub">
-   <img id="uav" alt="" referrerpolicy="no-referrer" hidden>
-   <span id="unm"></span>
-   <button type="button" id="lout">লগআউট</button>
+  <div class="hr">
+   <div class="ub" id="ub">
+    <img id="uav" alt="" referrerpolicy="no-referrer" hidden>
+    <span id="unm"></span>
+    <button type="button" id="lout">লগআউট</button>
+   </div>
+   <button type="button" id="more" aria-label="আরও অপশন" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
   </div>
  </div>
 </header>
+<div id="mm" role="menu" hidden>
+ <a role="menuitem" href="/" data-go="home">হোম</a>
+ <a role="menuitem" class="mi-mine" href="#mine" data-go="mine">আমার বার্তা</a>
+ <a role="menuitem" href="#create" data-go="create">বার্তা বানাও</a>
+ <a role="menuitem" href="#how" data-go="how">কীভাবে কাজ করে</a>
+ <a role="menuitem" href="#features" data-go="features">সুবিধা</a>
+ <a role="menuitem" href="#ai" data-go="ai">এআই চ্যাট</a>
+ <div class="sep adm-only"></div>
+ <button type="button" role="menuitem" class="adm-only" data-mm="dash">অ্যাডমিন ড্যাশবোর্ড</button>
+ <button type="button" role="menuitem" class="adm-only" data-mm="edit">সাইট এডিটর</button>
+ <div class="sep in-only"></div>
+ <button type="button" role="menuitem" class="in-only out" data-mm="out">লগআউট</button>
+</div>
 <!--SITE_END-->
 
 <main>
@@ -381,12 +501,14 @@ html.ai-on body{overflow:hidden}
    <p>নাম, ছবি আর তোমার মনের কথা দিয়ে এক মিনিটেই বানাও অ্যানিমেটেড বার্তা। তারপর একটি লিঙ্কেই পাঠিয়ে দাও প্রিয়জনের কাছে।</p>
    <a class="btn" href="#create" data-go="create">বার্তা বানাও</a>
    <p class="fine only-out">বার্তা বানাতে গুগল দিয়ে লগইন করতে হবে। কোনো টাকা লাগে না।</p>
+   <div class="demo" aria-hidden="true"><i class="dm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></i><b id="dmN"></b><p id="dmT"></p><small id="dmF" hidden></small></div>
+   <ul class="pts"><li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg></i><span>বিনামূল্যে</span></li><li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></i><span>লগইন ছাড়া খোলে</span></li><li><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg></i><span>এক লিঙ্কে শেয়ার</span></li></ul>
   </section>
 
   <section class="card" id="create" data-p="create" hidden aria-labelledby="ct">
    <!-- Shown only when NOT logged in -->
    <div class="login" id="lg">
-    <div class="lock">🔐</div>
+    <div class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></div>
     <h2 id="ct">লগইন করে আনলিমিটেড বার্তা পাঠান</h2>
     <p class="sub">সম্পূর্ণ ফ্রি। Gmail দিয়ে একবার লগইন করলেই হবে।</p>
     <button type="button" class="btn gbtn" id="glogin">
@@ -394,9 +516,9 @@ html.ai-on body{overflow:hidden}
      Login with Google
     </button>
     <ul>
-     <li>♾️ যত খুশি বার্তা পাঠাও</li>
-     <li>🔒 যাকে পাঠাবে, তাকে লগইন করতে হবে না</li>
-     <li>🗂️ তোমার সব বার্তা এক জায়গায়</li>
+     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8"/></svg><span>যত খুশি বার্তা পাঠাও</span></li>
+     <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><span>যাকে পাঠাবে, তাকে লগইন করতে হবে না</span></li>
+     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>তোমার সব বার্তা এক জায়গায়</span></li>
     </ul>
     <p id="lnote" role="status"></p>
    </div>
@@ -423,6 +545,9 @@ html.ai-on body{overflow:hidden}
      <option value="#3a1c0b,#fff4e6,#ffb347,Galada,heart">সোনালি সন্ধ্যা</option>
      <option value="#fff8f0,#7a0c1c,#d4141f,Atma,flower">শুভ নববর্ষ</option>
     </select>
+    <label>দ্রুত শুরু করো</label>
+    <div class="tpl" id="tpl" role="group" aria-label="টেমপ্লেট"><button type="button" data-t="0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg><span>জন্মদিন</span></button><button type="button" data-t="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>ভালোবাসা</span></button><button type="button" data-t="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>ঈদ</span></button><button type="button" data-t="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>বিবাহবার্ষিকী</span></button><button type="button" data-t="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg><span>ধন্যবাদ</span></button><button type="button" data-t="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span>নববর্ষ</span></button></div>
+    <div class="lp" id="lp" aria-hidden="true"><b id="lpN"></b><p id="lpT"></p><small id="lpF"></small></div>
     <label for="title">উপরের লেখা</label>
     <input id="title" maxlength="80" placeholder="যেমন: শুভ জন্মদিন">
     <label for="to">যার জন্য লিখছো, তার নাম</label>
@@ -430,6 +555,7 @@ html.ai-on body{overflow:hidden}
     <label for="text">তোমার কথা</label>
     <textarea id="text" rows="5" maxlength="600" placeholder="মন খুলে লেখো..."></textarea>
     <div class="cc"><span id="cc">০</span>/৬০০</div>
+    <div class="pol"><button type="button" class="btn ghost sm" id="aiPol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>এআই দিয়ে সুন্দর করো</button><button type="button" class="btn ghost sm" id="aiUndo" hidden>আগের লেখা ফেরাও</button></div>
     <label for="from">নিচের লেখা</label>
     <input id="from" maxlength="80" placeholder="যেমন: ইতি, তোমার বন্ধু">
     <label for="photo">ছবি (ইচ্ছা হলে)</label>
@@ -472,11 +598,11 @@ html.ai-on body{overflow:hidden}
      <label for="link">তোমার লিঙ্ক</label>
      <input id="link" readonly>
      <div class="shr">
-      <button type="button" class="btn ghost sm" id="copy">📋 কপি করো</button>
-      <button type="button" class="btn ghost sm" id="share">📤 শেয়ার করো</button>
-      <a class="btn ghost sm" id="wa" target="_blank" rel="noopener">🟢 WhatsApp</a>
-      <a class="btn ghost sm" id="tg" target="_blank" rel="noopener">✈️ Telegram</a>
-      <a class="btn ghost sm" id="fbk" target="_blank" rel="noopener">🔵 Facebook</a>
+      <button type="button" class="btn ghost sm" id="copy">কপি করো</button>
+      <button type="button" class="btn ghost sm" id="share">শেয়ার করো</button>
+      <a class="btn ghost sm" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn ghost sm" id="tg" target="_blank" rel="noopener">Telegram</a>
+      <a class="btn ghost sm" id="fbk" target="_blank" rel="noopener">Facebook</a>
      </div>
      <p class="fine">লিঙ্কের প্রিভিউতে কোনো ওয়েবসাইটের নাম বা লোগো দেখা যাবে না।</p>
     </div>
@@ -484,14 +610,15 @@ html.ai-on body{overflow:hidden}
   </section>
 
   <section class="card" id="adm" data-p="admin" hidden aria-labelledby="admT">
-   <h2 id="admT">🛠 অ্যাডমিন প্যানেল</h2>
+   <h2 id="admT">অ্যাডমিন প্যানেল</h2>
    <p class="sub">HTML কোড দিয়ে নতুন ফিচার বানাও। সেভ করলেই সেটি সবার বার্তা বানানোর ফর্মে "স্পেশাল ফিচার" হিসেবে চলে আসবে।</p>
    <p id="admDeny" class="fine">এই পেজ শুধু অ্যাডমিনের জন্য। অ্যাডমিন Gmail দিয়ে লগইন করো।</p>
    <div id="admBody" hidden>
+    <div class="stg" id="admStats" aria-live="polite"></div>
     <p class="fine" id="admStat"></p>
     <button type="button" class="btn" id="siteEd">সাইট এডিটর</button>
     <div class="mlist" id="admList"></div>
-    <button type="button" class="btn ghost" id="admNew">➕ নতুন ফিচার যোগ করো</button>
+    <button type="button" class="btn ghost" id="admNew">নতুন ফিচার যোগ করো</button>
     <div id="admForm" hidden>
      <label for="admName">ফিচারের নাম</label>
      <input id="admName" maxlength="40" placeholder="যেমন: ভাসমান বুদবুদ">
@@ -508,10 +635,10 @@ html.ai-on body{overflow:hidden}
      <label class="chk" for="admOn"><input type="checkbox" id="admOn" checked><span>চালু রাখো<small>বন্ধ করলে ফর্মে দেখা যাবে না এবং আগের বার্তাতেও চলবে না।</small></span></label>
      <iframe id="admPrev" title="প্রিভিউ" sandbox="allow-scripts"></iframe>
      <div class="shr">
-      <button type="button" class="btn ghost sm" id="admStarter">📄 নমুনা কোড</button>
-      <button type="button" class="btn ghost sm" id="admPreview">👁 প্রিভিউ</button>
-      <button type="button" class="btn sm" id="admSave">💾 সেভ করো</button>
-      <button type="button" class="btn ghost sm" id="admCancel">✖ বাতিল</button>
+      <button type="button" class="btn ghost sm" id="admStarter">নমুনা কোড</button>
+      <button type="button" class="btn ghost sm" id="admPreview">প্রিভিউ</button>
+      <button type="button" class="btn sm" id="admSave">সেভ করো</button>
+      <button type="button" class="btn ghost sm" id="admCancel">বাতিল</button>
      </div>
     </div>
     <p id="admNote" role="status" style="min-height:1.5em;margin:12px 0 0;color:#ffd7e4"></p>
@@ -567,27 +694,29 @@ html.ai-on body{overflow:hidden}
 
   <section id="ai" data-p="ai" hidden aria-label="এআই সহকারী">
    <div class="ai-bg"></div>
-   <button type="button" class="ai-ic" id="aiMenu" aria-label="চ্যাট তালিকা">☰</button>
+   <button type="button" class="ai-ic" id="aiMenu" aria-label="চ্যাট তালিকা"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+   <div class="ai-acct"><button type="button" class="ai-gl only-out" id="aiGl"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.39-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.28 6.61l4.01 3.1C6.23 6.86 8.88 4.75 12 4.75z"/></svg><span>Google দিয়ে লগইন</span></button><button type="button" class="ai-av" id="aiAvB" aria-label="অ্যাকাউন্ট মেনু"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><img id="aiAv" alt="" referrerpolicy="no-referrer" hidden></button></div>
    <div class="ai-scroll" id="aiScroll"><div class="ai-col">
     <div class="ai-hero" id="aiHero">
      <h1>স্বাগতম <em>মনের বার্তা</em> এআই-তে</h1>
      <p>বার্তা, শুভেচ্ছা, কবিতা বা যেকোনো প্রশ্ন — সবকিছুর জন্য শক্তিশালী ফ্রি এআই।</p>
-     <div class="ai-login only-out"><a class="btn" href="#create" data-go="create">Google দিয়ে লগইন করো</a></div>
+     <div class="ai-q" id="aiQ"><button type="button" data-q="0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg><span>জন্মদিনের শুভেচ্ছা</span></button><button type="button" data-q="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg><span>ভালোবাসার চিঠি</span></button><button type="button" data-q="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg><span>কবিতা</span></button><button type="button" data-q="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>ক্ষমা চাওয়া</span></button><button type="button" data-q="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg><span>কৃতজ্ঞতা</span></button><button type="button" data-q="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg><span>ছবির ক্যাপশন</span></button></div>
     </div>
     <div id="aiLog" hidden></div>
    </div></div>
    <div class="ai-dock"><div class="ai-box">
+    <div class="ai-tone" id="aiTone" role="group" aria-label="লেখার স্বর"><button type="button">আবেগী</button><button type="button">মজার</button><button type="button">ফর্মাল</button><button type="button">সংক্ষিপ্ত</button></div>
     <textarea id="aiText" maxlength="4000" placeholder="কী জানতে বা লিখতে চাও?"></textarea>
     <div class="ai-row">
-     <div class="ai-msel"><button type="button" id="aiModelBtn">⚡ <span id="aiModelName">…</span> ▾</button><div id="aiModelDrop" hidden></div></div>
-     <button type="button" id="aiSend" disabled>পাঠাও ➤</button>
+     <div class="ai-msel"><button type="button" id="aiModelBtn"><span id="aiModelName">…</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="aiModelDrop" hidden></div></div>
+     <button type="button" id="aiSend" disabled><span>পাঠাও</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
     </div>
    </div><p id="aiNote"></p></div>
    <div id="aiOvl" hidden></div>
    <aside id="aiSide" aria-label="আগের চ্যাট">
-    <div class="sh"><span>🕘 চ্যাট</span><div><button type="button" class="nw" id="aiNew" title="নতুন চ্যাট">＋</button><button type="button" id="aiCloseSide" aria-label="বন্ধ">✕</button></div></div>
+    <div class="sh"><span>চ্যাট ইতিহাস</span><div><button type="button" class="nw" id="aiNew" title="নতুন চ্যাট" aria-label="নতুন চ্যাট"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><button type="button" id="aiCloseSide" aria-label="বন্ধ">✕</button></div></div>
     <div id="aiHist"></div>
-    <div class="ft"><button type="button" id="aiClearAll">🗑 সব চ্যাট মুছে ফেলো</button></div>
+    <div class="ft"><button type="button" id="aiClearAll">সব চ্যাট মুছে ফেলো</button></div>
    </aside>
   </section>
  </div>
@@ -611,7 +740,7 @@ html.ai-on body{overflow:hidden}
 
  <section id="view" hidden>
   <p id="vtitle"></p>
-  <img id="pic" alt="পাঠানো ছবি" hidden>
+  <img id="pic" alt="পাঠানো ছবি" decoding="async" hidden>
   <h1 id="name"></h1>
   <div id="body"><p id="msg"></p><p id="vfrom"></p><canvas id="scc" hidden></canvas></div>
   <div id="xblk"></div>
@@ -621,17 +750,16 @@ html.ai-on body{overflow:hidden}
 <!--SITE_START-->
 <nav id="nav" aria-label="প্রধান মেনু">
  <div class="dk">
-  <a class="k" href="/" data-go="home"><i>🏠</i><span>হোম</span></a>
-  <a class="k" href="#create" data-go="create"><i>✍️</i><span>বানাও</span></a>
-  <a class="k mine" href="#mine" data-go="mine"><i>🗂️</i><span>আমার বার্তা</span></a>
-  <a class="k" href="#how" data-go="how"><i>🎬</i><span>কীভাবে</span></a>
-  <a class="k" href="#features" data-go="features"><i>✨</i><span>সুবিধা</span></a>
-  <a class="k" href="#ai" data-go="ai"><i>🤖</i><span>এআই</span></a>
-  <a class="k adminlink" href="/" data-go="admin"><i>🛠</i><span>অ্যাডমিন</span></a>
+  <a class="k" href="/" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>হোম</span></a>
+  <a class="k mine" href="#mine" data-go="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg><span>আমার বার্তা</span></a>
+  <a class="k only-out" href="#how" data-go="how"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>কীভাবে</span></a>
+  <a class="k mid" href="#create" data-go="create"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span><span>বানাও</span></a>
+  <a class="k" href="#features" data-go="features"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg><span>সুবিধা</span></a>
+  <a class="k" href="#ai" data-go="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>এআই</span></a>
  </div>
 </nav>
 <footer id="foot">
- <div class="fb"><img src="/logo.svg" alt="" width="26" height="26">মনের বার্তা</div>
+ <div class="fb"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY3YWE4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZjODU3Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiMxZDIyNTAiLz48cmVjdCB4PSIxMSIgeT0iMjEiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyOCIgcng9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNnKSIgc3Ryb2tlLXdpZHRoPSIzLjUiLz48cGF0aCBkPSJNMTMgMjQgTDMxIDM4IEw0OSAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTQ3IDI3Yy01LjUtMy44LTguNS02LjUtOC41LTkuOGE1IDUgMCAwIDEgOC41LTMuMyA1IDUgMCAwIDEgOC41IDMuM2MwIDMuMy0zIDYtOC41IDkuOHoiIGZpbGw9IiNmZjdhYTgiIHN0cm9rZT0iIzFkMjI1MCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" alt="" width="26" height="26">মনের বার্তা</div>
  <p>প্রিয়জনের জন্য ভালোবাসা দিয়ে তৈরি।</p>
  <p>&copy; <span id="yr">2026</span> মনের বার্তা। সর্বস্বত্ব সংরক্ষিত।</p>
 </footer>
@@ -639,10 +767,10 @@ html.ai-on body{overflow:hidden}
 <!--CREATOR_START-->
 <nav id="anav" aria-label="অ্যাডমিন মেনু" hidden>
  <div class="dk">
-  <a class="k on" href="#" data-ad="dash"><i>📊</i><span>ড্যাশবোর্ড</span></a>
-  <a class="k" href="#" data-ad="edit"><i>✏️</i><span>সাইট এডিটর</span></a>
-  <a class="k" href="#" data-ad="site"><i>🌐</i><span>মেইন সাইট</span></a>
-  <a class="k" href="#" data-ad="out"><i>🚪</i><span>লগআউট</span></a>
+  <a class="k on" href="#" data-ad="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>ড্যাশবোর্ড</span></a>
+  <a class="k" href="#" data-ad="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>সাইট এডিটর</span></a>
+  <a class="k" href="#" data-ad="site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>মেইন সাইট</span></a>
+  <a class="k" href="#" data-ad="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg><span>লগআউট</span></a>
  </div>
 </nav>
 <button type="button" id="fab" aria-label="মেনু"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -652,13 +780,13 @@ html.ai-on body{overflow:hidden}
 <div class="sheet" id="msh" role="dialog" aria-label="মেনু">
  <div class="sg"></div>
  <div class="sh"><b>মেনু</b><button type="button" class="x" id="msX" aria-label="বন্ধ">✕</button></div>
- <button type="button" class="btn" id="mEd">🖊 সাইট এডিটর</button>
- <button type="button" class="btn" id="mSave" hidden>💾 পরিবর্তন সেভ করো</button>
- <button type="button" class="btn ghost" id="mAll" hidden>🎨 পুরো সাইটের সেটিং</button>
- <button type="button" class="btn ghost" id="mClose" hidden>✖ এডিটর বন্ধ করো</button>
- <button type="button" class="btn ghost" id="mDash">🛠 অ্যাডমিন ড্যাশবোর্ড</button>
- <button type="button" class="btn ghost" id="mSite">🌐 মেইন সাইট দেখো</button>
- <button type="button" class="btn ghost red" id="mOut">🚪 লগ আউট</button>
+ <button type="button" class="btn" id="mEd">সাইট এডিটর</button>
+ <button type="button" class="btn" id="mSave" hidden>পরিবর্তন সেভ করো</button>
+ <button type="button" class="btn ghost" id="mAll" hidden>পুরো সাইটের সেটিং</button>
+ <button type="button" class="btn ghost" id="mClose" hidden>এডিটর বন্ধ করো</button>
+ <button type="button" class="btn ghost" id="mDash">অ্যাডমিন ড্যাশবোর্ড</button>
+ <button type="button" class="btn ghost" id="mSite">মেইন সাইট দেখো</button>
+ <button type="button" class="btn ghost red" id="mOut">লগ আউট</button>
 </div>
 
 <div class="sheet" id="esh" role="dialog" aria-label="পরিবর্তন করো">
@@ -672,12 +800,12 @@ html.ai-on body{overflow:hidden}
   <div><label for="edSize">সাইজ (px)</label><input type="number" id="edSize" min="10" max="80"></div>
  </div>
  <div class="bar">
-  <button type="button" class="btn ghost sm" id="edHide">🙈 মুছে দাও</button>
-  <button type="button" class="btn ghost sm" id="edWipe">🧹 লেখা খালি করো</button>
-  <button type="button" class="btn ghost sm" id="edUp">⬆️ পুরো বক্স ধরো</button>
-  <button type="button" class="btn ghost sm" id="edUndo">↩️ আগের মতো</button>
+  <button type="button" class="btn ghost sm" id="edHide">মুছে দাও</button>
+  <button type="button" class="btn ghost sm" id="edWipe">লেখা খালি করো</button>
+  <button type="button" class="btn ghost sm" id="edUp">পুরো বক্স ধরো</button>
+  <button type="button" class="btn ghost sm" id="edUndo">আগের মতো</button>
  </div>
- <button type="button" class="btn" id="edSave2" style="justify-content:center">💾 সেভ করো</button>
+ <button type="button" class="btn" id="edSave2" style="justify-content:center">সেভ করো</button>
 </div>
 
 <div class="sheet" id="gsh" role="dialog" aria-label="পুরো সাইটের সেটিং">
@@ -692,10 +820,10 @@ html.ai-on body{overflow:hidden}
  <label>ড্রপডাউনের অপশন (টিক সরালে লুকিয়ে যাবে)</label>
  <div id="edOpts"></div>
  <div class="bar">
-  <button type="button" class="btn ghost sm" id="edShow">👁 মোছা অংশ ফেরাও</button>
-  <button type="button" class="btn ghost sm red" id="edReset">♻️ সব পরিবর্তন মুছো</button>
+  <button type="button" class="btn ghost sm" id="edShow">মোছা অংশ ফেরাও</button>
+  <button type="button" class="btn ghost sm red" id="edReset">সব পরিবর্তন মুছো</button>
  </div>
- <button type="button" class="btn" id="gsSave" style="justify-content:center">💾 সেভ করো</button>
+ <button type="button" class="btn" id="gsSave" style="justify-content:center">সেভ করো</button>
 </div>
 <div id="tst" role="status"></div>
 <!--CREATOR_END-->
@@ -1024,6 +1152,78 @@ addEventListener('hashchange',()=>{adminOpen=false;if(isPageHash())showPage();el
 addEventListener('popstate',()=>{adminOpen=false;if(isPageHash())showPage()});
 render();
 showPage();
+
+(function(){
+  const T=[
+    ['শুভ জন্মদিন','আজ তোমার বিশেষ দিন। তোমার জীবন হাসি, সুখ আর সাফল্যে ভরে উঠুক। সবসময় ভালো থেকো, সুস্থ থেকো। জন্মদিনের অনেক অনেক শুভেচ্ছা।','balloon'],
+    ['তোমার জন্য','তুমি আমার প্রতিটি দিনকে সুন্দর করে তোলো। তোমার পাশে থাকতে পেরে আমি সত্যিই ভাগ্যবান। ভালোবাসি, আজ আর প্রতিদিন।','heart'],
+    ['ঈদ মোবারক','ঈদের আনন্দ তোমার ও তোমার পরিবারের জীবনে বয়ে আনুক শান্তি আর সুখ। ঈদ মোবারক!','star'],
+    ['শুভ বিবাহবার্ষিকী','তোমাদের এই পথচলা আরও মধুর হোক। একসঙ্গে কাটানো প্রতিটি বছর ভালোবাসায় ভরে থাকুক।','flower'],
+    ['ধন্যবাদ','তুমি পাশে ছিলে বলেই আজ আমি এখানে। তোমার সব সহযোগিতার জন্য আন্তরিক ধন্যবাদ।','petals'],
+    ['শুভ নববর্ষ','নতুন বছর নিয়ে আসুক নতুন আশা, নতুন স্বপ্ন আর অনেক আনন্দ। শুভ নববর্ষ!','fireworks']
+  ];
+  const tpl=$('tpl');
+  if(tpl)tpl.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const t=T[+b.dataset.t],set=(id,v)=>{const el=$(id);if(el){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}};
+    set('title',t[0]);set('text',t[1]);
+    const a=$('anim');if(a&&[...a.options].some(o=>o.value===t[2]))set('anim',t[2]);
+  });
+  const D=[['প্রিয় রিয়া','আজ তোমার বিশেষ দিন। তোমার সব স্বপ্ন সত্যি হোক। শুভ জন্মদিন!','ইতি, তোমার বন্ধু'],
+           ['প্রিয় মা','তোমার দোয়া আর ভালোবাসাতেই আমার সব শক্তি। ঈদ মোবারক মা।','ইতি, তোমার ছেলে'],
+           ['প্রিয় সুমন','তোমার সঙ্গে কাটানো প্রতিটি মুহূর্ত আমার কাছে অমূল্য।','ইতি, তোমার আপন']];
+  const n=$('dmN'),m=$('dmT'),f=$('dmF');if(!n||!m)return;
+  const seg=t=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('bn',{granularity:'grapheme'}).segment(t)].map(x=>x.segment):Array.from(t);
+  let k=0,ch=[],i=0,hold=0;
+  const next=()=>{const d=D[k++%D.length];n.textContent=d[0];f.textContent='';ch=seg(d[1]);i=0;m.textContent='';hold=0;f.dataset.v=d[2]};
+  if(REDUCED){const d=D[0];n.textContent=d[0];m.textContent=d[1];f.textContent=d[2];return}
+  next();
+  setInterval(()=>{
+    if(document.hidden||n.closest('[hidden]'))return;
+    if(i<ch.length){m.textContent+=ch[i++];if(i===ch.length)f.textContent=f.dataset.v}
+    else if(++hold>45)next();
+  },55);
+})();
+
+(function(){
+  const sel=$('theme');if(!sel)return;
+  const box=document.createElement('div');box.className='sw';box.setAttribute('role','group');
+  [...sel.options].forEach(o=>{
+    const c=o.value.split(',');if(!COLOR.test(c[0])||!COLOR.test(c[2]))return;
+    const b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span');
+    b.type='button';b.dataset.v=o.value;i.style.background='linear-gradient(135deg,'+c[0]+' 50%,'+c[2]+' 50%)';t.textContent=o.textContent;b.append(i,t);box.appendChild(b);
+  });
+  if(!box.children.length)return;
+  sel.parentNode.insertBefore(box,sel);sel.hidden=true;
+  const sync=()=>[...box.children].forEach(b=>b.classList.toggle('on',b.dataset.v===sel.value));
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel.value=b.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}));sync()});
+  sel.addEventListener('change',sync);sync();
+})();
+
+(function(){
+  const lp=$('lp');if(!lp)return;
+  const g=id=>($(id)&&$(id).value)||'';
+  const up=()=>{
+    const bg=g('bg'),fg=g('fg'),nc=g('nc'),f=g('font');
+    lp.style.background=COLOR.test(bg)?bg:'';lp.style.color=COLOR.test(fg)?fg:'';
+    $('lpN').style.color=COLOR.test(nc)?nc:'';lp.style.fontFamily=FONTS.includes(f)?"'"+f+"'":'';
+    $('lpN').textContent=g('to')||'নাম';$('lpT').textContent=g('text')||'এখানে তোমার বার্তা দেখা যাবে…';$('lpF').textContent=g('from');
+  };
+  ['title','to','text','from','bg','fg','nc','font','theme'].forEach(id=>{const e=$(id);if(e){e.addEventListener('input',up);e.addEventListener('change',()=>setTimeout(up,0))}});
+  up();
+})();
+(function(){
+  const b=$('more'),m=$('mm');if(!b||!m)return;
+  const close=()=>{m.hidden=true;b.setAttribute('aria-expanded','false')};
+  b.addEventListener('click',e=>{e.stopPropagation();const o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',String(o))});
+  m.addEventListener('click',e=>{
+    const t=e.target.closest('a,button');if(!t)return;close();
+    const f={dash:'mDash',edit:'mEd',out:'lout'}[t.dataset.mm],el=f&&$(f);if(el)el.click();
+  });
+  document.addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('#mm,#more'))close()});
+  addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  addEventListener('hashchange',close);
+})();
 </script>
 
 <!-- ================= Creator: Google login, create link, my messages ================= -->
@@ -1108,6 +1308,26 @@ $('theme').onchange=()=>{
   [$('bg').value,$('fg').value,$('nc').value,$('font').value,$('anim').value]=$('theme').value.split(',');
 };
 $('text').oninput=()=>{$('cc').textContent=bn($('text').value.length)};
+(function(){
+  const b=$('aiPol'),u=$('aiUndo'),t=$('text');let prev='';
+  b.onclick=async()=>{
+    const v=t.value.trim();
+    if(v.length<5){$('note').textContent='আগে কিছু লেখো, তারপর এআই সুন্দর করে দেবে।';return}
+    b.disabled=true;const old=b.lastChild.textContent;b.lastChild.textContent='লিখছি…';$('note').textContent='';
+    try{
+      const r=await fetch('/api/ai',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({messages:[{role:'user',text:'নিচের বার্তাটি একই ভাষায় আরও সুন্দর, আন্তরিক ও আবেগী করে লেখো। ৫০০ অক্ষরের মধ্যে রাখো। শুধু চূড়ান্ত বার্তাটি দাও, কোনো ব্যাখ্যা বা মার্কার নয়।\n\n'+v}]})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.error||'error');
+      let o=String(j.text||'');const m=/<<<COPY>>>([\s\S]*?)(?:<<<END>>>|$)/.exec(o);if(m)o=m[1];
+      o=o.replace(/<<<END>>>|<<<COPY>>>/g,'').trim().slice(0,600);
+      if(!o)throw new Error('empty');
+      prev=t.value;t.value=o;t.dispatchEvent(new Event('input',{bubbles:true}));u.hidden=false;
+    }catch(e){$('note').textContent=e.message==='not configured'?'এআই এখনো চালু করা হয়নি।':e.message==='slow down'?'একটু ধীরে। এক মিনিট পরে আবার চেষ্টা করো।':'এআই উত্তর দিতে পারেনি। একটু পরে আবার চেষ্টা করো।'}
+    b.disabled=false;b.lastChild.textContent=old;
+  };
+  u.onclick=()=>{t.value=prev;t.dispatchEvent(new Event('input',{bubbles:true}));u.hidden=true};
+})();
+
 (function(){const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000);$('when').min=d.toISOString().slice(0,16)})();
 function syncCd(){
   $('cdw').hidden=!$('when').value;
@@ -1195,8 +1415,8 @@ function row(it){
   if(it.s)txt+=' • 💌 বিশেষ';
   s.textContent=txt;info.append(b,s);
   const ac=document.createElement('div');ac.className='ac';
-  const cp=document.createElement('button');cp.type='button';cp.className='btn ghost sm';cp.textContent='📋 কপি';
-  cp.onclick=async()=>{await copyText(link);cp.textContent='✅ কপি হয়েছে';setTimeout(()=>cp.textContent='📋 কপি',1500)};
+  const cp=document.createElement('button');cp.type='button';cp.className='btn ghost sm';cp.textContent='কপি';
+  cp.onclick=async()=>{await copyText(link);cp.textContent='কপি হয়েছে';setTimeout(()=>cp.textContent='কপি',1500)};
   const op=document.createElement('a');op.className='btn ghost sm';op.textContent='👁 খোলো';op.href=link;op.target='_blank';op.rel='noopener';
   const del=document.createElement('button');del.type='button';del.className='btn ghost sm';del.textContent='🗑 মুছো';
   del.onclick=async()=>{
@@ -1216,6 +1436,19 @@ addEventListener('mb:page',e=>{
   if(e.detail==='mine'){if(user)loadMine()}
 });
 /* ----- custom features in the composer ----- */
+async function loadStats(){
+  const box=$('admStats');if(!box)return;
+  try{
+    const r=await fetch('/api/admin/stats',{headers:await authHeaders()});if(!r.ok)throw 0;
+    const d=await r.json(),f=n=>Number(n).toLocaleString('bn-BD');
+    box.textContent='';
+    [['মোট বার্তা',f(d.messages)+(d.capped?'+':'')],['মোট ভিউ',f(d.views)],['ব্যবহারকারী',f(d.users)],['চালু ফিচার',f(d.enabled)+'/'+f(d.features)]].forEach(([k,v])=>{
+      const c=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
+      c.className='st-c';b.textContent=v;sm.textContent=k;c.append(b,sm);box.appendChild(c);
+    });
+  }catch(e){box.textContent=''}
+}
+addEventListener('mb:page',e=>{if(e.detail==='admin')loadStats()});
 async function loadFeatList(){
   const box=$('xfl');
   try{
@@ -1251,7 +1484,7 @@ const STARTER=[
 let adm=false,admItems=[],editing=null;
 const admNote=t=>{$('admNote').textContent=t};
 function saveNote(j){
-  if(j.persisted)return '✅ সেভ হয়েছে। ফিচারটি এখন সবার ফর্মে দেখা যাবে।';
+  if(j.persisted)return 'সেভ হয়েছে। ফিচারটি এখন সবার ফর্মে দেখা যাবে।';
   return '⚠️ সেভ হয়েছে, তবে Firestore-এ স্থায়ী হয়নি'+(j.status?' (কোড '+j.status+')':'')+'। নিচের "সেটআপ" অংশ অনুযায়ী Firestore Rules ঠিক করো, নইলে সার্ভার রিস্টার্টে ফিচার হারিয়ে যেতে পারে।';
 }
 async function checkAdmin(){
@@ -1454,7 +1687,7 @@ async function saveEd(){
   try{
     const r=await fetch('/api/admin/site',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(ED.S)});
     if(!r.ok)throw new Error(String(r.status));
-    toast('✅ সেভ হয়েছে');setTimeout(()=>location.reload(),500);
+    toast('সেভ হয়েছে');setTimeout(()=>location.reload(),500);
   }catch(e){toast(e.message==='503'?'ডাটাবেস সেটআপ করা নেই (FIREBASE_SERVICE_ACCOUNT)':'সেভ হয়নি। আবার চেষ্টা করো।')}
 }
 $('mSave').onclick=()=>{closeSh();saveEd()};
@@ -1464,7 +1697,7 @@ $('edSave2').onclick=saveEd;$('gsSave').onclick=saveEd;
 document.addEventListener('click',e=>{
   if(!ED.on)return;
   const t=e.target;if(!t.closest)return;
-  if(t.closest('#nav,#anav,#fab,.sheet,#scr,#pcl,#adm,.ub'))return;
+  if(t.closest('#nav,#anav,#fab,.sheet,#scr,#pcl,#adm,.ub,#mm,#more'))return;
   if(t.closest('main,.site,footer')){e.preventDefault();e.stopImmediatePropagation()}
 },true);
 addEventListener('mb:page',()=>{if(ED.on){closeEdit();setTimeout(refresh,60)}});
@@ -1506,13 +1739,16 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
   function card(el,body){
     const c=document.createElement('div');c.className='ai-copy';
     const b=document.createElement('div');b.className='cb';b.textContent=body;
-    const k=document.createElement('button');k.type='button';k.className='cp';k.textContent='📋 কপি করুন';
+    const k=document.createElement('button');k.type='button';k.className='cp';k.textContent='কপি করুন';
     k.onclick=async()=>{
       const ok=await copyText(body);
-      k.textContent=ok?'✅ কপি হয়েছে':'কপি করা গেল না';k.classList.toggle('ok',ok);
-      setTimeout(()=>{k.textContent='📋 কপি করুন';k.classList.remove('ok')},1800);
+      k.textContent=ok?'কপি হয়েছে':'কপি করা গেল না';k.classList.toggle('ok',ok);
+      setTimeout(()=>{k.textContent='কপি করুন';k.classList.remove('ok')},1800);
     };
-    c.append(b,k);el.appendChild(c);
+    const u=document.createElement('button');u.type='button';u.className='cp use';u.textContent='বার্তা বানাতে ব্যবহার করো';
+    u.onclick=()=>{const t=$('text');if(t){t.value=body.slice(0,600);t.dispatchEvent(new Event('input',{bubbles:true}))}goPage('create')};
+    const row=document.createElement('div');row.className='ca';row.append(k,u);
+    c.append(b,row);el.appendChild(c);
   }
   function fill(el,text){
     el.innerHTML='';
@@ -1532,11 +1768,26 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
     if(role==='user'||err)d.textContent=text;else fill(d,text);
     log.appendChild(d);return d;
   }
+  const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+  function acts(){
+    log.querySelectorAll('.ai-act').forEach(x=>x.remove());
+    const s=cur(),l=s&&s.msgs[s.msgs.length-1];
+    if(!l||l.role!=='model'||!log.lastElementChild)return;
+    const a=document.createElement('div');a.className='ai-act';
+    const g=document.createElement('button');g.type='button';g.textContent='আবার লিখো';g.onclick=regen;
+    const c=document.createElement('button');c.type='button';c.textContent='পুরো উত্তর কপি';
+    c.onclick=async()=>{const ok=await copyText(l.text.replace(/<<<END>>>|<<<COPY>>>/g,'').trim());c.textContent=ok?'কপি হয়েছে':'কপি করা গেল না';setTimeout(()=>{c.textContent='পুরো উত্তর কপি'},1600)};
+    a.append(g,c);log.lastElementChild.appendChild(a);
+  }
+  function regen(){
+    const s=cur();if(busy||!s||s.msgs.length<2||s.msgs[s.msgs.length-1].role!=='model')return;
+    s.msgs.pop();const u=s.msgs.pop();txt.value=u.text;show();send();
+  }
   function show(){
     const s=cur(),has=!!(s&&s.msgs.length);
     log.innerHTML='';hero.hidden=has;log.hidden=!has;
     if(has)s.msgs.forEach(m=>bubble(m.role,m.text));
-    down();
+    acts();down();
   }
   function drawList(){
     hist.innerHTML='';
@@ -1546,7 +1797,7 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
       const r=document.createElement('div');r.className='it'+(s.id===sid?' on':'');
       const t=document.createElement('button');t.type='button';t.className='t';t.textContent=s.title||'নতুন চ্যাট';
       t.onclick=()=>{sid=s.id;show();drawList();closeSide()};
-      const d=document.createElement('button');d.type='button';d.className='d';d.textContent='🗑';d.setAttribute('aria-label','মুছে ফেলো');
+      const d=document.createElement('button');d.type='button';d.className='d';d.innerHTML=TRASH;d.setAttribute('aria-label','মুছে ফেলো');
       d.onclick=e=>{e.stopPropagation();sessions=sessions.filter(x=>x.id!==s.id);if(sid===s.id)newChat(true);saveS();drawList()};
       r.append(t,d);hist.appendChild(r);
     });
@@ -1599,12 +1850,14 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
     hero.hidden=true;log.hidden=false;bubble('user',t);
     const wait=bubble('model','');wait.classList.add('think');wait.textContent='ভাবছি…';down();
     try{
-      const r=await fetch('/api/ai',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({model,messages:s.msgs.slice(-20)})});
+      const msgs=s.msgs.slice(-20).map(m=>({role:m.role,text:m.text}));
+      if(tone)msgs[msgs.length-1].text+='\n\n(লেখার স্বর: '+tone+')';
+      const r=await fetch('/api/ai',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({model,messages:msgs})});
       const j=await r.json().catch(()=>({}));
       if(!r.ok){const er=new Error(j.error||'error');er.info=j.status?('['+j.status+'] '+(j.detail||'')):'';throw er}
       s.msgs.push({role:'model',text:j.text});
       wait.className='ai-m b';fill(wait,j.text);
-      saveS();drawList();
+      saveS();drawList();acts();
     }catch(e){
       s.msgs.pop();txt.value=t;fit();
       wait.className='ai-m b err';
@@ -1612,6 +1865,10 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
     }
     busy=false;sync();down();
   }
+  let tone='';
+  const P=['আমার প্রিয় বন্ধুর জন্য একটি সুন্দর জন্মদিনের শুভেচ্ছা বার্তা লিখে দাও।','আমার প্রিয়জনের জন্য একটি আবেগী ভালোবাসার চিঠি লিখে দাও।','ভালোবাসা নিয়ে একটি ছোট কবিতা লিখে দাও।','কাছের একজনের কাছে আন্তরিকভাবে ক্ষমা চেয়ে একটি বার্তা লিখে দাও।','আমার পরিবারের প্রতি কৃতজ্ঞতা জানিয়ে একটি বার্তা লিখে দাও।','আমার ছবির জন্য একটি সুন্দর বাংলা ক্যাপশন লিখে দাও।'];
+  $('aiQ').onclick=e=>{const b=e.target.closest('button');if(!b)return;txt.value=P[+b.dataset.q];fit();sync();txt.focus()};
+  $('aiTone').onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.classList.contains('on');[...$('aiTone').children].forEach(x=>x.classList.remove('on'));tone=on?'':b.textContent;if(!on)b.classList.add('on')};
   sendB.onclick=send;
   txt.addEventListener('input',()=>{fit();sync()});
   txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
@@ -1622,6 +1879,12 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
     document.documentElement.classList.toggle('ai-on',n==='ai');
     if(n==='ai'){loadModels();loadS();sync()}else closeSide();
   }
+  const av=$('aiAv'),avB=$('aiAvB'),uav=$('uav');
+  const syncAv=()=>{const ok=!!(uav&&uav.getAttribute('src')&&!uav.hidden);if(ok)av.src=uav.src;av.hidden=!ok};
+  if(uav){new MutationObserver(syncAv).observe(uav,{attributes:true,attributeFilter:['src','hidden']});syncAv()}
+  avB.onclick=e=>{e.stopPropagation();$('more').click()};
+  $('aiGl').onclick=()=>{note.textContent='';$('glogin').click()};
+  new MutationObserver(()=>{if(document.documentElement.classList.contains('ai-on'))note.textContent=$('lnote').textContent}).observe($('lnote'),{childList:true,characterData:true,subtree:true});
   addEventListener('mb:page',e=>enter(e.detail));
   enter(pageName());
 })();
