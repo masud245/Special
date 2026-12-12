@@ -33,7 +33,7 @@ const rate = new Map(); // uid -> timestamps (anti-spam only)
    Set GEMINI_API_KEY in the hosting environment variables (never put the key in index.html).
    Optional: GEMINI_MODELS = comma separated "id:Name" pairs to change the model list. */
 const GEMINI_KEY = process.env.GEMINI_API_KEY || '';
-const AI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash:Gemini 3.5 Flash (স্মার্ট ও স্থিতিশীল),gemini-3.1-flash-lite:Gemini 3.1 Lite (অতি দ্রুত)')
+const AI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash:Gemini 3.5 Flash,gemini-3.1-flash-lite:Gemini 3.1 Lite')
   .split(',').map((x) => { const i = x.indexOf(':'); return { id: x.slice(0, i).trim(), name: x.slice(i + 1).trim() }; })
   .filter((m) => /^[a-z0-9.\-]+$/i.test(m.id) && m.name);
 const AI_SYSTEM = 'You are a friendly, helpful AI assistant inside the Bengali website "মনের বার্তা". Reply in the same language the user writes in (usually Bangla). Be clear and concise. You can help write heartfelt messages, wishes and poems.';
