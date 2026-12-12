@@ -267,7 +267,13 @@ function applySite(S) {
     if (i.color) el.style.setProperty('color', i.color, 'important');
     if (i.bg) el.style.setProperty('background', i.bg, 'important');
     if (i.size) el.style.setProperty('font-size', i.size + 'px', 'important');
-    if (i.hide) el.style.setProperty('display', 'none', 'important');
+    if (!i.hide) continue;
+    if (el.tagName === 'OPTION') {
+      el.hidden = el.disabled = true;
+      const pick = el.parentElement;
+      const free = [...pick.options].find((o) => !o.disabled);
+      if (el.selected && free) free.selected = true;
+    } else el.style.setProperty('display', 'none', 'important');
   }
 }
 function withSite(page, S) {

@@ -1156,9 +1156,9 @@ $('siteEd').addEventListener('click',()=>{
   <div id="edOne" hidden><label>লেখা</label><textarea id="edText" rows="3"></textarea>
    <label>লেখার রং <input type="color" id="edColor"> ব্যাকগ্রাউন্ড <input type="color" id="edBg"></label>
    <label>লেখার সাইজ <input type="number" id="edSize" min="10" max="80" style="width:80px"></label>
-   <button id="edHide"></button><button id="edUndo">আগের মতো</button></div>
+   <button id="edHide"></button><button id="edWipe">লেখা মুছে দাও</button><button id="edUp">পুরো বক্স ধরো</button><button id="edUndo">আগের মতো</button></div>
   <div id="edSite" hidden><label>বাটনের রং <input type="color" id="edAccent" value="#f2c46d"> সাইটের ব্যাকগ্রাউন্ড <input type="color" id="edBack" value="#171b38"></label>
-   <label>নিজের CSS</label><textarea id="edCss" rows="4"></textarea><button id="edShow">লুকানো সব অংশ ফেরাও</button></div>
+   <label>নিজের CSS</label><textarea id="edCss" rows="4"></textarea><button id="edShow">মোছা সব অংশ ফেরাও</button><label>ড্রপডাউনের অপশন (টিক তুললে মুছে যাবে)</label><div id="edOpts"></div></div>
   <div id="edMsg">যে অংশ বদলাবে, সেটিতে চাপো। অন্য পেজে যেতে বাছাই বন্ধ করো।</div>`;
   document.body.appendChild(bar);
   const label=()=>{$('edPick').textContent=pick?'বাছাই: চালু':'বাছাই: বন্ধ'};
@@ -1174,7 +1174,7 @@ $('siteEd').addEventListener('click',()=>{
     const tn=texts(el);$('edOne').hidden=false;$('edSite').hidden=true;
     $('edText').disabled=!tn.length;$('edText').value=tn.length?tn[0].nodeValue.trim():'';
     $('edColor').value=cur.color||'#ffffff';$('edBg').value=cur.bg||'#20254a';$('edSize').value=cur.size||'';
-    $('edHide').textContent=cur.hide?'আবার দেখাও':'লুকাও';
+    $('edHide').textContent=cur.hide?'ফিরিয়ে আনো':'মুছে দাও';
   };
   const block=e=>{if(!pick||bar.contains(e.target))return;e.preventDefault();e.stopImmediatePropagation();choose(e.target)};
   document.addEventListener('click',block,true);
@@ -1183,11 +1183,19 @@ $('siteEd').addEventListener('click',()=>{
   $('edColor').oninput=e=>{item().color=e.target.value;style('color',e.target.value)};
   $('edBg').oninput=e=>{item().bg=e.target.value;style('background',e.target.value)};
   $('edSize').oninput=e=>{const v=+e.target.value;if(v>=10&&v<=80){item().size=v;style('font-size',v+'px')}};
-  $('edHide').onclick=()=>{const i=item();i.hide=!i.hide;$('edHide').textContent=i.hide?'আবার দেখাও':'লুকাও';el.style.opacity=i.hide?'.3':'';if(!i.hide)el.style.removeProperty('display')};
+  $('edHide').onclick=()=>{const i=item();i.hide=!i.hide;$('edHide').textContent=i.hide?'ফিরিয়ে আনো':'মুছে দাও';el.style.opacity=i.hide?'.3':'';if(!i.hide)el.style.removeProperty('display')};
   $('edUndo').onclick=()=>{S.items=S.items.filter(i=>i!==cur);$('edMsg').textContent='সেভ করলে এই অংশ আগের মতো হবে।'};
   $('edPick').onclick=()=>{pick=!pick;label()};
   $('edAll').onclick=()=>{$('edSite').hidden=!$('edSite').hidden;$('edOne').hidden=true};
-  $('edShow').onclick=()=>{S.items.forEach(i=>{i.hide=false});$('edMsg').textContent='সেভ করলে সব অংশ আবার দেখা যাবে।'};
+  $('edWipe').onclick=()=>{if($('edText').disabled)return;$('edText').value='';$('edText').dispatchEvent(new Event('input'))};
+  $('edUp').onclick=()=>{const p=el.parentElement;if(p&&!['BODY','MAIN','HTML'].includes(p.tagName))choose(p)};
+  document.querySelectorAll('main select:not(#admPlace) option').forEach(o=>{
+    const sel=path(o),row=document.createElement('label'),box=document.createElement('input');
+    box.type='checkbox';box.checked=!S.items.some(i=>i.sel===sel&&i.hide);
+    box.onchange=()=>{let i=S.items.find(x=>x.sel===sel);if(!i){i={sel,text:null,color:'',bg:'',size:0,hide:false};S.items.push(i)}i.hide=!box.checked};
+    row.append(box,' '+o.textContent);$('edOpts').appendChild(row);
+  });
+  $('edShow').onclick=()=>{S.items.forEach(i=>{i.hide=false});$('edOpts').querySelectorAll('input').forEach(b=>{b.checked=true});$('edMsg').textContent='সেভ করলে সব অংশ আবার দেখা যাবে।'};
   $('edAccent').oninput=e=>{S.theme.accent=e.target.value;document.documentElement.style.setProperty('--gold',e.target.value)};
   $('edBack').oninput=e=>{S.theme.bg=e.target.value;document.body.style.background=e.target.value};
   $('edCss').value=S.css;$('edCss').oninput=e=>{S.css=e.target.value};
