@@ -217,6 +217,65 @@ async function myMessages(uid) {
   return rows.filter((x) => x.document).map((x) => [x.document.name.split('/').pop(), fromFs(x.document)]);
 }
 
+/* ---------- Site editor: admin changes to texts, colors and layout ---------- */
+let site = { items: [], theme: {}, css: '' };
+let siteLoaded = 0;
+const hex = (v) => (COLOR.test(String(v || '')) ? v : '');
+function cleanSite(x) {
+  x = x || {};
+  return {
+    items: (Array.isArray(x.items) ? x.items : []).slice(0, 300).map((i) => ({
+      sel: String(i.sel || '').slice(0, 250),
+      text: typeof i.text === 'string' ? i.text.slice(0, 600) : null,
+      color: hex(i.color),
+      bg: hex(i.bg),
+      size: Number(i.size) >= 10 && Number(i.size) <= 80 ? Number(i.size) : 0,
+      hide: i.hide === true
+    })).filter((i) => i.sel),
+    theme: { accent: hex(x.theme && x.theme.accent), bg: hex(x.theme && x.theme.bg) },
+    css: String(x.css || '').slice(0, 20000)
+  };
+}
+async function loadSite() {
+  if (!SA || Date.now() - siteLoaded < 30000) return site;
+  siteLoaded = Date.now();
+  try {
+    const d = await fsCall(DB + '/siteConfig/content');
+    if (d) site = cleanSite(JSON.parse(d.fields.json.stringValue));
+  } catch (e) { console.error(e.message); }
+  return site;
+}
+async function saveSite(next) {
+  await fsCall(DB + '/siteConfig/content', 'PATCH', { fields: { json: { stringValue: JSON.stringify(next) } } });
+  site = next;
+  siteLoaded = Date.now();
+}
+function applySite(S) {
+  const st = document.createElement('style');
+  const t = S.theme;
+  st.textContent = (t.accent ? ':root{--gold:' + t.accent + '}' : '') + (t.bg ? 'body{background:' + t.bg + '}' : '') + S.css;
+  st.id = 'site-css';
+  document.head.appendChild(st);
+  for (const i of S.items) {
+    let el = null;
+    try { el = document.querySelector(i.sel); } catch (e) { continue; }
+    if (!el) continue;
+    if (i.text !== null) {
+      const nodes = [...el.childNodes].filter((n) => n.nodeType === 3 && n.nodeValue.trim());
+      nodes.forEach((n, k) => { n.nodeValue = k ? '' : i.text; });
+    }
+    if (i.color) el.style.setProperty('color', i.color, 'important');
+    if (i.bg) el.style.setProperty('background', i.bg, 'important');
+    if (i.size) el.style.setProperty('font-size', i.size + 'px', 'important');
+    if (i.hide) el.style.setProperty('display', 'none', 'important');
+  }
+}
+function withSite(page, S) {
+  const json = JSON.stringify(S).replace(/</g, '\\u003c');
+  const at = page.lastIndexOf('</body>');
+  return page.slice(0, at) + '<script>window.SITE=' + json + ';(' + applySite.toString() + ')(window.SITE)</script>' + page.slice(at);
+}
+
 function send(res, code, data) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY });
   res.end(JSON.stringify(data));
@@ -312,6 +371,13 @@ http.createServer(async (req, res) => {
       if (req.method === 'GET' && url === '/api/admin/me') return send(res, 200, { admin: isAdmin(user), configured: ADMINS.length > 0 });
       if (!isAdmin(user)) return send(res, 403, { error: 'admin only' });
       const token = (req.headers.authorization || '').slice(7);
+      if (req.method === 'POST' && url === '/api/admin/site') {
+        if (!SA) return send(res, 503, { error: 'database not configured' });
+        let body;
+        try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
+        await saveSite(cleanSite(body));
+        return send(res, 200, { ok: true });
+      }
       if (req.method === 'GET' && url === '/api/admin/features') {
         await loadFeatures(true);
         return send(res, 200, { items: features, storage });
@@ -432,7 +498,7 @@ http.createServer(async (req, res) => {
       headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive';
     }
     res.writeHead(200, headers);
-    res.end(isViewer ? viewerPage : fullPage);
+    res.end(withSite(isViewer ? viewerPage : fullPage, await loadSite()));
   } catch (err) {
     console.error(err.message);
     send(res, 500, { error: 'server error' });

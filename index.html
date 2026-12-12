@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--HEAD_START-->
 <title>মনের বার্তা — প্রিয়জনের জন্য সুন্দর অ্যানিমেটেড বার্তা</title>
+<meta name="claude:search" content="A Bengali greeting message builder page. People write a personal message, pick themes and animations, and share it by link. Dark indigo design with a gold accent. A design preview of an animated wishes and love-letter site.">
 <meta name="description" content="নাম, ছবি আর মনের কথা দিয়ে এক মিনিটে সুন্দর অ্যানিমেটেড বার্তা বানাও এবং এক লিঙ্কে প্রিয়জনকে পাঠাও। জন্মদিন, ভালোবাসা, উৎসব — সবকিছুর জন্য।">
 <meta name="theme-color" content="#0f1330">
 <meta property="og:type" content="website">
@@ -240,6 +241,25 @@ footer p{margin:2px 0;color:var(--mut)}
  .k{transition:none}.dk{transform:none}
  #name,#pic,#msg span{animation:none;opacity:1}.h{display:none}html{scroll-behavior:auto}
 }
+
+:root{--gold:#f2c46d;--pink:#e8788f;--line:#343a66;--card:#20254a;--mut:#b7bbd6}
+body{background:#171b38}
+.site{background:rgba(23,27,56,.94);border-bottom:1px solid var(--line)}
+.hero{max-width:600px;margin:0 auto;text-align:left;padding:56px 0 24px}
+.hero h1{font:400 clamp(2.4rem,9vw,3.8rem)/1.35 Galada,cursive;letter-spacing:0;margin:0 0 16px}
+.hero h1 em{background:none;color:inherit;-webkit-text-fill-color:currentColor}
+.hero p{margin:0;max-width:34em}
+.hero .btn{border-radius:12px}
+.btn{background:var(--gold)}
+.btn:hover:not(:disabled){transform:none;box-shadow:none;filter:brightness(1.07)}
+.btn.ghost{background:transparent}
+.btn.gbtn{background:#fff}
+.card{border-radius:16px;box-shadow:none}
+.section h2{font-weight:600}
+.grid{gap:0 32px}
+.tile{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:20px 0}
+.tile:hover{transform:none;border-color:var(--line)}
+.tile .ic{background:none;place-items:start;width:auto;height:auto;margin-bottom:8px;font-size:1.5rem}
 </style>
 </head>
 <body>
@@ -263,14 +283,10 @@ footer p{margin:2px 0;color:var(--mut)}
 <!--MAKE_START-->
  <div id="make" hidden>
   <section class="hero" data-p="home">
-   <span class="eyebrow">✨ সম্পূর্ণ ফ্রি • আনলিমিটেড বার্তা</span>
-   <h1>মনের কথা পাঠাও <em>সুন্দর করে</em></h1>
+   <h1>মনের কথা পাঠাও সুন্দর করে</h1>
    <p>নাম, ছবি আর তোমার মনের কথা দিয়ে এক মিনিটেই বানাও অ্যানিমেটেড বার্তা। তারপর একটি লিঙ্কেই পাঠিয়ে দাও প্রিয়জনের কাছে।</p>
-   <a class="btn" href="#create" data-go="create">✍️ বার্তা বানাও</a>
-   <p class="fine only-out">লগইন করে আনলিমিটেড বার্তা পাঠান — সম্পূর্ণ ফ্রি</p>
-   <ul class="badges">
-    <li>✨ বিনামূল্যে</li><li>♾️ আনলিমিটেড</li><li>📱 মোবাইল-ফ্রেন্ডলি</li><li>🔗 এক লিঙ্কেই শেয়ার</li>
-   </ul>
+   <a class="btn" href="#create" data-go="create">বার্তা বানাও</a>
+   <p class="fine only-out">বার্তা বানাতে গুগল দিয়ে লগইন করতে হবে। কোনো টাকা লাগে না।</p>
   </section>
 
   <section class="card" id="create" data-p="create" hidden aria-labelledby="ct">
@@ -379,6 +395,7 @@ footer p{margin:2px 0;color:var(--mut)}
    <p id="admDeny" class="fine">এই পেজ শুধু অ্যাডমিনের জন্য। অ্যাডমিন Gmail দিয়ে লগইন করো।</p>
    <div id="admBody" hidden>
     <p class="fine" id="admStat"></p>
+    <button type="button" class="btn" id="siteEd">সাইট এডিটর</button>
     <div class="mlist" id="admList"></div>
     <button type="button" class="btn ghost" id="admNew">➕ নতুন ফিচার যোগ করো</button>
     <div id="admForm" hidden>
@@ -1123,6 +1140,65 @@ $('admSave').onclick=async()=>{
 };
 addEventListener('mb:page',e=>{
   if(e.detail==='admin'&&adm)loadAdm();
+});
+
+/* ----- site editor ----- */
+$('siteEd').addEventListener('click',()=>{
+  if($('edbar'))return;
+  const S=JSON.parse(JSON.stringify(window.SITE||{items:[],theme:{},css:''}));
+  let pick=true,cur=null,el=null;
+  const bar=document.createElement('div');bar.id='edbar';
+  bar.innerHTML=`<style>#edbar{position:fixed;left:8px;right:8px;top:8px;z-index:999;max-width:520px;margin:auto;max-height:60vh;overflow:auto;padding:12px;border-radius:14px;background:#fff;color:#1d2250;box-shadow:0 8px 30px #0008;font-size:.9rem}
+  #edbar button{padding:7px 12px;margin:3px;border:1px solid #ccd;border-radius:8px;background:#f2f3fa;color:#1d2250;font:inherit;cursor:pointer}
+  #edbar textarea{width:100%;background:#fff;color:#111;border:1px solid #ccd}#edbar label{margin:6px 0;color:#1d2250}
+  #edbar input[type=color]{width:48px;height:32px;padding:0}.ed-sel{outline:3px dashed #e8788f!important}</style>
+  <button id="edPick"></button><button id="edAll">পুরো সাইট</button><button id="edSave">সেভ</button><button id="edClose">বন্ধ</button>
+  <div id="edOne" hidden><label>লেখা</label><textarea id="edText" rows="3"></textarea>
+   <label>লেখার রং <input type="color" id="edColor"> ব্যাকগ্রাউন্ড <input type="color" id="edBg"></label>
+   <label>লেখার সাইজ <input type="number" id="edSize" min="10" max="80" style="width:80px"></label>
+   <button id="edHide"></button><button id="edUndo">আগের মতো</button></div>
+  <div id="edSite" hidden><label>বাটনের রং <input type="color" id="edAccent" value="#f2c46d"> সাইটের ব্যাকগ্রাউন্ড <input type="color" id="edBack" value="#171b38"></label>
+   <label>নিজের CSS</label><textarea id="edCss" rows="4"></textarea><button id="edShow">লুকানো সব অংশ ফেরাও</button></div>
+  <div id="edMsg">যে অংশ বদলাবে, সেটিতে চাপো। অন্য পেজে যেতে বাছাই বন্ধ করো।</div>`;
+  document.body.appendChild(bar);
+  const label=()=>{$('edPick').textContent=pick?'বাছাই: চালু':'বাছাই: বন্ধ'};
+  const path=n=>{const p=[];while(n&&n!==document.body){if(n.id){p.unshift('#'+CSS.escape(n.id));return p.join('>')}
+    let k=1,x=n;while((x=x.previousElementSibling))if(x.tagName===n.tagName)k++;
+    p.unshift(n.tagName.toLowerCase()+':nth-of-type('+k+')');n=n.parentElement}return ['body',...p].join('>')};
+  const texts=n=>[...n.childNodes].filter(c=>c.nodeType===3&&c.nodeValue.trim());
+  const item=()=>{if(!S.items.includes(cur))S.items.push(cur);return cur};
+  const choose=t=>{
+    if(el)el.classList.remove('ed-sel');
+    const sel=path(t);el=t;el.classList.add('ed-sel');
+    cur=S.items.find(i=>i.sel===sel)||{sel,text:null,color:'',bg:'',size:0,hide:false};
+    const tn=texts(el);$('edOne').hidden=false;$('edSite').hidden=true;
+    $('edText').disabled=!tn.length;$('edText').value=tn.length?tn[0].nodeValue.trim():'';
+    $('edColor').value=cur.color||'#ffffff';$('edBg').value=cur.bg||'#20254a';$('edSize').value=cur.size||'';
+    $('edHide').textContent=cur.hide?'আবার দেখাও':'লুকাও';
+  };
+  const block=e=>{if(!pick||bar.contains(e.target))return;e.preventDefault();e.stopImmediatePropagation();choose(e.target)};
+  document.addEventListener('click',block,true);
+  const style=(prop,v)=>el.style.setProperty(prop,v,'important');
+  $('edText').oninput=e=>{item().text=e.target.value;texts(el).forEach((n,k)=>{n.nodeValue=k?'':e.target.value||' '})};
+  $('edColor').oninput=e=>{item().color=e.target.value;style('color',e.target.value)};
+  $('edBg').oninput=e=>{item().bg=e.target.value;style('background',e.target.value)};
+  $('edSize').oninput=e=>{const v=+e.target.value;if(v>=10&&v<=80){item().size=v;style('font-size',v+'px')}};
+  $('edHide').onclick=()=>{const i=item();i.hide=!i.hide;$('edHide').textContent=i.hide?'আবার দেখাও':'লুকাও';el.style.opacity=i.hide?'.3':'';if(!i.hide)el.style.removeProperty('display')};
+  $('edUndo').onclick=()=>{S.items=S.items.filter(i=>i!==cur);$('edMsg').textContent='সেভ করলে এই অংশ আগের মতো হবে।'};
+  $('edPick').onclick=()=>{pick=!pick;label()};
+  $('edAll').onclick=()=>{$('edSite').hidden=!$('edSite').hidden;$('edOne').hidden=true};
+  $('edShow').onclick=()=>{S.items.forEach(i=>{i.hide=false});$('edMsg').textContent='সেভ করলে সব অংশ আবার দেখা যাবে।'};
+  $('edAccent').oninput=e=>{S.theme.accent=e.target.value;document.documentElement.style.setProperty('--gold',e.target.value)};
+  $('edBack').oninput=e=>{S.theme.bg=e.target.value;document.body.style.background=e.target.value};
+  $('edCss').value=S.css;$('edCss').oninput=e=>{S.css=e.target.value};
+  $('edSave').onclick=async()=>{
+    $('edMsg').textContent='সেভ হচ্ছে…';
+    try{const r=await fetch('/api/admin/site',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(S)});
+      if(!r.ok)throw 0;location.reload()}
+    catch(e){$('edMsg').textContent='সেভ হয়নি। আবার চেষ্টা করো।'}
+  };
+  $('edClose').onclick=()=>location.reload();
+  label();
 });
 </script>
 <!--CREATOR_END-->
