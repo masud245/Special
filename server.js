@@ -263,6 +263,22 @@ async function myMessages(uid) {
   return rows.filter((x) => x.document).map((x) => [x.document.name.split('/').pop(), fromFs(x.document)]);
 }
 
+/* ---------- Admin: list of every message ----------
+   Light query first (ids + creation time only, no photos), then only the visible page is fetched in full. */
+let adminIdx = { t: 0, list: [] };
+async function adminIndex() {
+  if (Date.now() - adminIdx.t < 15000) return adminIdx.list;
+  let list;
+  if (!SA) list = [...messages].map(([id, d]) => ({ id, t: d.c || 0 }));
+  else {
+    const rows = await fsCall(DB + ':runQuery', 'POST', { structuredQuery: { from: [{ collectionId: 'messages' }], select: { fields: [{ fieldPath: 'o' }] }, limit: 5000 } });
+    list = (rows || []).filter((x) => x.document).map((x) => ({ id: x.document.name.split('/').pop(), t: Date.parse(x.document.createTime) || 0 }));
+  }
+  list.sort((a, b) => b.t - a.t);
+  adminIdx = { t: Date.now(), list };
+  return list;
+}
+
 /* ---------- Site editor: admin changes to texts, colors and layout ---------- */
 let site = { items: [], theme: {}, css: '' };
 let siteLoaded = 0;
@@ -443,6 +459,21 @@ http.createServer(async (req, res) => {
         await saveSite(cleanSite(body));
         return send(res, 200, { ok: true });
       }
+      if (req.method === 'GET' && url === '/api/admin/messages') {
+        const off = Math.max(0, parseInt(u.searchParams.get('offset'), 10) || 0);
+        const lim = Math.min(30, Math.max(1, parseInt(u.searchParams.get('limit'), 10) || 20));
+        const idx = await adminIndex();
+        const part = idx.slice(off, off + lim);
+        let docs = [];
+        if (!SA) docs = part.map((x) => [x.id, messages.get(x.id)]).filter((x) => x[1]);
+        else if (part.length) {
+          const r = await fsCall(DB + ':batchGet', 'POST', { documents: part.map((x) => DB + '/messages/' + x.id) });
+          const byId = new Map((r || []).filter((x) => x.found).map((x) => [x.found.name.split('/').pop(), fromFs(x.found)]));
+          docs = part.map((x) => [x.id, byId.get(x.id)]).filter((x) => x[1]);
+        }
+        const items = docs.map(([id, d]) => ({ id, n: d.n, t: d.t, f: d.f, m: d.m, c: d.c || 0, v: d.v || 0, u: d.u || 0, s: d.s ? 1 : 0, p: d.p ? 1 : 0, cn: d.cn || '', ce: d.ce || '' }));
+        return send(res, 200, { items, total: idx.length, next: off + part.length < idx.length ? off + part.length : null });
+      }
       if (req.method === 'GET' && url === '/api/admin/stats') {
         let total = 0, views = 0;
         const owners = new Set();
@@ -568,6 +599,8 @@ http.createServer(async (req, res) => {
       // k: 1 = show countdown while locked (default), 0 = hide countdown, message simply opens at the set time
       doc.k = (body.k === 0 || body.k === false || body.k === '0') ? 0 : 1;
       doc.o = user.uid; // owner
+      doc.cn = String(user.name || '').slice(0, 80); // creator name + e-mail: admin panel only, never sent to the public
+      doc.ce = String(user.email || '').slice(0, 120);
       doc.c = now;      // created
       doc.v = 0;        // views
       const id = crypto.randomBytes(6).toString('base64url');
@@ -620,7 +653,7 @@ http.createServer(async (req, res) => {
       const feats = (d.x && d.x.length) ? await loadFeatures() : features;
       const xf = (d.x || []).map((fid) => feats.find((f) => f.id === fid)).filter((f) => f && f.on)
         .map((f) => ({ id: f.id, place: f.place, h: f.h, html: f.html }));
-      const { o, v, c, x, p, ...pub } = d;
+      const { o, v, c, x, p, cn, ce, ...pub } = d;
       send(res, 200, { ...pub, p: p ? '/api/messages/' + id + '/photo' : '', xf });
       await addView(id, d); // after the reply, so the visitor never waits for the view counter
       return;

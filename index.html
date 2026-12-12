@@ -458,6 +458,47 @@ html.ai-on body{overflow:hidden}
 #aiHist .none{padding:18px 8px;color:#6a6a70;text-align:center;font-size:.95rem}
 #aiSide .ft{padding:14px;border-top:1px solid rgba(255,255,255,.1)}
 #aiSide .ft button{width:100%;padding:12px;border-radius:12px;border:0;background:rgba(255,255,255,.06);color:#ff8a8a;font:600 1rem 'Hind Siliguri',sans-serif;cursor:pointer}
+/* QR code box (result + my messages) */
+.qrb{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px;padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.qrb canvas{display:block;width:min(230px,66vw);height:auto;aspect-ratio:1;border-radius:12px;background:#fff}
+.qrb p{margin:0;font-size:.85rem;color:var(--mut);text-align:center;line-height:1.5}
+#qrOv{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#qrOv[hidden]{display:none}
+#qrOv .qrb{margin:0;width:100%;max-width:330px;background:#20254a}
+#qrOv .qrl{max-width:100%;word-break:break-all;font-size:.78rem}
+
+/* AI page: true full screen, compact input box, last message never hidden */
+html.ai-on #nav{display:none!important}
+#ai{height:100dvh}
+#ai .ai-scroll{padding:68px 14px calc(var(--dock,130px) + 14px)}
+#ai .ai-home{left:68px}
+html.ai-on #fab{bottom:auto;top:calc(14px + env(safe-area-inset-top));left:122px;width:46px;height:46px}
+#ai .ai-dock{padding:24px 10px calc(10px + env(safe-area-inset-bottom))}
+#ai .ai-box{border-radius:20px}
+#ai .ai-tone{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:10px 12px 0;scrollbar-width:none}
+#ai .ai-tone::-webkit-scrollbar{display:none}
+#ai .ai-tone button{flex:none;padding:4px 12px;font-size:.78rem}
+#ai .ai-box textarea{min-height:44px;max-height:120px;padding:10px 16px 2px;font-size:1rem;line-height:1.5;border-radius:20px 20px 0 0}
+#ai .ai-row{padding:2px 10px 10px}
+#ai #aiModelBtn{padding:6px 12px;font-size:.84rem}
+#ai #aiModelBtn svg{width:14px;height:14px}
+#ai #aiSend{padding:8px 18px;font-size:.92rem;gap:6px;box-shadow:0 0 14px rgba(255,0,51,.3)}
+#ai #aiSend svg{width:17px;height:17px}
+#aiNote{margin:4px 0 0;font-size:.82rem}
+#aiNote:empty{display:none}
+/* AI page: nothing from the site shows underneath; title replaces the footer text */
+html.ai-on,html.ai-on body{background:#030407}
+html.ai-on #foot,html.ai-on footer{display:none!important}
+#ai .ai-title{position:absolute;top:calc(14px + env(safe-area-inset-top));left:122px;right:68px;height:46px;z-index:4;display:flex;align-items:center;font-weight:700;font-size:1rem;color:#d5d8ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.adm #ai .ai-title{left:178px;font-size:.9rem}
+/* admin: all messages */
+.am{display:grid;gap:8px;text-align:left}
+.am .am-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.am b{font-size:1.02rem;overflow-wrap:anywhere}
+.am .am-t{margin:0;font-size:.95rem;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.am .am-t.open{display:block;-webkit-line-clamp:unset}
+.am small{display:block;color:var(--mut);font-size:.8rem;overflow-wrap:anywhere}
+#amHead{margin:26px 0 10px;font-size:1.15rem}
 </style>
 </head>
 <body>
@@ -604,6 +645,7 @@ html.ai-on body{overflow:hidden}
       <a class="btn ghost sm" id="tg" target="_blank" rel="noopener">Telegram</a>
       <a class="btn ghost sm" id="fbk" target="_blank" rel="noopener">Facebook</a>
      </div>
+     <div class="qrb" id="qrBox"><div id="qrCv"></div><p>এই QR কোড ক্যামেরা বা Google Lens দিয়ে স্ক্যান করলেই সরাসরি বার্তাটি খুলে যাবে।</p><button type="button" class="btn ghost sm" id="qrDl">QR ছবি সেভ করো</button></div>
      <p class="fine">লিঙ্কের প্রিভিউতে কোনো ওয়েবসাইটের নাম বা লোগো দেখা যাবে না।</p>
     </div>
    </div>
@@ -616,6 +658,9 @@ html.ai-on body{overflow:hidden}
    <div id="admBody" hidden>
     <div class="stg" id="admStats" aria-live="polite"></div>
     <p class="fine" id="admStat"></p>
+     <h3 id="amHead">সব বার্তা</h3>
+     <div class="mlist" id="amList"></div>
+     <button type="button" class="btn ghost" id="amMore" hidden>আরও দেখো</button>
     <button type="button" class="btn" id="siteEd">সাইট এডিটর</button>
     <div class="mlist" id="admList"></div>
     <button type="button" class="btn ghost" id="admNew">নতুন ফিচার যোগ করো</button>
@@ -694,6 +739,8 @@ html.ai-on body{overflow:hidden}
 
   <section id="ai" data-p="ai" hidden aria-label="এআই সহকারী">
    <div class="ai-bg"></div>
+   <div class="ai-title">এআই অ্যাসিস্ট্যান্ট</div>
+   <button type="button" class="ai-ic ai-home" id="aiHome" aria-label="হোম"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
    <button type="button" class="ai-ic" id="aiMenu" aria-label="চ্যাট তালিকা"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
    <div class="ai-acct"><button type="button" class="ai-gl only-out" id="aiGl"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.39-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.28 6.61l4.01 3.1C6.23 6.86 8.88 4.75 12 4.75z"/></svg><span>Google দিয়ে লগইন</span></button><button type="button" class="ai-av" id="aiAvB" aria-label="অ্যাকাউন্ট মেনু"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><img id="aiAv" alt="" referrerpolicy="no-referrer" hidden></button></div>
    <div class="ai-scroll" id="aiScroll"><div class="ai-col">
@@ -706,7 +753,7 @@ html.ai-on body{overflow:hidden}
    </div></div>
    <div class="ai-dock"><div class="ai-box">
     <div class="ai-tone" id="aiTone" role="group" aria-label="লেখার স্বর"><button type="button">আবেগী</button><button type="button">মজার</button><button type="button">ফর্মাল</button><button type="button">সংক্ষিপ্ত</button></div>
-    <textarea id="aiText" maxlength="4000" placeholder="কী জানতে বা লিখতে চাও?"></textarea>
+    <textarea id="aiText" rows="1" maxlength="4000" placeholder="কী জানতে বা লিখতে চাও?"></textarea>
     <div class="ai-row">
      <div class="ai-msel"><button type="button" id="aiModelBtn"><span id="aiModelName">…</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="aiModelDrop" hidden></div></div>
      <button type="button" id="aiSend" disabled><span>পাঠাও</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
@@ -720,6 +767,7 @@ html.ai-on body{overflow:hidden}
    </aside>
   </section>
  </div>
+<div id="qrOv" hidden role="dialog" aria-modal="true" aria-label="QR কোড"><div class="qrb"><div id="qrOvCv"></div><p class="qrl" id="qrOvLink"></p><p>স্ক্যান করলেই বার্তাটি খুলবে।</p><div class="shr"><button type="button" class="btn ghost sm" id="qrOvDl">সেভ করো</button><button type="button" class="btn ghost sm" id="qrOvX">বন্ধ করো</button></div></div></div>
 <!--MAKE_END-->
 
  <section id="wait" hidden aria-live="polite">
@@ -1376,6 +1424,7 @@ $('go').onclick=async()=>{
     $('wa').href='https://wa.me/?text='+e;
     $('tg').href='https://t.me/share/url?url='+e;
     $('fbk').href='https://www.facebook.com/sharer/sharer.php?u='+e;
+    showQR($('qrCv'),url);
     $('result').hidden=false;$('note').textContent='';
   }catch(e){$('note').textContent='লিঙ্ক তৈরি হলো না। অন্য ছবি দিয়ে বা একটু পরে চেষ্টা করো।'}
   $('go').disabled=false;
@@ -1390,6 +1439,128 @@ $('share').onclick=async()=>{
   try{if(navigator.share)await navigator.share({url});else await copyText(url,'লিঙ্ক কপি হয়েছে।')}
   catch(e){}
 };
+
+/* ----- QR code generator (byte mode, error correction M, versions 1-10) ----- */
+function makeQR(text){
+  const bytes=Array.from(new TextEncoder().encode(String(text)));
+  const ECC=[10,16,26,18,24,16,18,22,22,26], BLK=[1,1,1,2,2,4,4,4,5,5];
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const a=Math.floor(v/7)+2;r-=(25*a-10)*a-55;if(v>=7)r-=36}return r};
+  let ver=1;
+  for(;ver<=10;ver++){if(bytes.length<=Math.floor(raw(ver)/8)-ECC[ver-1]*BLK[ver-1]-2-(ver>9?1:0))break}
+  if(ver>10)return null;
+  const size=ver*4+17,dataLen=Math.floor(raw(ver)/8)-ECC[ver-1]*BLK[ver-1];
+  const bits=[],put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1)};
+  put(4,4);put(bytes.length,ver>9?16:8);bytes.forEach(b=>put(b,8));
+  put(0,Math.min(4,dataLen*8-bits.length));
+  while(bits.length%8)bits.push(0);
+  const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+  for(let p=0xEC;data.length<dataLen;p^=0xEC^0x11)data.push(p);
+  /* Reed-Solomon */
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255};
+  const div=n=>{const r=new Array(n).fill(0);r[n-1]=1;let root=1;for(let i=0;i<n;i++){for(let j=0;j<n;j++){r[j]=mul(r[j],root);if(j+1<n)r[j]^=r[j+1]}root=mul(root,2)}return r};
+  const rem=(d,dv)=>{const r=dv.map(()=>0);for(const b of d){const f=b^r.shift();r.push(0);dv.forEach((c,i)=>{r[i]^=mul(c,f)})}return r};
+  const nb=BLK[ver-1],el=ECC[ver-1],rc=Math.floor(raw(ver)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),dv=div(el),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const e=rem(d,dv);if(i<ns)d.push(0);blocks.push(d.concat(e))}
+  const all=[];
+  for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)all.push(b[i])});
+  /* matrix */
+  const m=[],fn=[];for(let i=0;i<size;i++){m.push(new Array(size).fill(0));fn.push(new Array(size).fill(false))}
+  const set=(x,y,v)=>{m[y][x]=v?1:0;fn[y][x]=true};
+  for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)set(x,y,d!==2&&d!==4)}};
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  if(ver>1){
+    const na=Math.floor(ver/7)+2,step=Math.ceil((ver*4+4)/(na*2-2))*2,pos=[6];
+    for(let p=size-7;pos.length<na;p-=step)pos.splice(1,0,p);
+    pos.forEach((px,i)=>pos.forEach((py,j)=>{
+      if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))return;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(px+dx,py+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)
+    }));
+  }
+  const fmt=mask=>{
+    const d=mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);
+    const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));
+    for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(size-1-i,8,g(i));
+    for(let i=8;i<15;i++)set(8,size-15+i,g(i));
+    set(8,size-8,true);
+  };
+  fmt(0);
+  if(ver>=7){
+    let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);
+    const b=(ver<<12)|r;
+    for(let i=0;i<18;i++){const c=((b>>>i)&1)===1,a=size-11+i%3,t=Math.floor(i/3);set(a,t,c);set(t,a,c)}
+  }
+  let k=0;
+  for(let right=size-1;right>=1;right-=2){
+    if(right===6)right=5;
+    for(let v=0;v<size;v++)for(let j=0;j<2;j++){
+      const x=right-j,y=((right+1)&2)===0?size-1-v:v;
+      if(!fn[y][x]&&k<all.length*8){m[y][x]=(all[k>>>3]>>>(7-(k&7)))&1;k++}
+    }
+  }
+  const apply=mask=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    let inv;
+    switch(mask){
+      case 0:inv=(x+y)%2===0;break;case 1:inv=y%2===0;break;case 2:inv=x%3===0;break;case 3:inv=(x+y)%3===0;break;
+      case 4:inv=(Math.floor(x/3)+Math.floor(y/2))%2===0;break;case 5:inv=x*y%2+x*y%3===0;break;
+      case 6:inv=(x*y%2+x*y%3)%2===0;break;default:inv=((x+y)%2+x*y%3)%2===0}
+    if(!fn[y][x]&&inv)m[y][x]^=1}};
+  const penalty=()=>{
+    let p=0,dark=0;
+    const lines=[];
+    for(let y=0;y<size;y++){lines.push(m[y].join(''));let s='';for(let x=0;x<size;x++)s+=m[x][y];lines.push(s)}
+    for(const s of lines){
+      const runs=s.match(/0+|1+/g);for(const r of runs)if(r.length>=5)p+=3+r.length-5;
+      for(const pat of ['10111010000','00001011101']){let i=-1;while((i=s.indexOf(pat,i+1))>=0)p+=40}
+    }
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      dark+=m[y][x];
+      if(x<size-1&&y<size-1&&m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])p+=3;
+    }
+    const tot=size*size;p+=(Math.ceil(Math.abs(dark*20-tot*10)/tot)-1)*10;
+    return p;
+  };
+  let best=0,bp=Infinity;
+  for(let mk=0;mk<8;mk++){apply(mk);fmt(mk);const p=penalty();if(p<bp){bp=p;best=mk}apply(mk)}
+  apply(best);fmt(best);
+  return {size,m};
+}
+/* draws the QR on a canvas: white background, 4-module quiet zone */
+function qrCanvas(text,px){
+  const q=makeQR(text);if(!q)return null;
+  const quiet=4,n=q.size+quiet*2,cell=Math.max(2,Math.floor(px/n)),c=document.createElement('canvas');
+  c.width=c.height=n*cell;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';
+  for(let y=0;y<q.size;y++)for(let x=0;x<q.size;x++)if(q.m[y][x])g.fillRect((x+quiet)*cell,(y+quiet)*cell,cell,cell);
+  return c;
+}
+
+function showQR(host,url){
+  host.textContent='';
+  const c=qrCanvas(url,740);
+  if(!c){host.textContent='QR কোড বানানো গেল না।';return}
+  host.appendChild(c);
+}
+async function saveQR(url){
+  const c=qrCanvas(url,1000);if(!c)return;
+  c.toBlob(async b=>{
+    if(!b)return;
+    const f=new File([b],'qr-code.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-code.png';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  },'image/png');
+}
+let qrUrl='';
+function openQR(url){
+  qrUrl=url;showQR($('qrOvCv'),url);$('qrOvLink').textContent=url;$('qrOv').hidden=false;
+}
+$('qrOvX').onclick=()=>{$('qrOv').hidden=true};
+$('qrOv').addEventListener('click',e=>{if(e.target===$('qrOv'))$('qrOv').hidden=true});
+$('qrOvDl').onclick=()=>saveQR(qrUrl);
+$('qrDl').onclick=()=>saveQR($('link').value);
 
 /* ----- my messages ----- */
 async function loadMine(){
@@ -1429,7 +1600,8 @@ function row(it){
       if(!$('mlist').children.length)loadMine();
     }catch(e){del.disabled=false}
   };
-  ac.append(cp,op,del);d.append(info,ac);
+  const qb=document.createElement('button');qb.type='button';qb.className='btn ghost sm';qb.textContent='QR';qb.onclick=()=>openQR(link);
+  ac.append(cp,qb,op,del);d.append(info,ac);
   return d;
 }
 addEventListener('mb:page',e=>{
@@ -1449,6 +1621,48 @@ async function loadStats(){
   }catch(e){box.textContent=''}
 }
 addEventListener('mb:page',e=>{if(e.detail==='admin')loadStats()});
+
+/* ----- admin: every message made on the site ----- */
+let amNext=0,amBusy=false;
+async function loadAllMsgs(reset){
+  const box=$('amList'),more=$('amMore');if(!box||amBusy)return;
+  amBusy=true;
+  if(reset){amNext=0;box.innerHTML='<div class="empty">লোড হচ্ছে…</div>'}
+  more.disabled=true;
+  try{
+    const r=await fetch('/api/admin/messages?offset='+amNext+'&limit=20',{headers:await authHeaders()});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    if(reset)box.textContent='';
+    if(!d.items.length&&reset)box.innerHTML='<div class="empty">এখনও কোনো বার্তা তৈরি হয়নি।</div>';
+    for(const it of d.items)box.appendChild(amRow(it));
+    amNext=d.next===null?0:d.next;
+    more.hidden=d.next===null;
+    $('amHead').textContent='সব বার্তা ('+bn(d.total)+')';
+  }catch(e){if(reset)box.innerHTML='<div class="empty">বার্তাগুলো আনা গেল না। একটু পরে আবার চেষ্টা করো।</div>'}
+  more.disabled=false;amBusy=false;
+}
+function amRow(it){
+  const d=document.createElement('div');d.className='mi am';
+  const h=document.createElement('div');h.className='am-h';
+  const b=document.createElement('b');b.textContent=(it.t?it.t+' — ':'')+'প্রাপক: '+it.n;
+  const tm=document.createElement('small');
+  tm.textContent=it.c?new Date(it.c).toLocaleString('bn-BD',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  h.append(b,tm);
+  const m=document.createElement('p');m.className='am-t';m.textContent=it.m;
+  m.onclick=()=>m.classList.toggle('open');
+  const s=document.createElement('small');
+  let t='✍️ প্রেরক: '+(it.cn||it.ce?((it.cn||'')+(it.ce?' ('+it.ce+')':'')):'তথ্য নেই (পুরোনো বার্তা)');
+  if(it.f)t+=' • নিচে নাম: '+it.f;
+  t+=' • 👁 '+bn(it.v);
+  if(it.p)t+=' • 📷 ছবি আছে';
+  if(it.s)t+=' • 💌 বিশেষ';
+  if(it.u&&it.u>Date.now())t+=' • ⏰ '+new Date(it.u).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'-এ খুলবে';
+  s.textContent=t;
+  d.append(h,m,s);return d;
+}
+$('amMore').onclick=()=>loadAllMsgs(false);
+addEventListener('mb:page',e=>{if(e.detail==='admin')loadAllMsgs(true)});
 async function loadFeatList(){
   const box=$('xfl');
   try{
@@ -1721,6 +1935,12 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
 
 /* ---------- AI chat (Gemini via /api/ai) ---------- */
 (function(){
+  const aiEl=$('ai'),dock=document.querySelector('#ai .ai-dock');
+  const padDock=()=>{if(dock&&dock.offsetHeight)aiEl.style.setProperty('--dock',dock.offsetHeight+'px')};
+  if(window.ResizeObserver&&dock)new ResizeObserver(padDock).observe(dock);
+  const vv=window.visualViewport;
+  const fitVV=()=>{if(!vv)return;const kb=window.innerHeight-vv.height>120;aiEl.style.height=kb?vv.height+'px':'';aiEl.style.top=kb?vv.offsetTop+'px':'';aiEl.style.bottom=kb?'auto':''};
+  if(vv){vv.addEventListener('resize',()=>{fitVV();padDock()});vv.addEventListener('scroll',fitVV)}
   const scroll=$('aiScroll'),hero=$('aiHero'),log=$('aiLog'),txt=$('aiText'),sendB=$('aiSend'),note=$('aiNote'),
         mBtn=$('aiModelBtn'),mName=$('aiModelName'),mDrop=$('aiModelDrop'),side=$('aiSide'),ovl=$('aiOvl'),hist=$('aiHist');
   let models=[],model=store.get('mbAiModel')||'',sessions=[],sid=null,busy=false,who=null,gotModels=false;
@@ -1837,7 +2057,7 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
   }
   mBtn.onclick=e=>{e.stopPropagation();mDrop.hidden=!mDrop.hidden};
   document.addEventListener('click',e=>{if(!mDrop.hidden&&!mDrop.contains(e.target))mDrop.hidden=true});
-  const fit=()=>{txt.style.height='auto';txt.style.height=Math.min(Math.max(txt.scrollHeight,96),220)+'px'};
+  const fit=()=>{txt.style.height='auto';txt.style.height=Math.min(Math.max(txt.scrollHeight,44),120)+'px';padDock()};
   const sync=()=>{sendB.disabled=busy||!txt.value.trim()};
   async function send(){
     const t=txt.value.trim();
@@ -1857,7 +2077,7 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
       if(!r.ok){const er=new Error(j.error||'error');er.info=j.status?('['+j.status+'] '+(j.detail||'')):'';throw er}
       s.msgs.push({role:'model',text:j.text});
       wait.className='ai-m b';fill(wait,j.text);
-      saveS();drawList();acts();
+      saveS();drawList();acts();padDock();
     }catch(e){
       s.msgs.pop();txt.value=t;fit();
       wait.className='ai-m b err';
@@ -1872,12 +2092,13 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
   sendB.onclick=send;
   txt.addEventListener('input',()=>{fit();sync()});
   txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
-  $('aiMenu').onclick=openSide;$('aiCloseSide').onclick=closeSide;ovl.onclick=closeSide;
+  $('aiHome').onclick=()=>goPage('home');$('aiMenu').onclick=openSide;$('aiCloseSide').onclick=closeSide;ovl.onclick=closeSide;
   $('aiNew').onclick=()=>{loadS();newChat()};
   $('aiClearAll').onclick=()=>{if(!confirm('সব চ্যাট মুছে ফেলবে?'))return;sessions=[];sid=null;saveS();newChat();};
   function enter(n){
     document.documentElement.classList.toggle('ai-on',n==='ai');
-    if(n==='ai'){loadModels();loadS();sync()}else closeSide();
+    if(n==='ai'){loadModels();loadS();sync();setTimeout(padDock,0);try{const de=document.documentElement;if(!document.fullscreenElement&&de.requestFullscreen)de.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}}
+    else{closeSide();try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}}
   }
   const av=$('aiAv'),avB=$('aiAvB'),uav=$('uav');
   const syncAv=()=>{const ok=!!(uav&&uav.getAttribute('src')&&!uav.hidden);if(ok)av.src=uav.src;av.hidden=!ok};
