@@ -152,6 +152,33 @@ footer p{margin:2px 0;color:var(--mut)}
 #view.hg #pic{animation:rise 1.4s ease both,glowpic 4s ease-in-out 1.4s infinite alternate}
 @keyframes glowpic{from{box-shadow:0 14px 40px rgba(0,0,0,.3),0 0 0 rgba(255,255,255,0)}to{box-shadow:0 14px 50px rgba(0,0,0,.35),0 0 46px rgba(255,255,255,.35)}}
 
+/* New options: card styles, typewriter, scratch card, music, custom features, admin */
+#body{position:relative;display:flow-root;padding:4px 0}
+#view.cs-glass,#view.cs-neon,#view.cs-paper{padding:30px 22px 26px;margin-top:20px}
+#view.cs-glass{border-radius:28px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.28);box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+#view.cs-neon{border-radius:22px;border:2px solid var(--nc,#ffc857);background:rgba(0,0,0,.28);box-shadow:0 0 18px var(--nc,#ffc857),0 0 46px color-mix(in srgb,var(--nc,#ffc857) 45%,transparent),inset 0 0 22px color-mix(in srgb,var(--nc,#ffc857) 30%,transparent)}
+#view.cs-paper{border-radius:6px;color:#4a3a1d;background:repeating-linear-gradient(0deg,rgba(120,90,40,.06) 0 1px,transparent 1px 30px),radial-gradient(circle at 20% 10%,#fff7e0,#f1e2bd);box-shadow:0 18px 40px rgba(0,0,0,.4);transform:rotate(-.8deg)}
+#view.cs-paper #name{color:#8b2f2f!important}
+#msg.st span{animation:none;opacity:1}
+#msg.typing::after{content:'▍';margin-left:2px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#scc{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none;cursor:grab;border-radius:14px}
+#mus{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:55;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:1.3rem;cursor:pointer}
+.xf{border:0;background:transparent;color-scheme:normal}
+.xf.back,.xf.front{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.xf.back{z-index:0}.xf.front{z-index:55}
+.xf.block{display:block;width:100%;margin:18px 0 0;border-radius:16px}
+#xfl .chk{margin-top:10px}
+.k.adminlink{display:none}.adm .k.adminlink{display:flex}
+#adm{max-width:820px}
+#admCode{min-height:280px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;background:#0b0f26;color:#d6e2ff;white-space:pre;tab-size:2;border-color:rgba(255,255,255,.2)}
+#admPrev{display:block;width:100%;height:260px;margin-top:10px;border:1px dashed var(--line);border-radius:14px;background:linear-gradient(160deg,#1d2250,#0f1330)}
+#adm pre{margin:8px 0 0;padding:12px;border-radius:10px;background:#0b0f26;color:#d6e2ff;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:auto;white-space:pre-wrap}
+#adm details{margin-top:18px;color:var(--mut);font-size:.92rem}
+#adm summary{cursor:pointer;font-weight:600;color:var(--ink)}
+#admList{margin:16px 0}
+.badge-off{opacity:.55}
+
 /* Special message: sealed envelope gate */
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:14px;background:rgba(255,200,87,.1);border:1px dashed rgba(255,200,87,.5);cursor:pointer;font-weight:500}
 .chk input{width:22px;height:22px;flex:none;margin-top:4px;padding:0;accent-color:#ffc857}
@@ -317,6 +344,13 @@ footer p{margin:2px 0;color:var(--mut)}
      <option value="fireflies">জোনাকি ✨ (হাই-গ্রাফিক্স)</option>
      <option value="aurora">অরোরা 🌌 (হাই-গ্রাফিক্স)</option>
     </select>
+    <label for="cs">🖼️ কার্ড স্টাইল</label>
+    <select id="cs"><option value="">সাধারণ</option><option value="glass">গ্লাস (ঝাপসা কাচ)</option><option value="neon">নিয়ন গ্লো</option><option value="paper">পুরনো চিঠির কাগজ</option></select>
+    <label for="mu">🎶 ব্যাকগ্রাউন্ড মিউজিক</label>
+    <select id="mu"><option value="">নেই</option><option value="box">মিউজিক বক্স 🎵</option><option value="bday">হ্যাপি বার্থডে সুর 🎂</option></select>
+    <label class="sw" for="ty"><span>⌨️ টাইপরাইটার ইফেক্ট<small>বার্তাটি একটি একটি অক্ষর টাইপ হয়ে ফুটে উঠবে।</small></span><input type="checkbox" id="ty"></label>
+    <label class="chk" for="sc"><input type="checkbox" id="sc"><span>🎟️ স্ক্র্যাচ কার্ড<small>বার্তাটি রুপালি স্তরে ঢাকা থাকবে। গ্রহীতা আঙুল দিয়ে ঘষলে তবেই লেখা দেখা যাবে। (এটি অন থাকলে টাইপরাইটার কাজ করবে না)</small></span></label>
+    <div id="xfw" hidden><label>🧩 স্পেশাল ফিচার <span class="fine">(সর্বোচ্চ ৩টি)</span></label><div id="xfl"></div></div>
     <label for="when">⏰ নির্দিষ্ট সময়ে খুলবে (ইচ্ছা হলে)</label>
     <input id="when" type="datetime-local">
     <p class="fine">এই সময়ের আগে লিঙ্কে ঢুকলে কাউন্টডাউন দেখা যাবে। জন্মদিনের সারপ্রাইজের জন্য দারুণ।</p>
@@ -336,6 +370,52 @@ footer p{margin:2px 0;color:var(--mut)}
      </div>
      <p class="fine">লিঙ্কের প্রিভিউতে কোনো ওয়েবসাইটের নাম বা লোগো দেখা যাবে না।</p>
     </div>
+   </div>
+  </section>
+
+  <section class="card" id="adm" data-p="admin" hidden aria-labelledby="admT">
+   <h2 id="admT">🛠 অ্যাডমিন প্যানেল</h2>
+   <p class="sub">HTML কোড দিয়ে নতুন ফিচার বানাও। সেভ করলেই সেটি সবার বার্তা বানানোর ফর্মে "স্পেশাল ফিচার" হিসেবে চলে আসবে।</p>
+   <p id="admDeny" class="fine">এই পেজ শুধু অ্যাডমিনের জন্য। অ্যাডমিন Gmail দিয়ে লগইন করো।</p>
+   <div id="admBody" hidden>
+    <p class="fine" id="admStat"></p>
+    <div class="mlist" id="admList"></div>
+    <button type="button" class="btn ghost" id="admNew">➕ নতুন ফিচার যোগ করো</button>
+    <div id="admForm" hidden>
+     <label for="admName">ফিচারের নাম</label>
+     <input id="admName" maxlength="40" placeholder="যেমন: ভাসমান বুদবুদ">
+     <div class="row">
+      <div><label for="admIcon">আইকন (ইমোজি)</label><input id="admIcon" maxlength="6" placeholder="🫧"></div>
+      <div><label for="admPlace">কোথায় দেখাবে</label>
+       <select id="admPlace"><option value="back">পেছনের ইফেক্ট</option><option value="front">সামনের ইফেক্ট (ওভারলে)</option><option value="block">বার্তার নিচে ব্লক</option></select></div>
+      <div><label for="admH">ব্লকের উচ্চতা (px)</label><input id="admH" type="number" min="120" max="700" value="260"></div>
+     </div>
+     <label for="admDesc">ছোট বর্ণনা (ফর্মে দেখাবে)</label>
+     <input id="admDesc" maxlength="120" placeholder="যেমন: স্ক্রিনে ভেসে ওঠে রঙিন বুদবুদ">
+     <label for="admCode">HTML কোড (CSS ও JavaScript সহ)</label>
+     <textarea id="admCode" spellcheck="false" placeholder="&lt;style&gt;…&lt;/style&gt; &lt;script&gt;…&lt;/script&gt;"></textarea>
+     <label class="chk" for="admOn"><input type="checkbox" id="admOn" checked><span>চালু রাখো<small>বন্ধ করলে ফর্মে দেখা যাবে না এবং আগের বার্তাতেও চলবে না।</small></span></label>
+     <iframe id="admPrev" title="প্রিভিউ" sandbox="allow-scripts"></iframe>
+     <div class="shr">
+      <button type="button" class="btn ghost sm" id="admStarter">📄 নমুনা কোড</button>
+      <button type="button" class="btn ghost sm" id="admPreview">👁 প্রিভিউ</button>
+      <button type="button" class="btn sm" id="admSave">💾 সেভ করো</button>
+      <button type="button" class="btn ghost sm" id="admCancel">✖ বাতিল</button>
+     </div>
+    </div>
+    <p id="admNote" role="status" style="min-height:1.5em;margin:12px 0 0;color:#ffd7e4"></p>
+    <details>
+     <summary>⚙️ স্থায়ীভাবে সেভ করার সেটআপ (একবারই)</summary>
+     <p>১) অ্যাডমিন Gmail ঠিক করা আছে: <b>masudbd10k@gmail.com</b>। (বদলাতে চাইলে সার্ভারের Environment Variable <b>ADMIN_EMAILS</b> দাও।)</p>
+     <p>২) Firebase Console → Firestore Database → Rules-এ নিচের অংশ যোগ করে Publish করো:</p>
+     <pre>match /siteConfig/{doc} {
+  allow read: if true;
+  allow write: if request.auth != null
+    &amp;&amp; request.auth.token.email_verified == true
+    &amp;&amp; request.auth.token.email == 'masudbd10k@gmail.com';
+}</pre>
+     <p>৩) কোডটি একটি নিরাপদ স্যান্ডবক্সে চলে: ওয়েবসাইটের লগইন, কুকি বা অন্য বার্তার ডেটায় হাত দিতে পারে না। তাই কোডে localStorage ব্যবহার কোরো না।</p>
+    </details>
    </div>
   </section>
 
@@ -368,6 +448,8 @@ footer p{margin:2px 0;color:var(--mut)}
     <div class="tile"><div class="ic">🎬</div><h3>অ্যানিমেটেড বার্তা</h3><p>শব্দ একে একে ফুটে ওঠে, সঙ্গে ভেসে ওঠে হৃদয়, বেলুন বা তারা।</p></div>
     <div class="tile"><div class="ic">🅰️</div><h3>সুন্দর বাংলা ফন্ট</h3><p>চার ধরনের বাংলা ফন্ট আর ১৫টি থিম থেকে বেছে নাও।</p></div>
     <div class="tile"><div class="ic">🎆</div><h3>হাই-গ্রাফিক্স অ্যানিমেশন</h3><p>আতশবাজি, পাপড়ি বৃষ্টি, তুষারপাত, জোনাকি আর অরোরার আলো — সিনেমাটিক ইফেক্টে বার্তা।</p></div>
+    <div class="tile"><div class="ic">🎟️</div><h3>স্ক্র্যাচ কার্ড ও টাইপরাইটার</h3><p>রুপালি স্তর ঘষে বার্তা খোলো, বা অক্ষর একে একে টাইপ হয়ে ফুটে উঠুক।</p></div>
+    <div class="tile"><div class="ic">🎶</div><h3>মিউজিক ও কার্ড স্টাইল</h3><p>মিউজিক বক্স বা হ্যাপি বার্থডে সুর, সঙ্গে গ্লাস, নিয়ন বা পুরনো চিঠির কার্ড।</p></div>
     <div class="tile"><div class="ic">📱</div><h3>সব ডিভাইসে ঠিকঠাক</h3><p>ফোন, ট্যাবলেট বা কম্পিউটার — সবখানে সুন্দরভাবে দেখা যায়।</p></div>
    </div>
   </section>
@@ -394,8 +476,8 @@ footer p{margin:2px 0;color:var(--mut)}
   <p id="vtitle"></p>
   <img id="pic" alt="পাঠানো ছবি" hidden>
   <h1 id="name"></h1>
-  <p id="msg"></p>
-  <p id="vfrom"></p>
+  <div id="body"><p id="msg"></p><p id="vfrom"></p><canvas id="scc" hidden></canvas></div>
+  <div id="xblk"></div>
  </section>
 </main>
 
@@ -407,6 +489,7 @@ footer p{margin:2px 0;color:var(--mut)}
   <a class="k mine" href="#mine" data-go="mine"><i>🗂️</i><span>আমার বার্তা</span></a>
   <a class="k" href="#how" data-go="how"><i>🎬</i><span>কীভাবে</span></a>
   <a class="k" href="#features" data-go="features"><i>✨</i><span>সুবিধা</span></a>
+  <a class="k adminlink" href="/" data-go="admin"><i>🛠</i><span>অ্যাডমিন</span></a>
  </div>
 </nav>
 <footer id="foot">
@@ -415,6 +498,7 @@ footer p{margin:2px 0;color:var(--mut)}
  <p>&copy; <span id="yr">2026</span> মনের বার্তা। সর্বস্বত্ব সংরক্ষিত।</p>
 </footer>
 <!--SITE_END-->
+<button type="button" id="mus" hidden aria-label="মিউজিক চালু/বন্ধ">🎵</button>
 <div id="aur" hidden aria-hidden="true"><i></i><i></i><i></i></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
@@ -424,6 +508,7 @@ const $=id=>document.getElementById(id);
 const H=(id,v)=>{const e=$(id);if(e)e.hidden=v};
 const yr=$('yr');if(yr)yr.textContent=new Date().getFullYear();
 const PAGES=['create','mine','how','features'];
+let adminOpen=false; // admin panel opens only by the admin's button, never by a URL
 function decode(s){
   const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/'));
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
@@ -527,15 +612,19 @@ function floaters(data){
   }
 }
 let cur=null,timers=[],tick=0;
-function stopGate(){timers.forEach(clearTimeout);timers=[];clearInterval(tick);amb=false;P=[];hg='';$('aur').hidden=true;$('view').classList.remove('hg');$('gate').hidden=true;$('gate').className='';$('env').className='env';$('open').disabled=false}
+function stopGate(){timers.forEach(clearTimeout);timers=[];clearInterval(tick);amb=false;P=[];hg='';$('aur').hidden=true;$('view').classList.remove('hg');$('gate').hidden=true;$('gate').className='';$('env').className='env';$('open').disabled=false;
+  const v=$('view');v.classList.remove('cs-glass','cs-neon','cs-paper');
+  document.querySelectorAll('.xf').forEach(e=>e.remove());$('xblk').textContent='';
+  clearInterval(typer);$('msg').classList.remove('typing');$('scc').hidden=true;
+  musStop();$('mus').hidden=true;musKind='';if(gestureFn){removeEventListener('pointerdown',gestureFn);removeEventListener('keydown',gestureFn);gestureFn=null}}
 $('open').onclick=()=>{
   if(!cur)return;
   const data=cur,nc=COLOR.test(data.nc)?data.nc:'#ffc857',later=(f,t)=>timers.push(setTimeout(f,t));
-  $('open').disabled=true;$('env').classList.add('opening');navigator.vibrate&&navigator.vibrate(40);
+  $('open').disabled=true;$('env').classList.add('opening');navigator.vibrate&&navigator.vibrate(40);musStart();
   const boom=()=>firework(rnd(.15,.85)*cv.width,rnd(.12,.5)*cv.height,nc);
   if(!REDUCED){later(boom,650);later(boom,950);later(boom,1250);later(boom,1550);later(boom,2200);later(boom,2700)}
   later(()=>$('gate').classList.add('out'),1900);
-  later(()=>{$('view').hidden=false;scrollTo(0,0);floaters(data);startScene(data.a);if(!REDUCED)confetti(THEMES[data.a]||THEMES.heart)},2000);
+  later(()=>{$('view').hidden=false;scrollTo(0,0);begin(data,true);if(!REDUCED)confetti(THEMES[data.a]||THEMES.heart)},2000);
   later(()=>{$('gate').hidden=true;amb=false},2800);
 };
 
@@ -589,6 +678,11 @@ async function render(){
     countdown(data);
     return;
   }
+  const CS=['glass','neon','paper'].includes(data.cs)?data.cs:'';
+  if(CS)$('view').classList.add('cs-'+CS);
+  $('view').style.setProperty('--nc',COLOR.test(data.nc)?data.nc:'#ffc857');
+  musKind=['box','bday'].includes(data.mu)?data.mu:'';
+  $('msg').className=data.sc?'st':'';
   $('vtitle').textContent=data.t||'';
   $('vfrom').textContent=data.f||'';
   $('pic').hidden=!data.p;if(data.p)$('pic').src=data.p;
@@ -607,12 +701,104 @@ async function render(){
     S.fontFamily=f;
     $('gname').textContent=String(data.n);
     g.hidden=false;amb=!REDUCED;startFx();
-  } else {floaters(data);startScene(data.a)}
+  } else begin(data,false);
+}
+
+/* ---------- New options: music, typewriter, scratch card, admin custom features ---------- */
+const xfDoc=h=>'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:transparent}</style>'+h;
+function mountFeature(f){
+  if(!f||!['back','front','block'].includes(f.place)||typeof f.html!=='string')return;
+  const fr=document.createElement('iframe');
+  fr.setAttribute('sandbox','allow-scripts');fr.setAttribute('referrerpolicy','no-referrer');
+  fr.title='';fr.className='xf '+f.place;fr.srcdoc=xfDoc(f.html);
+  if(f.place==='block'){fr.style.height=Math.min(700,Math.max(120,+f.h||260))+'px';$('xblk').appendChild(fr)}
+  else document.body.appendChild(fr);
+}
+let AC=null,musOn=false,musKind='',musTm=0,musI=0,musNext=0,typer=0,gestureFn=null;
+const BOX=[12,16,19,16,24,19,16,19,14,17,21,17,26,21,17,21,11,14,19,14,23,19,14,19,12,16,19,16,24,19,16,12].map(n=>[n,1]);
+const BDAY=[[0,.75],[0,.25],[2,1],[0,1],[5,1],[4,2],[0,.75],[0,.25],[2,1],[0,1],[7,1],[5,2],[0,.75],[0,.25],[12,1],[9,1],[5,1],[4,1],[2,2],[10,.75],[10,.25],[9,1],[5,1],[7,1],[5,2],[null,2]];
+function bell(f,t,d){
+  [[1,.16,'sine'],[2,.05,'sine'],[3.01,.02,'triangle']].forEach(([m,v,ty])=>{
+    const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f*m;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05);
+  });
+}
+function musTick(){
+  if(!musOn||!AC)return;
+  const seq=musKind==='bday'?BDAY:BOX,beat=musKind==='bday'?.42:.34;
+  while(musNext<AC.currentTime+.6){
+    const [n,b]=seq[musI%seq.length];musI++;
+    if(n!==null)bell(261.63*Math.pow(2,n/12),musNext,Math.max(.5,b*beat*2.2));
+    musNext+=b*beat;
+  }
+}
+function musStart(){
+  if(!musKind||musOn)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){return}
+  musOn=true;musI=0;musNext=AC.currentTime+.1;clearInterval(musTm);musTm=setInterval(musTick,150);musTick();$('mus').textContent='🔊';
+}
+function musStop(){musOn=false;clearInterval(musTm);$('mus').textContent='🔇'}
+$('mus').onclick=()=>musOn?musStop():musStart();
+function typeMsg(t){
+  const m=$('msg');
+  const ch=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('bn',{granularity:'grapheme'}).segment(t)].map(s=>s.segment):Array.from(t);
+  m.textContent='';m.classList.add('typing');let i=0;
+  timers.push(setTimeout(()=>{typer=setInterval(()=>{
+    if(i<ch.length)m.textContent+=ch[i++];
+    if(i>=ch.length){clearInterval(typer);m.classList.remove('typing')}
+  },45)},1200));
+}
+function scratch(data){
+  const b=$('body'),c=$('scc'),nc=COLOR.test(data.nc)?data.nc:'#ffc857';
+  (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{
+    const w=b.offsetWidth,h=b.offsetHeight,r=devicePixelRatio>1?2:1;
+    if(!w||!h)return;
+    c.hidden=false;c.style.opacity='';c.width=w*r;c.height=h*r;
+    const g=c.getContext('2d');g.scale(r,r);
+    const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#bfc5ce');gr.addColorStop(.5,'#f4f6f9');gr.addColorStop(1,'#a3aab5');
+    g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.fillStyle='#667085';g.font="600 18px 'Hind Siliguri',sans-serif";g.textAlign='center';g.textBaseline='middle';
+    g.fillText('✨ আঙুল দিয়ে ঘষো ✨',w/2,h/2);
+    g.globalCompositeOperation='destination-out';g.lineWidth=46;g.lineCap='round';
+    let down=false,lx=0,ly=0,n=0,done=false;
+    const pos=e=>{const q=c.getBoundingClientRect();return[(e.clientX-q.left)*w/q.width,(e.clientY-q.top)*h/q.height]};
+    const check=()=>{
+      if(done)return;
+      const d=g.getImageData(0,0,c.width,c.height).data;let a=0,t=0;
+      for(let i=3;i<d.length;i+=64){t++;if(d[i]<40)a++}
+      if(a/t>.45){
+        done=true;c.style.transition='opacity .7s';c.style.opacity=0;
+        setTimeout(()=>{c.hidden=true},750);
+        navigator.vibrate&&navigator.vibrate(30);
+        if(!REDUCED){firework(cv.width/2,cv.height*.35,nc);confetti(THEMES[data.a]||THEMES.heart)}
+      }
+    };
+    c.onpointerdown=e=>{down=true;[lx,ly]=pos(e);try{c.setPointerCapture(e.pointerId)}catch(_){}
+      g.beginPath();g.moveTo(lx,ly);g.lineTo(lx+.1,ly);g.stroke()};
+    c.onpointermove=e=>{if(!down)return;const [x,y]=pos(e);g.beginPath();g.moveTo(lx,ly);g.lineTo(x,y);g.stroke();lx=x;ly=y;if(++n%8===0)check()};
+    c.onpointerup=c.onpointercancel=()=>{down=false;check()};
+  });
+}
+function begin(data,fromGate){
+  floaters(data);startScene(data.a);
+  if(data.sc)scratch(data);
+  else if(data.ty&&!REDUCED)typeMsg(String(data.m));
+  (data.xf||[]).slice(0,3).forEach(mountFeature);
+  if(musKind){
+    $('mus').hidden=false;if(!musOn)$('mus').textContent='🎵';
+    if(!fromGate&&!musOn){
+      gestureFn=e=>{if(e.target.closest&&e.target.closest('#mus'))return;removeEventListener('pointerdown',gestureFn);removeEventListener('keydown',gestureFn);gestureFn=null;musStart()};
+      addEventListener('pointerdown',gestureFn);addEventListener('keydown',gestureFn);
+    }
+  }
 }
 
 /* ---------- Page navigation (creator site) ---------- */
-const pageName=()=>{const n=location.hash.slice(1);return PAGES.includes(n)?n:'home'};
-function isPageHash(){return !location.hash||PAGES.includes(location.hash.slice(1))}
+const pageName=()=>{
+  if(adminOpen&&document.documentElement.classList.contains('adm'))return 'admin';
+  const n=location.hash.slice(1);return PAGES.includes(n)?n:'home'};
+function isPageHash(){const h=location.hash.slice(1);return !h||PAGES.includes(h)||h==='admin'}
 function showPage(){
   const n=pageName();
   document.querySelectorAll('[data-p]').forEach(el=>el.hidden=el.dataset.p!==n);
@@ -621,12 +807,17 @@ function showPage(){
   dispatchEvent(new CustomEvent('mb:page',{detail:n}));
 }
 function goPage(n){
+  adminOpen=false;
   if(n==='home')history.pushState(null,'',location.pathname+location.search);else location.hash='#'+n;
   showPage();
 }
-document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();goPage(el.dataset.go)}));
-addEventListener('hashchange',()=>{if(isPageHash())showPage();else render()});
-addEventListener('popstate',()=>{if(isPageHash())showPage()});
+document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',e=>{
+  e.preventDefault();
+  if(el.dataset.go==='admin'){if(document.documentElement.classList.contains('adm')){adminOpen=true;showPage()}return}
+  goPage(el.dataset.go);
+}));
+addEventListener('hashchange',()=>{adminOpen=false;if(isPageHash())showPage();else render()});
+addEventListener('popstate',()=>{adminOpen=false;if(isPageHash())showPage()});
 render();
 showPage();
 </script>
@@ -679,6 +870,7 @@ function paint(u){
 }
 onAuthStateChanged(auth,u=>{
   user=u;paint(u);
+  if(u){checkAdmin();loadFeatList()}else{adm=false;document.documentElement.classList.remove('adm');$('admBody').hidden=true;$('admDeny').hidden=false;if(adminOpen){adminOpen=false;showPage()}}
   if(u&&pageName()==='mine')loadMine();
   if(!u&&pageName()==='mine')goPage('create');
 });
@@ -747,7 +939,9 @@ $('go').onclick=async()=>{
     const file=$('photo').files[0];
     const body={n,m,t:$('title').value.trim(),f:$('from').value.trim(),a:$('anim').value,
       bg:$('bg').value,fg:$('fg').value,nc:$('nc').value,font:$('font').value,
-      p:file?await shrink(file):'',s:$('special').checked?1:0,u,k:$('cd').checked?1:0};
+      p:file?await shrink(file):'',s:$('special').checked?1:0,u,k:$('cd').checked?1:0,
+      cs:$('cs').value,mu:$('mu').value,ty:$('ty').checked?1:0,sc:$('sc').checked?1:0,
+      x:[...document.querySelectorAll('#xfl input:checked')].map(i=>i.value)};
     const r=await fetch('/api/messages',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(body)});
     if(r.status===401){$('note').textContent='লগইন সেশন শেষ হয়েছে। লগআউট করে আবার লগইন করো।';$('go').disabled=false;return}
     if(r.status===429){$('note').textContent='একটু ধীরে! এক মিনিট পরে আবার চেষ্টা করো।';$('go').disabled=false;return}
@@ -816,6 +1010,119 @@ function row(it){
 }
 addEventListener('mb:page',e=>{
   if(e.detail==='mine'){if(user)loadMine()}
+});
+/* ----- custom features in the composer ----- */
+async function loadFeatList(){
+  const box=$('xfl');
+  try{
+    const r=await fetch('/api/features');if(!r.ok)throw 0;
+    const {items}=await r.json();
+    box.textContent='';$('xfw').hidden=!items.length;
+    for(const f of items){
+      const l=document.createElement('label');l.className='chk';
+      const i=document.createElement('input');i.type='checkbox';i.value=f.id;
+      const s=document.createElement('span');s.textContent=f.icon+' '+f.name;
+      if(f.desc){const sm=document.createElement('small');sm.textContent=f.desc;s.appendChild(sm)}
+      l.append(i,s);box.appendChild(l);
+    }
+  }catch(e){}
+}
+$('xfl').addEventListener('change',e=>{
+  if($('xfl').querySelectorAll('input:checked').length>3){e.target.checked=false;$('note').textContent='সর্বোচ্চ ৩টি স্পেশাল ফিচার বাছা যাবে।'}
+});
+
+/* ----- admin panel: add features with HTML code ----- */
+const PL={back:'পেছনের ইফেক্ট',front:'সামনের ইফেক্ট (ওভারলে)',block:'বার্তার নিচে ব্লক'};
+const STARTER=[
+'<style>',
+'body{overflow:hidden}',
+'.b{position:absolute;bottom:-70px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(255,170,210,.35));animation:up linear infinite}',
+'@keyframes up{to{transform:translateY(-120vh) translateX(40px);opacity:0}}',
+'</style>',
+'<script>',
+"for(let i=0;i<24;i++){const e=document.createElement('div');e.className='b';const s=10+Math.random()*36;",
+"e.style.cssText='left:'+Math.random()*100+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(6+Math.random()*8)+'s;animation-delay:-'+Math.random()*10+'s';document.body.appendChild(e)}",
+'<\/script>'
+].join('\n');
+let adm=false,admItems=[],editing=null;
+const admNote=t=>{$('admNote').textContent=t};
+function saveNote(j){
+  if(j.persisted)return '✅ সেভ হয়েছে। ফিচারটি এখন সবার ফর্মে দেখা যাবে।';
+  return '⚠️ সেভ হয়েছে, তবে Firestore-এ স্থায়ী হয়নি'+(j.status?' (কোড '+j.status+')':'')+'। নিচের "সেটআপ" অংশ অনুযায়ী Firestore Rules ঠিক করো, নইলে সার্ভার রিস্টার্টে ফিচার হারিয়ে যেতে পারে।';
+}
+async function checkAdmin(){
+  adm=false;
+  try{const r=await fetch('/api/admin/me',{headers:await authHeaders()});if(r.ok)adm=!!(await r.json()).admin}catch(e){}
+  document.documentElement.classList.toggle('adm',adm);
+  $('admBody').hidden=!adm;$('admDeny').hidden=adm;
+  if(adm&&pageName()==='admin')loadAdm();
+  if(!adm&&adminOpen){adminOpen=false;showPage()}
+}
+async function loadAdm(){
+  admNote('');
+  try{
+    const r=await fetch('/api/admin/features',{headers:await authHeaders()});
+    if(!r.ok)throw 0;
+    const j=await r.json();admItems=j.items;
+    $('admStat').textContent=j.storage==='firestore'?'💾 স্থায়ী সংরক্ষণ চালু (Firestore)':'⚠️ স্থায়ী সংরক্ষণ এখনও নিশ্চিত নয় — নিচের সেটআপ দেখো';
+    const box=$('admList');box.textContent='';
+    if(!admItems.length)box.innerHTML='<div class="empty">এখনও কোনো ফিচার নেই। "নতুন ফিচার যোগ করো" চাপো।</div>';
+    admItems.forEach(f=>box.appendChild(admRow(f)));
+  }catch(e){admNote('তালিকা আনা গেল না।')}
+}
+async function admPost(item){
+  try{
+    const r=await fetch('/api/admin/features',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(item)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'error');
+    admNote(saveNote(j));return true;
+  }catch(e){admNote('সেভ হলো না: '+(e.message==='admin only'?'অ্যাডমিন অনুমতি নেই':e.message));return false}
+  finally{loadAdm();loadFeatList()}
+}
+function admRow(f){
+  const d=document.createElement('div');d.className='mi'+(f.on?'':' badge-off');
+  const info=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');
+  b.textContent=f.icon+' '+f.name;
+  s.textContent=PL[f.place]+(f.on?'':' • ⏸ বন্ধ')+(f.desc?' • '+f.desc:'');
+  info.append(b,s);
+  const ac=document.createElement('div');ac.className='ac';
+  const mk=(t,fn)=>{const x=document.createElement('button');x.type='button';x.className='btn ghost sm';x.textContent=t;x.onclick=fn;return x};
+  ac.append(
+    mk(f.on?'⏸ বন্ধ করো':'▶️ চালু করো',async e=>{e.target.disabled=true;await admPost({...f,on:!f.on})}),
+    mk('✏️ এডিট',()=>admOpen(f)),
+    mk('🗑 মুছো',async()=>{
+      if(!confirm('ফিচারটি মুছে ফেলবে? যেসব বার্তায় এটি ছিল সেখানেও আর দেখা যাবে না।'))return;
+      try{
+        const r=await fetch('/api/admin/features/'+encodeURIComponent(f.id),{method:'DELETE',headers:await authHeaders()});
+        const j=await r.json();if(!r.ok)throw 0;
+        admNote(saveNote(j));loadAdm();loadFeatList();
+      }catch(e){admNote('মোছা গেল না।')}
+    })
+  );
+  d.append(info,ac);return d;
+}
+function admPreview(){$('admPrev').srcdoc=xfDoc($('admCode').value)}
+function admOpen(f){
+  editing=f?f.id:null;
+  $('admForm').hidden=false;$('admNew').hidden=true;
+  $('admName').value=f?f.name:'';$('admIcon').value=f?f.icon:'🫧';$('admPlace').value=f?f.place:'back';$('admH').value=f?f.h:260;
+  $('admDesc').value=f?f.desc:'';$('admCode').value=f?f.html:STARTER;$('admOn').checked=f?f.on:true;
+  admPreview();$('admForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('admNew').onclick=()=>admOpen(null);
+$('admStarter').onclick=()=>{$('admCode').value=STARTER;admPreview()};
+$('admPreview').onclick=admPreview;
+$('admCancel').onclick=()=>{$('admForm').hidden=true;$('admNew').hidden=false};
+$('admSave').onclick=async()=>{
+  const name=$('admName').value.trim(),html=$('admCode').value;
+  if(!name||!html.trim()){admNote('নাম আর HTML কোড দুটোই দরকার।');return}
+  $('admSave').disabled=true;
+  const ok=await admPost({id:editing,name,icon:$('admIcon').value.trim(),desc:$('admDesc').value.trim(),place:$('admPlace').value,h:+$('admH').value||260,html,on:$('admOn').checked});
+  $('admSave').disabled=false;
+  if(ok){$('admForm').hidden=true;$('admNew').hidden=false}
+};
+addEventListener('mb:page',e=>{
+  if(e.detail==='admin'&&adm)loadAdm();
 });
 </script>
 <!--CREATOR_END-->

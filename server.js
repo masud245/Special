@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
 
 // Literal path so Vercel bundles index.html with the function
 const raw = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -71,6 +72,82 @@ const SECURITY = {
 const COLOR = /^#[0-9a-f]{6}$/i;
 const FONTS = ['Hind Siliguri', 'Galada', 'Atma', 'Tiro Bangla'];
 const ANIMS = ['heart', 'balloon', 'flower', 'star', 'party', 'fireworks', 'petals', 'snow', 'fireflies', 'aurora'];
+const CARDS = ['glass', 'neon', 'paper'];
+const MUSIC = ['box', 'bday'];
+
+/* ---------- Admin-added features (HTML code) ----------
+   Admin = a Google account whose verified e-mail is listed in the ADMIN_EMAILS env var (comma separated).
+   Features are stored in Firestore (document siteConfig/features) so they survive restarts and serverless cold starts.
+   The admin's own Firebase ID token is used for the write, so no service-account key is needed;
+   Firestore rules must allow that e-mail to write (see the setup guide inside the admin panel).
+   If Firestore refuses, features are still kept in memory / a temp file and the admin is told. */
+const ADMINS = (process.env.ADMIN_EMAILS || 'masudbd10k@gmail.com').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const isAdmin = (u) => !!u && u.verified && ADMINS.includes(String(u.email).toLowerCase());
+const PLACES = ['back', 'front', 'block'];
+const MAX_FEATURES = 30;
+const MAX_HTML = 50000;
+const FEATURES_FILE = process.env.FEATURES_FILE || path.join(os.tmpdir(), 'moner-barta-features.json');
+const FS_URL = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID + '/databases/(default)/documents/siteConfig/features';
+let features = [];
+let featLoaded = 0;
+let featDirty = false; // saved locally but not yet in Firestore: do not overwrite with an older Firestore copy
+let storage = 'memory';
+
+function cleanFeature(x) {
+  if (!x || typeof x !== 'object') return null;
+  const html = String(x.html || '').slice(0, MAX_HTML);
+  const name = String(x.name || '').trim().slice(0, 40);
+  if (!name || !html.trim()) return null;
+  const h = Math.round(Number(x.h));
+  return {
+    id: /^[a-z0-9]{4,24}$/.test(String(x.id || '')) ? String(x.id) : 'f' + crypto.randomBytes(5).toString('hex'),
+    name,
+    icon: Array.from(String(x.icon || '').trim()).slice(0, 3).join('') || '🧩',
+    desc: String(x.desc || '').trim().slice(0, 120),
+    place: PLACES.includes(x.place) ? x.place : 'back',
+    h: Number.isFinite(h) ? Math.min(700, Math.max(120, h)) : 260,
+    html,
+    on: x.on === false ? false : true
+  };
+}
+const cleanList = (arr) => (Array.isArray(arr) ? arr : []).map(cleanFeature).filter(Boolean).slice(0, MAX_FEATURES);
+try { features = cleanList(JSON.parse(fs.readFileSync(FEATURES_FILE, 'utf8'))); } catch (e) { /* none yet */ }
+
+async function loadFeatures(force) {
+  if (!force && Date.now() - featLoaded < 30000) return features;
+  featLoaded = Date.now();
+  if (featDirty) return features;
+  try {
+    const r = await fetch(FS_URL, { signal: AbortSignal.timeout(4000) });
+    if (r.ok) {
+      const j = await r.json();
+      const s = j.fields && j.fields.json && j.fields.json.stringValue;
+      features = s ? cleanList(JSON.parse(s)) : [];
+      storage = 'firestore';
+    }
+  } catch (e) { /* keep what we have */ }
+  return features;
+}
+
+async function saveFeatures(list, idToken) {
+  features = list;
+  featDirty = true;
+  try { fs.writeFileSync(FEATURES_FILE, JSON.stringify(list)); } catch (e) { /* read-only disk is fine */ }
+  try {
+    const r = await fetch(FS_URL + '?updateMask.fieldPaths=json', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idToken },
+      body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(list) } } }),
+      signal: AbortSignal.timeout(6000)
+    });
+    if (r.ok) { featDirty = false; storage = 'firestore'; return { persisted: true }; }
+    storage = 'memory';
+    return { persisted: false, status: r.status };
+  } catch (e) {
+    storage = 'memory';
+    return { persisted: false, status: 0 };
+  }
+}
 
 function send(res, code, data) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY });
@@ -110,7 +187,7 @@ async function verifyToken(token) {
       !payload.firebase || payload.firebase.sign_in_provider !== 'google.com') {
     throw new Error('invalid token');
   }
-  return { uid: payload.sub, name: payload.name || '', email: payload.email || '' };
+  return { uid: payload.sub, name: payload.name || '', email: payload.email || '', verified: payload.email_verified === true };
 }
 
 async function authUser(req) {
@@ -154,6 +231,52 @@ http.createServer(async (req, res) => {
       return res.end(a.body);
     }
 
+    // Public list of enabled custom features (names only, no code)
+    if (req.method === 'GET' && url === '/api/features') {
+      await loadFeatures();
+      return send(res, 200, { items: features.filter((f) => f.on).map(({ id, name, icon, desc, place }) => ({ id, name, icon, desc, place })) });
+    }
+
+    // Admin panel API
+    if (url.startsWith('/api/admin/')) {
+      const user = await authUser(req);
+      if (!user) return send(res, 401, { error: 'login required' });
+      if (req.method === 'GET' && url === '/api/admin/me') return send(res, 200, { admin: isAdmin(user), configured: ADMINS.length > 0 });
+      if (!isAdmin(user)) return send(res, 403, { error: 'admin only' });
+      const token = (req.headers.authorization || '').slice(7);
+      if (req.method === 'GET' && url === '/api/admin/features') {
+        await loadFeatures(true);
+        return send(res, 200, { items: features, storage });
+      }
+      if (req.method === 'POST' && url === '/api/admin/features') {
+        let body;
+        try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
+        await loadFeatures(true);
+        const item = cleanFeature(body);
+        if (!item) return send(res, 400, { error: 'name and html required' });
+        const list = features.slice();
+        const i = list.findIndex((f) => f.id === body.id);
+        if (i >= 0) { item.id = list[i].id; list[i] = item; }
+        else {
+          if (list.length >= MAX_FEATURES) return send(res, 400, { error: 'too many features' });
+          item.id = 'f' + crypto.randomBytes(5).toString('hex');
+          list.push(item);
+        }
+        if (JSON.stringify(list).length > 900000) return send(res, 413, { error: 'too much code' });
+        const result = await saveFeatures(list, token);
+        return send(res, 200, { item, persisted: result.persisted, status: result.status || 0, storage });
+      }
+      if (req.method === 'DELETE' && url.startsWith('/api/admin/features/')) {
+        await loadFeatures(true);
+        const id = url.split('/').pop();
+        const list = features.filter((f) => f.id !== id);
+        if (list.length === features.length) return send(res, 404, { error: 'not found' });
+        const result = await saveFeatures(list, token);
+        return send(res, 200, { ok: true, persisted: result.persisted, status: result.status || 0, storage });
+      }
+      return send(res, 404, { error: 'not found' });
+    }
+
     // Create a message — login required
     if (req.method === 'POST' && url === '/api/messages') {
       const user = await authUser(req);
@@ -171,6 +294,13 @@ http.createServer(async (req, res) => {
       doc.font = FONTS.includes(body.font) ? body.font : '';
       doc.a = ANIMS.includes(body.a) ? body.a : 'heart';
       doc.s = body.s ? 1 : 0;
+      // new options: card style, background music, typewriter, scratch card, admin-added features
+      doc.cs = CARDS.includes(body.cs) ? body.cs : '';
+      doc.mu = MUSIC.includes(body.mu) ? body.mu : '';
+      doc.ty = body.ty ? 1 : 0;
+      doc.sc = body.sc ? 1 : 0;
+      await loadFeatures();
+      doc.x = [...new Set((Array.isArray(body.x) ? body.x : []).map(String))].filter((id) => features.some((f) => f.id === id && f.on)).slice(0, 3);
       doc.p = String(body.p || '').startsWith('data:image/jpeg;base64,') ? body.p : '';
       const now = Date.now();
       const unlock = Number(body.u);
@@ -218,8 +348,11 @@ http.createServer(async (req, res) => {
         return send(res, 200, { locked: 1, u: d.u, k: d.k === 0 ? 0 : 1, now, n: d.n, bg: d.bg, fg: d.fg, nc: d.nc, font: d.font, a: d.a });
       }
       d.v++;
-      const { o, v, c, ...pub } = d;
-      return send(res, 200, pub);
+      await loadFeatures();
+      const xf = (d.x || []).map((id) => features.find((f) => f.id === id)).filter((f) => f && f.on)
+        .map((f) => ({ id: f.id, place: f.place, h: f.h, html: f.html }));
+      const { o, v, c, x, ...pub } = d;
+      return send(res, 200, { ...pub, xf });
     }
 
     // Pages
