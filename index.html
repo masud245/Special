@@ -260,6 +260,36 @@ body{background:#171b38}
 .tile{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:20px 0}
 .tile:hover{transform:none;border-color:var(--line)}
 .tile .ic{background:none;place-items:start;width:auto;height:auto;margin-bottom:8px;font-size:1.5rem}
+
+/* Admin: pencil editor, menu button, bottom sheets, admin dock */
+#anav{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:center;perspective:600px;pointer-events:none}
+#fab{position:fixed;left:14px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px);z-index:60;width:52px;height:52px;border-radius:50%;border:0;display:none;place-items:center;background:#fff;color:#2563eb;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer}
+.adm #fab{display:grid}
+#fab svg{width:24px;height:24px}
+#pcl{position:fixed;inset:0;z-index:70;pointer-events:none}
+.pc{position:absolute;left:0;top:0;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:#2563eb;color:#fff;display:grid;place-items:center;pointer-events:auto;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.pc svg{width:14px;height:14px}
+.ed-sel{outline:3px dashed #e8788f!important;outline-offset:2px}
+html.eo body{padding-bottom:48vh}
+#scr{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#scr.open{opacity:1;visibility:visible;transition:opacity .25s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:90;max-width:640px;margin:0 auto;max-height:78vh;overflow:auto;padding:10px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#1e2350;border:1px solid var(--line);border-bottom:0;box-shadow:0 -12px 40px rgba(0,0,0,.45);transform:translateY(110%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
+.sheet.open{transform:none;visibility:visible;transition:transform .28s ease}
+.sheet .sg{width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:0 auto 10px}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet .sh b{font-size:1.25rem}
+.sheet .x{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:1rem;cursor:pointer}
+.sheet .btn{margin-top:10px;justify-content:flex-start}
+.sheet .btn.red{color:#ff8a8a;border-color:rgba(255,138,138,.4)}
+.sheet label{margin:12px 0 4px;font-size:.9rem}
+.sheet .er{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sheet .er input[type=color],.sheet .er input[type=number]{height:44px}
+.sheet .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sheet .bar .btn{margin:0;justify-content:center;width:100%}
+#edOpts{max-height:28vh;overflow:auto}
+#edOpts label{display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400}
+#tst{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 130px);transform:translateX(-50%) translateY(10px);z-index:95;max-width:88vw;padding:10px 18px;border-radius:999px;background:#fff;color:#1d2250;font-size:.92rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#tst.on{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
@@ -515,6 +545,69 @@ body{background:#171b38}
  <p>&copy; <span id="yr">2026</span> মনের বার্তা। সর্বস্বত্ব সংরক্ষিত।</p>
 </footer>
 <!--SITE_END-->
+<!--CREATOR_START-->
+<nav id="anav" aria-label="অ্যাডমিন মেনু" hidden>
+ <div class="dk">
+  <a class="k on" href="#" data-ad="dash"><i>📊</i><span>ড্যাশবোর্ড</span></a>
+  <a class="k" href="#" data-ad="edit"><i>✏️</i><span>সাইট এডিটর</span></a>
+  <a class="k" href="#" data-ad="site"><i>🌐</i><span>মেইন সাইট</span></a>
+  <a class="k" href="#" data-ad="out"><i>🚪</i><span>লগআউট</span></a>
+ </div>
+</nav>
+<button type="button" id="fab" aria-label="মেনু"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div id="pcl" hidden></div>
+<div id="scr"></div>
+
+<div class="sheet" id="msh" role="dialog" aria-label="মেনু">
+ <div class="sg"></div>
+ <div class="sh"><b>মেনু</b><button type="button" class="x" id="msX" aria-label="বন্ধ">✕</button></div>
+ <button type="button" class="btn" id="mEd">🖊 সাইট এডিটর</button>
+ <button type="button" class="btn" id="mSave" hidden>💾 পরিবর্তন সেভ করো</button>
+ <button type="button" class="btn ghost" id="mAll" hidden>🎨 পুরো সাইটের সেটিং</button>
+ <button type="button" class="btn ghost" id="mClose" hidden>✖ এডিটর বন্ধ করো</button>
+ <button type="button" class="btn ghost" id="mDash">🛠 অ্যাডমিন ড্যাশবোর্ড</button>
+ <button type="button" class="btn ghost" id="mSite">🌐 মেইন সাইট দেখো</button>
+ <button type="button" class="btn ghost red" id="mOut">🚪 লগ আউট</button>
+</div>
+
+<div class="sheet" id="esh" role="dialog" aria-label="পরিবর্তন করো">
+ <div class="sg"></div>
+ <div class="sh"><b id="esT">পরিবর্তন করো</b><button type="button" class="x" id="esX" aria-label="বন্ধ">✕</button></div>
+ <label for="edText">লেখা</label>
+ <textarea id="edText" rows="2"></textarea>
+ <div class="er">
+  <div><label for="edColor">লেখার রং</label><input type="color" id="edColor"></div>
+  <div><label for="edBg">ব্যাকগ্রাউন্ড</label><input type="color" id="edBg"></div>
+  <div><label for="edSize">সাইজ (px)</label><input type="number" id="edSize" min="10" max="80"></div>
+ </div>
+ <div class="bar">
+  <button type="button" class="btn ghost sm" id="edHide">🙈 মুছে দাও</button>
+  <button type="button" class="btn ghost sm" id="edWipe">🧹 লেখা খালি করো</button>
+  <button type="button" class="btn ghost sm" id="edUp">⬆️ পুরো বক্স ধরো</button>
+  <button type="button" class="btn ghost sm" id="edUndo">↩️ আগের মতো</button>
+ </div>
+ <button type="button" class="btn" id="edSave2" style="justify-content:center">💾 সেভ করো</button>
+</div>
+
+<div class="sheet" id="gsh" role="dialog" aria-label="পুরো সাইটের সেটিং">
+ <div class="sg"></div>
+ <div class="sh"><b>পুরো সাইটের সেটিং</b><button type="button" class="x" id="gsX" aria-label="বন্ধ">✕</button></div>
+ <div class="er" style="grid-template-columns:1fr 1fr">
+  <div><label for="edAccent">বাটনের রং</label><input type="color" id="edAccent" value="#f2c46d"></div>
+  <div><label for="edBack">সাইটের ব্যাকগ্রাউন্ড</label><input type="color" id="edBack" value="#171b38"></div>
+ </div>
+ <label for="edCss">নিজের CSS</label>
+ <textarea id="edCss" rows="4" spellcheck="false"></textarea>
+ <label>ড্রপডাউনের অপশন (টিক সরালে লুকিয়ে যাবে)</label>
+ <div id="edOpts"></div>
+ <div class="bar">
+  <button type="button" class="btn ghost sm" id="edShow">👁 মোছা অংশ ফেরাও</button>
+  <button type="button" class="btn ghost sm red" id="edReset">♻️ সব পরিবর্তন মুছো</button>
+ </div>
+ <button type="button" class="btn" id="gsSave" style="justify-content:center">💾 সেভ করো</button>
+</div>
+<div id="tst" role="status"></div>
+<!--CREATOR_END-->
 <button type="button" id="mus" hidden aria-label="মিউজিক চালু/বন্ধ">🎵</button>
 <div id="aur" hidden aria-hidden="true"><i></i><i></i><i></i></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -670,7 +763,7 @@ async function render(){
   }catch(e){ data={n:'দুঃখিত',m:'বার্তাটি আনা গেল না। একটু পরে আবার চেষ্টা করো।'}; }
   const locked=!!(data&&data.locked),gated=!!(data&&!locked&&data.s);
   cur=data;
-  H('make',!!data);H('nav',!!data);H('foot',!!data);
+  H('make',!!data);H('nav',!!data);H('foot',!!data);H('fab',!!data);if(data)H('anav',true);
   const site=document.querySelector('.site');if(site)site.hidden=!!data;
   $('view').hidden=!data||gated||locked;
   $('wait').hidden=!locked;
@@ -819,7 +912,8 @@ function isPageHash(){const h=location.hash.slice(1);return !h||PAGES.includes(h
 function showPage(){
   const n=pageName();
   document.querySelectorAll('[data-p]').forEach(el=>el.hidden=el.dataset.p!==n);
-  document.querySelectorAll('.k').forEach(k=>k.classList.toggle('on',k.dataset.go===n));
+  document.querySelectorAll('.k').forEach(k=>k.classList.toggle('on',k.dataset.go===n||(k.dataset.ad==='dash'&&n==='admin')));
+  if(!cur){H('nav',n==='admin');H('anav',n!=='admin')}
   scrollTo(0,0);
   dispatchEvent(new CustomEvent('mb:page',{detail:n}));
 }
@@ -887,7 +981,7 @@ function paint(u){
 }
 onAuthStateChanged(auth,u=>{
   user=u;paint(u);
-  if(u){checkAdmin();loadFeatList()}else{adm=false;document.documentElement.classList.remove('adm');$('admBody').hidden=true;$('admDeny').hidden=false;if(adminOpen){adminOpen=false;showPage()}}
+  if(u){checkAdmin();loadFeatList()}else{if(ED.on)teardown();adm=false;document.documentElement.classList.remove('adm');$('admBody').hidden=true;$('admDeny').hidden=false;if(adminOpen){adminOpen=false;showPage()}}
   if(u&&pageName()==='mine')loadMine();
   if(!u&&pageName()==='mine')goPage('create');
 });
@@ -1142,72 +1236,162 @@ addEventListener('mb:page',e=>{
   if(e.detail==='admin'&&adm)loadAdm();
 });
 
-/* ----- site editor ----- */
-$('siteEd').addEventListener('click',()=>{
-  if($('edbar'))return;
-  const S=JSON.parse(JSON.stringify(window.SITE||{items:[],theme:{},css:''}));
-  let pick=true,cur=null,el=null;
-  const bar=document.createElement('div');bar.id='edbar';
-  bar.innerHTML=`<style>#edbar{position:fixed;left:8px;right:8px;top:8px;z-index:999;max-width:520px;margin:auto;max-height:60vh;overflow:auto;padding:12px;border-radius:14px;background:#fff;color:#1d2250;box-shadow:0 8px 30px #0008;font-size:.9rem}
-  #edbar button{padding:7px 12px;margin:3px;border:1px solid #ccd;border-radius:8px;background:#f2f3fa;color:#1d2250;font:inherit;cursor:pointer}
-  #edbar textarea{width:100%;background:#fff;color:#111;border:1px solid #ccd}#edbar label{margin:6px 0;color:#1d2250}
-  #edbar input[type=color]{width:48px;height:32px;padding:0}.ed-sel{outline:3px dashed #e8788f!important}</style>
-  <button id="edPick"></button><button id="edAll">পুরো সাইট</button><button id="edSave">সেভ</button><button id="edClose">বন্ধ</button>
-  <div id="edOne" hidden><label>লেখা</label><textarea id="edText" rows="3"></textarea>
-   <label>লেখার রং <input type="color" id="edColor"> ব্যাকগ্রাউন্ড <input type="color" id="edBg"></label>
-   <label>লেখার সাইজ <input type="number" id="edSize" min="10" max="80" style="width:80px"></label>
-   <button id="edHide"></button><button id="edWipe">লেখা মুছে দাও</button><button id="edUp">পুরো বক্স ধরো</button><button id="edUndo">আগের মতো</button></div>
-  <div id="edSite" hidden><label>বাটনের রং <input type="color" id="edAccent" value="#f2c46d"> সাইটের ব্যাকগ্রাউন্ড <input type="color" id="edBack" value="#171b38"></label>
-   <label>নিজের CSS</label><textarea id="edCss" rows="4"></textarea><button id="edShow">মোছা সব অংশ ফেরাও</button><label>ড্রপডাউনের অপশন (টিক তুললে মুছে যাবে)</label><div id="edOpts"></div></div>
-  <div id="edMsg">যে অংশ বদলাবে, সেটিতে চাপো। অন্য পেজে যেতে বাছাই বন্ধ করো।</div>`;
-  document.body.appendChild(bar);
-  const label=()=>{$('edPick').textContent=pick?'বাছাই: চালু':'বাছাই: বন্ধ'};
-  const path=n=>{const p=[];while(n&&n!==document.body){if(n.id){p.unshift('#'+CSS.escape(n.id));return p.join('>')}
-    let k=1,x=n;while((x=x.previousElementSibling))if(x.tagName===n.tagName)k++;
-    p.unshift(n.tagName.toLowerCase()+':nth-of-type('+k+')');n=n.parentElement}return ['body',...p].join('>')};
-  const texts=n=>[...n.childNodes].filter(c=>c.nodeType===3&&c.nodeValue.trim());
-  const item=()=>{if(!S.items.includes(cur))S.items.push(cur);return cur};
-  const choose=t=>{
-    if(el)el.classList.remove('ed-sel');
-    const sel=path(t);el=t;el.classList.add('ed-sel');
-    cur=S.items.find(i=>i.sel===sel)||{sel,text:null,color:'',bg:'',size:0,hide:false};
-    const tn=texts(el);$('edOne').hidden=false;$('edSite').hidden=true;
-    $('edText').disabled=!tn.length;$('edText').value=tn.length?tn[0].nodeValue.trim():'';
-    $('edColor').value=cur.color||'#ffffff';$('edBg').value=cur.bg||'#20254a';$('edSize').value=cur.size||'';
-    $('edHide').textContent=cur.hide?'ফিরিয়ে আনো':'মুছে দাও';
-  };
-  const block=e=>{if(!pick||bar.contains(e.target))return;e.preventDefault();e.stopImmediatePropagation();choose(e.target)};
-  document.addEventListener('click',block,true);
-  const style=(prop,v)=>el.style.setProperty(prop,v,'important');
-  $('edText').oninput=e=>{item().text=e.target.value;texts(el).forEach((n,k)=>{n.nodeValue=k?'':e.target.value||' '})};
-  $('edColor').oninput=e=>{item().color=e.target.value;style('color',e.target.value)};
-  $('edBg').oninput=e=>{item().bg=e.target.value;style('background',e.target.value)};
-  $('edSize').oninput=e=>{const v=+e.target.value;if(v>=10&&v<=80){item().size=v;style('font-size',v+'px')}};
-  $('edHide').onclick=()=>{const i=item();i.hide=!i.hide;$('edHide').textContent=i.hide?'ফিরিয়ে আনো':'মুছে দাও';el.style.opacity=i.hide?'.3':'';if(!i.hide)el.style.removeProperty('display')};
-  $('edUndo').onclick=()=>{S.items=S.items.filter(i=>i!==cur);$('edMsg').textContent='সেভ করলে এই অংশ আগের মতো হবে।'};
-  $('edPick').onclick=()=>{pick=!pick;label()};
-  $('edAll').onclick=()=>{$('edSite').hidden=!$('edSite').hidden;$('edOne').hidden=true};
-  $('edWipe').onclick=()=>{if($('edText').disabled)return;$('edText').value='';$('edText').dispatchEvent(new Event('input'))};
-  $('edUp').onclick=()=>{const p=el.parentElement;if(p&&!['BODY','MAIN','HTML'].includes(p.tagName))choose(p)};
-  document.querySelectorAll('main select:not(#admPlace) option').forEach(o=>{
-    const sel=path(o),row=document.createElement('label'),box=document.createElement('input');
-    box.type='checkbox';box.checked=!S.items.some(i=>i.sel===sel&&i.hide);
-    box.onchange=()=>{let i=S.items.find(x=>x.sel===sel);if(!i){i={sel,text:null,color:'',bg:'',size:0,hide:false};S.items.push(i)}i.hide=!box.checked};
-    row.append(box,' '+o.textContent);$('edOpts').appendChild(row);
+/* ----- site editor: pencil icons + bottom sheets (admin only) ----- */
+const PENCIL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const ED={on:false,S:null,map:new Map(),cur:null,el:null,dirty:false,tm:0};
+const ELIG='.brand span,.hero h1,.hero p,main .btn,main .card h2,main .card .sub,main .section h2,main .section>p,main .tile h3,main .tile p,main .badges li,#foot .fb,#foot p';
+const SKIP='#adm,#mlist,#view,#wait,#gate,.sheet,#pcl';
+const SHEETS=['msh','esh','gsh'];
+const texts=n=>[...n.childNodes].filter(c=>c.nodeType===3&&(c.nodeValue.trim()||c.nodeValue===''));
+const path=n=>{const p=[];while(n&&n!==document.body){if(n.id){p.unshift('#'+CSS.escape(n.id));return p.join('>')}
+  let k=1,x=n;while((x=x.previousElementSibling))if(x.tagName===n.tagName)k++;
+  p.unshift(n.tagName.toLowerCase()+':nth-of-type('+k+')');n=n.parentElement}return ['body',...p].join('>')};
+let tt=0;
+function toast(t){const e=$('tst');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* sheets */
+function openSh(id){
+  SHEETS.forEach(s=>$(s).classList.toggle('open',s===id));
+  $('scr').classList.toggle('open',id==='msh'||id==='gsh');
+  document.documentElement.classList.toggle('eo',id==='esh');
+}
+const closeSh=()=>openSh('');
+function unsel(){if(ED.el)ED.el.classList.remove('ed-sel');ED.el=null;ED.cur=null}
+function closeEdit(){closeSh();unsel()}
+$('scr').onclick=closeEdit;
+$('msX').onclick=closeSh;$('gsX').onclick=closeSh;$('esX').onclick=closeEdit;
+function syncMenu(){$('mEd').hidden=ED.on;$('mSave').hidden=$('mAll').hidden=$('mClose').hidden=!ED.on}
+
+/* pencils */
+const vis=e=>{const r=e.getBoundingClientRect();return r.width>6&&r.height>6};
+function refresh(){
+  const list=[...document.querySelectorAll(ELIG)].filter(e=>!e.closest(SKIP)&&vis(e)),set=new Set(list);
+  ED.map.forEach((b,e)=>{if(!set.has(e)){b.remove();ED.map.delete(e)}});
+  list.forEach(e=>{
+    if(ED.map.has(e))return;
+    const b=document.createElement('button');b.type='button';b.className='pc';b.setAttribute('aria-label','পরিবর্তন করো');b.innerHTML=PENCIL;
+    b.onclick=ev=>{ev.stopPropagation();pick(e)};
+    $('pcl').appendChild(b);ED.map.set(e,b);
   });
-  $('edShow').onclick=()=>{S.items.forEach(i=>{i.hide=false});$('edOpts').querySelectorAll('input').forEach(b=>{b.checked=true});$('edMsg').textContent='সেভ করলে সব অংশ আবার দেখা যাবে।'};
-  $('edAccent').oninput=e=>{S.theme.accent=e.target.value;document.documentElement.style.setProperty('--gold',e.target.value)};
-  $('edBack').oninput=e=>{S.theme.bg=e.target.value;document.body.style.background=e.target.value};
-  $('edCss').value=S.css;$('edCss').oninput=e=>{S.css=e.target.value};
-  $('edSave').onclick=async()=>{
-    $('edMsg').textContent='সেভ হচ্ছে…';
-    try{const r=await fetch('/api/admin/site',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(S)});
-      if(!r.ok)throw 0;location.reload()}
-    catch(e){$('edMsg').textContent='সেভ হয়নি। আবার চেষ্টা করো।'}
-  };
-  $('edClose').onclick=()=>location.reload();
-  label();
-});
+  place();
+}
+function place(){
+  const W=innerWidth,Hh=innerHeight;
+  ED.map.forEach((b,e)=>{
+    const r=e.getBoundingClientRect(),off=r.width<6||r.bottom<0||r.top>Hh;
+    b.style.display=off?'none':'';
+    if(!off)b.style.transform='translate('+Math.round(Math.min(r.right-16,W-34))+'px,'+Math.round(Math.max(r.top-10,4))+'px)';
+  });
+}
+
+/* editing one element */
+const item=()=>{if(!ED.S.items.includes(ED.cur))ED.S.items.push(ED.cur);ED.dirty=true;return ED.cur};
+const style=(p,v)=>ED.el&&ED.el.style.setProperty(p,v,'important');
+function pick(t){
+  unsel();
+  const sel=path(t);ED.el=t;t.classList.add('ed-sel');
+  ED.cur=ED.S.items.find(i=>i.sel===sel)||{sel,text:null,color:'',bg:'',size:0,hide:false};
+  const tn=texts(t),c=ED.cur;
+  $('edText').disabled=!tn.length;
+  $('edText').value=tn.length?tn[0].nodeValue.replace(/​/g,'').trim():'';
+  $('edColor').value=c.color||'#ffffff';$('edBg').value=c.bg||'#20254a';$('edSize').value=c.size||'';
+  $('edHide').textContent=c.hide?'👁 ফিরিয়ে আনো':'🙈 মুছে দাও';
+  $('esT').textContent=(tn.length&&$('edText').value?$('edText').value:'বক্স').slice(0,26);
+  openSh('esh');
+  const r=t.getBoundingClientRect();
+  if(r.bottom>innerHeight*.5||r.top<90)scrollBy({top:r.top-110,behavior:'smooth'});
+}
+$('edText').oninput=e=>{if(!ED.el)return;const v=e.target.value;item().text=v;texts(ED.el).forEach((n,k)=>{n.nodeValue=k?'':(v||'​')})};
+$('edColor').oninput=e=>{if(!ED.el)return;item().color=e.target.value;style('color',e.target.value)};
+$('edBg').oninput=e=>{if(!ED.el)return;item().bg=e.target.value;style('background',e.target.value)};
+$('edSize').oninput=e=>{if(!ED.el)return;const v=+e.target.value;if(v>=10&&v<=80){item().size=v;style('font-size',v+'px')}};
+$('edHide').onclick=()=>{if(!ED.el)return;const i=item();i.hide=!i.hide;$('edHide').textContent=i.hide?'👁 ফিরিয়ে আনো':'🙈 মুছে দাও';ED.el.style.opacity=i.hide?'.3':''};
+$('edWipe').onclick=()=>{if($('edText').disabled)return;$('edText').value='';$('edText').dispatchEvent(new Event('input'))};
+$('edUp').onclick=()=>{if(!ED.el)return;const p=ED.el.parentElement;if(p&&!['BODY','MAIN','HTML'].includes(p.tagName))pick(p)};
+$('edUndo').onclick=()=>{if(!ED.cur)return;ED.S.items=ED.S.items.filter(i=>i!==ED.cur);ED.dirty=true;toast('সেভ করলে এই অংশ আগের মতো হবে')};
+
+/* whole-site settings */
+$('edAccent').oninput=e=>{ED.S.theme.accent=e.target.value;document.documentElement.style.setProperty('--gold',e.target.value);ED.dirty=true};
+$('edBack').oninput=e=>{ED.S.theme.bg=e.target.value;document.body.style.background=e.target.value;ED.dirty=true};
+$('edCss').oninput=e=>{ED.S.css=e.target.value;ED.dirty=true};
+$('edShow').onclick=()=>{ED.S.items.forEach(i=>{i.hide=false});$('edOpts').querySelectorAll('input').forEach(b=>{b.checked=true});ED.dirty=true;toast('সেভ করলে সব অংশ আবার দেখা যাবে')};
+$('edReset').onclick=()=>{if(!confirm('সাইটের সব পরিবর্তন মুছে আগের অবস্থায় ফেরাবে?'))return;ED.S.items=[];ED.S.theme={};ED.S.css='';ED.dirty=true;toast('সেভ করলে সাইট আগের অবস্থায় ফিরবে')};
+
+/* start / stop */
+function startEditor(){
+  if(ED.on)return;
+  const S=JSON.parse(JSON.stringify(window.SITE||{}));
+  S.items=S.items||[];S.theme=S.theme||{};S.css=S.css||'';
+  ED.S=S;ED.on=true;ED.dirty=false;
+  S.items.forEach(i=>{
+    if(!i.hide)return;let e=null;try{e=document.querySelector(i.sel)}catch(_){}
+    if(e&&e.tagName!=='OPTION'){e.style.removeProperty('display');e.style.opacity='.3'}
+  });
+  $('edAccent').value=S.theme.accent||'#f2c46d';$('edBack').value=S.theme.bg||'#171b38';$('edCss').value=S.css;
+  const box=$('edOpts');box.textContent='';
+  document.querySelectorAll('main select:not(#admPlace) option').forEach(o=>{
+    const sel=path(o),row=document.createElement('label'),cb=document.createElement('input');
+    cb.type='checkbox';cb.checked=!S.items.some(i=>i.sel===sel&&i.hide);
+    cb.onchange=()=>{let i=S.items.find(x=>x.sel===sel);if(!i){i={sel,text:null,color:'',bg:'',size:0,hide:false};S.items.push(i)}i.hide=!cb.checked;ED.dirty=true};
+    row.append(cb,' '+o.textContent);box.appendChild(row);
+  });
+  $('pcl').hidden=false;refresh();clearInterval(ED.tm);ED.tm=setInterval(refresh,600);
+  addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+  toast('এডিটর চালু। পেন্সিলে চাপো');
+}
+function teardown(){
+  ED.on=false;clearInterval(ED.tm);removeEventListener('scroll',place);removeEventListener('resize',place);
+  ED.map.forEach(b=>b.remove());ED.map.clear();$('pcl').hidden=true;closeEdit();
+  (ED.S&&ED.S.items||[]).forEach(i=>{
+    if(!i.hide)return;let e=null;try{e=document.querySelector(i.sel)}catch(_){}
+    if(e&&e.tagName!=='OPTION'){e.style.opacity='';e.style.setProperty('display','none','important')}
+  });
+}
+function leave(cb){
+  if(!ED.on){cb();return}
+  if(ED.dirty){
+    if(!confirm('সেভ না করা পরিবর্তন মুছে যাবে। এডিটর বন্ধ করবে?'))return;
+    history.replaceState(null,'',location.pathname+location.search);location.reload();return;
+  }
+  teardown();cb();
+}
+async function saveEd(){
+  if(!ED.on)return;
+  toast('সেভ হচ্ছে…');
+  try{
+    const r=await fetch('/api/admin/site',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(ED.S)});
+    if(!r.ok)throw new Error(String(r.status));
+    toast('✅ সেভ হয়েছে');setTimeout(()=>location.reload(),500);
+  }catch(e){toast(e.message==='503'?'ডাটাবেস সেটআপ করা নেই (FIREBASE_SERVICE_ACCOUNT)':'সেভ হয়নি। আবার চেষ্টা করো।')}
+}
+$('mSave').onclick=()=>{closeSh();saveEd()};
+$('edSave2').onclick=saveEd;$('gsSave').onclick=saveEd;
+
+/* editor mode: pages must not react to taps, only the pencils */
+document.addEventListener('click',e=>{
+  if(!ED.on)return;
+  const t=e.target;if(!t.closest)return;
+  if(t.closest('#nav,#anav,#fab,.sheet,#scr,#pcl,#adm,.ub'))return;
+  if(t.closest('main,.site,footer')){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+addEventListener('mb:page',()=>{if(ED.on){closeEdit();setTimeout(refresh,60)}});
+
+/* floating menu + admin dock */
+$('fab').onclick=()=>{syncMenu();openSh('msh')};
+$('mEd').onclick=()=>{closeSh();goPage('home');startEditor()};
+$('mAll').onclick=()=>openSh('gsh');
+$('mClose').onclick=()=>{closeSh();leave(()=>{})};
+$('mDash').onclick=()=>{closeSh();leave(()=>{adminOpen=true;showPage()})};
+$('mSite').onclick=()=>{closeSh();leave(()=>goPage('home'))};
+$('mOut').onclick=()=>{closeSh();$('lout').click()};
+$('siteEd').addEventListener('click',()=>{goPage('home');startEditor()});
+document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();const k=a.dataset.ad;
+  if(k==='dash')leave(()=>{adminOpen=true;showPage()});
+  else if(k==='edit'){goPage('home');startEditor()}
+  else if(k==='site')leave(()=>goPage('home'));
+  else $('lout').click();
+}));
 </script>
 <!--CREATOR_END-->
 </body>
