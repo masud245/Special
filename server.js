@@ -24,7 +24,7 @@ const viewerPage = ['SITE', 'MAKE', 'CREATOR']
   .reduce(strip, raw)
   .replace(/<!--HEAD_START-->[\s\S]*?<!--HEAD_END-->/, VIEWER_HEAD);
 
-// Kept in memory only: cleared when the server restarts or sleeps
+// Used only when no database key is configured
 const messages = new Map();
 const MAX_MESSAGES = 3000;
 const rate = new Map(); // uid -> timestamps (anti-spam only)
@@ -149,6 +149,74 @@ async function saveFeatures(list, idToken) {
   }
 }
 
+/* ---------- Permanent message storage (Firestore) ----------
+   Set FIREBASE_SERVICE_ACCOUNT to the full JSON of a service account key.
+   Without it, messages stay in memory only. */
+const SA = process.env.FIREBASE_SERVICE_ACCOUNT ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT) : null;
+const DB = 'projects/' + PROJECT_ID + '/databases/(default)/documents';
+const API = 'https://firestore.googleapis.com/v1/';
+let access = null;
+let accessExp = 0;
+async function accessToken() {
+  if (access && Date.now() < accessExp) return access;
+  const enc = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const data = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc({ iss: SA.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+  const sig = crypto.createSign('RSA-SHA256').update(data).sign(SA.private_key, 'base64url');
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: data + '.' + sig }),
+    signal: AbortSignal.timeout(6000)
+  });
+  if (!r.ok) throw new Error('db auth failed ' + r.status);
+  access = (await r.json()).access_token;
+  accessExp = Date.now() + 3300 * 1000;
+  return access;
+}
+async function fsCall(url, method, body) {
+  const r = await fetch(API + url, {
+    method: method || 'GET',
+    headers: { Authorization: 'Bearer ' + (await accessToken()), 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(8000)
+  });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('db error ' + r.status);
+  return r.json();
+}
+const fromFs = (d) => ({ ...JSON.parse(d.fields.json.stringValue), v: Number(d.fields.v.integerValue || 0) });
+const validId = (id) => /^[A-Za-z0-9_-]{6,20}$/.test(id);
+
+async function putMessage(id, doc) {
+  if (!SA) {
+    messages.set(id, doc);
+    if (messages.size > MAX_MESSAGES) messages.delete(messages.keys().next().value);
+    return;
+  }
+  await fsCall(DB + '/messages/' + id, 'PATCH', { fields: { o: { stringValue: doc.o }, v: { integerValue: '0' }, json: { stringValue: JSON.stringify(doc) } } });
+}
+async function getMessage(id) {
+  if (!SA) return messages.get(id);
+  if (!validId(id)) return null;
+  const d = await fsCall(DB + '/messages/' + id);
+  return d && fromFs(d);
+}
+async function deleteMessage(id) {
+  if (!SA) return void messages.delete(id);
+  await fsCall(DB + '/messages/' + id, 'DELETE');
+}
+async function addView(id, d) {
+  if (!SA) return void d.v++;
+  try {
+    await fsCall(DB + ':commit', 'POST', { writes: [{ transform: { document: DB + '/messages/' + id, fieldTransforms: [{ fieldPath: 'v', increment: { integerValue: '1' } }] } }] });
+  } catch (e) { console.error(e.message); }
+}
+async function myMessages(uid) {
+  if (!SA) return [...messages].filter(([, d]) => d.o === uid);
+  const rows = await fsCall(DB + ':runQuery', 'POST', { structuredQuery: { from: [{ collectionId: 'messages' }], where: { fieldFilter: { field: { fieldPath: 'o' }, op: 'EQUAL', value: { stringValue: uid } } }, limit: 200 } });
+  return rows.filter((x) => x.document).map((x) => [x.document.name.split('/').pop(), fromFs(x.document)]);
+}
+
 function send(res, code, data) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY });
   res.end(JSON.stringify(data));
@@ -223,7 +291,7 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://localhost');
     const url = u.pathname;
 
-    if (req.method === 'GET' && url === '/healthz') return send(res, 200, { ok: true });
+    if (req.method === 'GET' && url === '/healthz') return send(res, 200, { ok: true, storage: SA ? 'firestore' : 'memory' });
 
     if (req.method === 'GET' && assets[url]) {
       const a = assets[url];
@@ -311,8 +379,8 @@ http.createServer(async (req, res) => {
       doc.c = now;      // created
       doc.v = 0;        // views
       const id = crypto.randomBytes(6).toString('base64url');
-      messages.set(id, doc);
-      if (messages.size > MAX_MESSAGES) messages.delete(messages.keys().next().value);
+      if (JSON.stringify(doc).length > 900000) return send(res, 413, { error: 'photo too large' });
+      await putMessage(id, doc);
       return send(res, 201, { id });
     }
 
@@ -321,8 +389,8 @@ http.createServer(async (req, res) => {
       const user = await authUser(req);
       if (!user) return send(res, 401, { error: 'login required' });
       const list = [];
-      for (const [id, d] of messages) {
-        if (d.o === user.uid) list.push({ id, n: d.n, t: d.t, c: d.c, v: d.v, u: d.u, k: d.k === 0 ? 0 : 1, s: d.s, p: d.p ? 1 : 0 });
+      for (const [id, d] of await myMessages(user.uid)) {
+        list.push({ id, n: d.n, t: d.t, c: d.c, v: d.v, u: d.u, k: d.k === 0 ? 0 : 1, s: d.s, p: d.p ? 1 : 0 });
       }
       list.sort((a, b) => b.c - a.c);
       return send(res, 200, { items: list });
@@ -333,21 +401,22 @@ http.createServer(async (req, res) => {
       const user = await authUser(req);
       if (!user) return send(res, 401, { error: 'login required' });
       const id = url.split('/').pop();
-      const d = messages.get(id);
+      const d = await getMessage(id);
       if (!d || d.o !== user.uid) return send(res, 404, { error: 'not found' });
-      messages.delete(id);
+      await deleteMessage(id);
       return send(res, 200, { ok: true });
     }
 
     // Read a message — public, the receiver does NOT need to log in
     if (req.method === 'GET' && url.startsWith('/api/messages/')) {
-      const d = messages.get(url.split('/').pop());
+      const id = url.split('/').pop();
+      const d = await getMessage(id);
       if (!d) return send(res, 404, { error: 'not found' });
       const now = Date.now();
       if (d.u && d.u > now) {
         return send(res, 200, { locked: 1, u: d.u, k: d.k === 0 ? 0 : 1, now, n: d.n, bg: d.bg, fg: d.fg, nc: d.nc, font: d.font, a: d.a });
       }
-      d.v++;
+      await addView(id, d);
       await loadFeatures();
       const xf = (d.x || []).map((id) => features.find((f) => f.id === id)).filter((f) => f && f.on)
         .map((f) => ({ id: f.id, place: f.place, h: f.h, html: f.html }));
