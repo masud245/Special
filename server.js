@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const os = require('os');
+const zlib = require('zlib');
 
 // Literal path so Vercel bundles index.html with the function
 const raw = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -18,7 +19,8 @@ const strip = (html, tag) => html.replace(new RegExp('<!--' + tag + '_START-->[\
 const VIEWER_HEAD =
   '<meta name="robots" content="noindex,nofollow,noarchive">' +
   '<meta name="referrer" content="no-referrer">' +
-  '<link rel="icon" href="data:,">';
+  '<link rel="icon" href="data:,">' +
+  '<script>try{var q=new URLSearchParams(location.search).get("m");if(q)window.__m=fetch("/api/messages/"+encodeURIComponent(q))}catch(e){}</script>';
 const fullPage = raw;
 const viewerPage = ['SITE', 'MAKE', 'CREATOR']
   .reduce(strip, raw)
@@ -28,6 +30,7 @@ const viewerPage = ['SITE', 'MAKE', 'CREATOR']
 const messages = new Map();
 const MAX_MESSAGES = 3000;
 const rate = new Map(); // uid -> timestamps (anti-spam only)
+const zipCache = new Map(); // compressed page cache
 
 /* ---------- AI chat (Gemini) ----------
    Set GEMINI_API_KEY in the hosting environment variables (never put the key in index.html).
@@ -132,10 +135,9 @@ function cleanFeature(x) {
 const cleanList = (arr) => (Array.isArray(arr) ? arr : []).map(cleanFeature).filter(Boolean).slice(0, MAX_FEATURES);
 try { features = cleanList(JSON.parse(fs.readFileSync(FEATURES_FILE, 'utf8'))); } catch (e) { /* none yet */ }
 
-async function loadFeatures(force) {
-  if (!force && Date.now() - featLoaded < 30000) return features;
+async function refreshFeatures() {
   featLoaded = Date.now();
-  if (featDirty) return features;
+  if (featDirty) return;
   try {
     const r = await fetch(FS_URL, { signal: AbortSignal.timeout(4000) });
     if (r.ok) {
@@ -145,6 +147,12 @@ async function loadFeatures(force) {
       storage = 'firestore';
     }
   } catch (e) { /* keep what we have */ }
+}
+// Fast path: after the first load, stale data is returned at once and refreshed in the background
+async function loadFeatures(force) {
+  if (!force && featLoaded && Date.now() - featLoaded < 30000) return features;
+  if (!force && featLoaded) { refreshFeatures(); return features; }
+  await refreshFeatures();
   return features;
 }
 
@@ -255,13 +263,24 @@ function cleanSite(x) {
     css: String(x.css || '').slice(0, 20000)
   };
 }
+let siteBusy = null;
+function refreshSite() {
+  if (siteBusy) return siteBusy;
+  siteBusy = (async () => {
+    try {
+      const d = await fsCall(DB + '/siteConfig/content');
+      if (d) site = cleanSite(JSON.parse(d.fields.json.stringValue));
+    } catch (e) { console.error(e.message); }
+    siteLoaded = Date.now();
+    siteBusy = null;
+  })();
+  return siteBusy;
+}
+// Never make a visitor wait for the database: first load waits at most 1.2 s, later loads refresh in the background
 async function loadSite() {
-  if (!SA || Date.now() - siteLoaded < 30000) return site;
-  siteLoaded = Date.now();
-  try {
-    const d = await fsCall(DB + '/siteConfig/content');
-    if (d) site = cleanSite(JSON.parse(d.fields.json.stringValue));
-  } catch (e) { console.error(e.message); }
+  if (!SA) return site;
+  if (!siteLoaded) await Promise.race([refreshSite(), new Promise((r) => setTimeout(r, 1200))]);
+  else if (Date.now() - siteLoaded > 30000) refreshSite();
   return site;
 }
 async function saveSite(next) {
@@ -552,12 +571,13 @@ http.createServer(async (req, res) => {
       if (d.u && d.u > now) {
         return send(res, 200, { locked: 1, u: d.u, k: d.k === 0 ? 0 : 1, now, n: d.n, bg: d.bg, fg: d.fg, nc: d.nc, font: d.font, a: d.a });
       }
-      await addView(id, d);
-      await loadFeatures();
-      const xf = (d.x || []).map((id) => features.find((f) => f.id === id)).filter((f) => f && f.on)
+      const feats = (d.x && d.x.length) ? await loadFeatures() : features;
+      const xf = (d.x || []).map((fid) => feats.find((f) => f.id === fid)).filter((f) => f && f.on)
         .map((f) => ({ id: f.id, place: f.place, h: f.h, html: f.html }));
       const { o, v, c, x, ...pub } = d;
-      return send(res, 200, { ...pub, xf });
+      send(res, 200, { ...pub, xf });
+      await addView(id, d); // after the reply, so the visitor never waits for the view counter
+      return;
     }
 
     // Pages
@@ -567,8 +587,21 @@ http.createServer(async (req, res) => {
       headers['Referrer-Policy'] = 'no-referrer';
       headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive';
     }
-    res.writeHead(200, headers);
-    res.end(withSite(isViewer ? viewerPage : fullPage, await loadSite()));
+    const html = withSite(isViewer ? viewerPage : fullPage, await loadSite());
+    const ae = String(req.headers['accept-encoding'] || '');
+    const enc = /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : '';
+    if (!enc) { res.writeHead(200, headers); return res.end(html); }
+    const key = enc + crypto.createHash('md5').update(html).digest('hex');
+    let body = zipCache.get(key);
+    if (!body) {
+      body = enc === 'br'
+        ? zlib.brotliCompressSync(Buffer.from(html), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
+        : zlib.gzipSync(Buffer.from(html), { level: 6 });
+      if (zipCache.size >= 8) zipCache.delete(zipCache.keys().next().value);
+      zipCache.set(key, body);
+    }
+    res.writeHead(200, { ...headers, 'Content-Encoding': enc, Vary: 'Accept-Encoding', 'Content-Length': body.length });
+    return res.end(body);
   } catch (err) {
     console.error(err.message);
     send(res, 500, { error: 'server error' });

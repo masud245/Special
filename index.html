@@ -20,7 +20,7 @@
 <!--CREATOR_START--><script>try{if(localStorage.getItem('mb_in')==='1')document.documentElement.classList.add('in')}catch(e){}</script><!--CREATOR_END-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Galada&family=Atma:wght@500&family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Galada&family=Atma:wght@500&family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Galada&family=Atma:wght@500&family=Tiro+Bangla&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--ink:#f4f5ff;--mut:#aab0d8;--gold:#ffc857;--pink:#ff7aa8;--line:rgba(255,255,255,.13);--card:rgba(255,255,255,.06)}
 *{box-sizing:border-box}
@@ -143,20 +143,20 @@ footer p{margin:2px 0;color:var(--mut)}
 .tm small{font-size:.8rem;opacity:.8}
 
 /* High-graphics scenes */
-#aur{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;filter:blur(38px) saturate(1.4);opacity:.8}
-#aur i{position:absolute;left:-25%;width:150%;height:42%;border-radius:50%;mix-blend-mode:screen;animation:aur 14s ease-in-out infinite alternate}
-#aur i:nth-child(1){top:-8%;background:linear-gradient(90deg,transparent,rgba(44,255,154,.6),rgba(53,167,255,.5),transparent)}
-#aur i:nth-child(2){top:12%;background:linear-gradient(90deg,transparent,rgba(179,136,255,.6),rgba(255,122,168,.5),transparent);animation-duration:19s;animation-delay:-6s}
-#aur i:nth-child(3){top:30%;background:linear-gradient(90deg,transparent,rgba(127,216,255,.45),rgba(138,255,193,.45),transparent);animation-duration:23s;animation-delay:-11s}
+#aur{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.85}
+#aur i{position:absolute;left:-25%;width:150%;height:46%;border-radius:50%;will-change:transform;animation:aur 14s ease-in-out infinite alternate}
+#aur i:nth-child(1){top:-8%;background:radial-gradient(ellipse at 35% 50%,rgba(44,255,154,.55),rgba(53,167,255,.3) 45%,transparent 70%)}
+#aur i:nth-child(2){top:12%;background:radial-gradient(ellipse at 60% 50%,rgba(179,136,255,.55),rgba(255,122,168,.3) 45%,transparent 70%);animation-duration:19s;animation-delay:-6s}
+#aur i:nth-child(3){top:30%;background:radial-gradient(ellipse at 45% 50%,rgba(127,216,255,.45),rgba(138,255,193,.28) 45%,transparent 70%);animation-duration:23s;animation-delay:-11s}
 @keyframes aur{0%{transform:translateX(-10%) skewY(-6deg) scaleY(.8)}100%{transform:translateX(10%) skewY(6deg) scaleY(1.25)}}
 #view.hg #name{text-shadow:0 0 16px currentColor,0 0 44px color-mix(in srgb,currentColor 55%,transparent)}
-#view.hg #pic{animation:rise 1.4s ease both,glowpic 4s ease-in-out 1.4s infinite alternate}
+#view.hg #pic{box-shadow:0 14px 50px rgba(0,0,0,.35),0 0 34px rgba(255,255,255,.3)}
 @keyframes glowpic{from{box-shadow:0 14px 40px rgba(0,0,0,.3),0 0 0 rgba(255,255,255,0)}to{box-shadow:0 14px 50px rgba(0,0,0,.35),0 0 46px rgba(255,255,255,.35)}}
 
 /* New options: card styles, typewriter, scratch card, music, custom features, admin */
 #body{position:relative;display:flow-root;padding:4px 0}
 #view.cs-glass,#view.cs-neon,#view.cs-paper{padding:30px 22px 26px;margin-top:20px}
-#view.cs-glass{border-radius:28px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.28);box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+#view.cs-glass{border-radius:28px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.28);box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
 #view.cs-neon{border-radius:22px;border:2px solid var(--nc,#ffc857);background:rgba(0,0,0,.28);box-shadow:0 0 18px var(--nc,#ffc857),0 0 46px color-mix(in srgb,var(--nc,#ffc857) 45%,transparent),inset 0 0 22px color-mix(in srgb,var(--nc,#ffc857) 30%,transparent)}
 #view.cs-paper{border-radius:6px;color:#4a3a1d;background:repeating-linear-gradient(0deg,rgba(120,90,40,.06) 0 1px,transparent 1px 30px),radial-gradient(circle at 20% 10%,#fff7e0,#f1e2bd);box-shadow:0 18px 40px rgba(0,0,0,.4);transform:rotate(-.8deg)}
 #view.cs-paper #name{color:#8b2f2f!important}
@@ -724,20 +724,22 @@ const bn=n=>Number(n).toLocaleString('bn-BD');
 /* ---------- Effects engine (fireworks, sparkles, emoji confetti) ---------- */
 const cv=$('fx'),cx=cv.getContext('2d');
 let P=[],raf=0,amb=false,DPR=1,hg='',fc=0;
-function fit(){DPR=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR}
+const LOW=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;
+function fit(){DPR=Math.min(LOW?1:1.5,devicePixelRatio||1);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR}
 addEventListener('resize',fit);fit();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function firework(x,y,col){
   const cols=[col,'#ff7aa8','#ffc857','#7fd8ff','#b388ff','#8affc1'];
-  for(let i=0;i<80;i++){
+  const FN=LOW?34:54;
+  for(let i=0;i<FN;i++){
     const a=Math.random()*6.283,s=rnd(1.5,6.5)*DPR;
     P.push({k:'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:.05*DPR,d:.982,l:rnd(55,95),m:95,r:rnd(1.2,2.6)*DPR,c:cols[i%cols.length]});
   }
   startFx();
 }
 function confetti(set){
-  for(let i=0;i<46;i++)P.push({k:'e',x:rnd(0,cv.width),y:rnd(-cv.height*.5,-20),vx:rnd(-.6,.6)*DPR,vy:rnd(1.6,4)*DPR,g:0,d:1,l:600,m:600,r:rnd(18,34)*DPR,t:set[i%set.length],a:rnd(0,6),w:rnd(-.06,.06)});
+  for(let i=0;i<(LOW?22:34);i++)P.push({k:'e',x:rnd(0,cv.width),y:rnd(-cv.height*.5,-20),vx:rnd(-.6,.6)*DPR,vy:rnd(1.6,4)*DPR,g:0,d:1,l:600,m:600,r:rnd(18,34)*DPR,t:set[i%set.length],a:rnd(0,6),w:rnd(-.06,.06)});
   startFx();
 }
 function twinkle(){
@@ -758,18 +760,18 @@ function loop(){
       cx.beginPath();cx.ellipse(0,0,p.r,p.r*.55,0,0,6.283);cx.fill();cx.restore();
     }else if(p.k==='n'){
       p.x+=Math.sin(p.l/40+p.ph)*.5*DPR;
-      cx.globalCompositeOperation='source-over';cx.globalAlpha=.85;cx.fillStyle=p.c;cx.shadowColor='#bfe6ff';cx.shadowBlur=4*DPR;
+      cx.globalCompositeOperation='source-over';cx.globalAlpha=.85;cx.fillStyle=p.c;cx.shadowBlur=0;
       cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill();
     }else if(p.k==='f'){
       p.vx=Math.max(-.7*DPR,Math.min(.7*DPR,p.vx+rnd(-.03,.03)*DPR));p.vy=Math.max(-.7*DPR,Math.min(.7*DPR,p.vy+rnd(-.03,.03)*DPR));
       if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;
-      cx.globalCompositeOperation='lighter';cx.fillStyle=p.c;cx.shadowColor=p.c;cx.shadowBlur=16*DPR;
+      cx.globalCompositeOperation='lighter';cx.fillStyle=p.c;cx.shadowColor=p.c;cx.shadowBlur=LOW?0:7*DPR;
       cx.globalAlpha=Math.max(0,Math.min(1,p.l/80,(p.m-p.l)/80))*(.55+.45*Math.sin(p.l/14+p.ph));
       cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill();
     }else if(p.k==='s'){
       cx.globalCompositeOperation='lighter';
       cx.globalAlpha=Math.max(0,p.l/p.m);cx.fillStyle=p.c;
-      cx.shadowColor=p.c;cx.shadowBlur=10*DPR;
+      cx.shadowColor=p.c;cx.shadowBlur=LOW?0:3*DPR;
       cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill();
     }else{
       p.x+=Math.sin(p.l/18)*.8*DPR;p.a+=p.w;
@@ -782,7 +784,7 @@ function loop(){
 }
 function scene(){
   fc++;
-  if(P.length>320)return;
+  if(P.length>(LOW?120:200))return;
   const W=cv.width,Ht=cv.height,pick=a=>a[Math.floor(Math.random()*a.length)];
   if(hg==='fireworks'){
     if(fc%55===0)firework(rnd(.12,.88)*W,rnd(.1,.5)*Ht,'#ffc857');
@@ -792,7 +794,7 @@ function scene(){
   }else if(hg==='snow'){
     if(fc%3===0)P.push({k:'n',x:rnd(0,W),y:-10*DPR,vx:0,vy:rnd(.8,2.2)*DPR,g:0,d:1,l:1400,m:1400,r:rnd(1.5,4.2)*DPR,ph:rnd(0,6),c:'#ffffff'});
   }else if(hg==='fireflies'){
-    if(fc%10===0&&P.filter(p=>p.k==='f').length<45)P.push({k:'f',x:rnd(0,W),y:rnd(.2,1)*Ht,vx:rnd(-.4,.4)*DPR,vy:rnd(-.4,.4)*DPR,g:0,d:1,l:rnd(500,900),m:900,r:rnd(2,4.5)*DPR,ph:rnd(0,6),c:pick(['#fff6a8','#b6ffb0','#ffd27a'])});
+    if(fc%10===0&&P.filter(p=>p.k==='f').length<(LOW?18:30))P.push({k:'f',x:rnd(0,W),y:rnd(.2,1)*Ht,vx:rnd(-.4,.4)*DPR,vy:rnd(-.4,.4)*DPR,g:0,d:1,l:rnd(500,900),m:900,r:rnd(2,4.5)*DPR,ph:rnd(0,6),c:pick(['#fff6a8','#b6ffb0','#ffd27a'])});
   }else if(hg==='aurora'){
     twinkle();twinkle();
   }
@@ -804,7 +806,7 @@ function startScene(a){
   startFx();
 }
 function floaters(data){
-  const N=HG.includes(data.a)?8:24;
+  const N=HG.includes(data.a)?(LOW?3:5):(LOW?9:15);
   for(let i=0;i<N;i++){
     const h=document.createElement('div');
     h.className='h';const set=THEMES[data.a]||THEMES.heart;h.textContent=set[i%set.length];
@@ -846,7 +848,7 @@ async function render(){
   const id=new URLSearchParams(location.search).get('m');
   try{
     if(id){
-      const r=await fetch('/api/messages/'+encodeURIComponent(id));
+      const pre=window.__m;window.__m=null;const r=await(pre||fetch('/api/messages/'+encodeURIComponent(id)));
       if(r.status===404) data={n:'দুঃখিত',m:'বার্তাটি পাওয়া যায়নি। হয়তো মুছে ফেলা হয়েছে।'};
       else if(!r.ok) throw 0;
       else data=await r.json();
