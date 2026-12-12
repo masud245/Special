@@ -29,6 +29,25 @@ const messages = new Map();
 const MAX_MESSAGES = 3000;
 const rate = new Map(); // uid -> timestamps (anti-spam only)
 
+/* ---------- AI chat (Gemini) ----------
+   Set GEMINI_API_KEY in the hosting environment variables (never put the key in index.html).
+   Optional: GEMINI_MODELS = comma separated "id:Name" pairs to change the model list. */
+const GEMINI_KEY = process.env.GEMINI_API_KEY || '';
+const AI_MODELS = (process.env.GEMINI_MODELS || 'gemini-2.5-flash:Gemini Flash (দ্রুত),gemini-2.5-pro:Gemini Pro (শক্তিশালী),gemini-2.5-flash-lite:Gemini Flash-Lite (হালকা)')
+  .split(',').map((x) => { const i = x.indexOf(':'); return { id: x.slice(0, i).trim(), name: x.slice(i + 1).trim() }; })
+  .filter((m) => /^[a-z0-9.\-]+$/i.test(m.id) && m.name);
+const AI_SYSTEM = 'You are a friendly, helpful AI assistant inside the Bengali website "মনের বার্তা". Reply in the same language the user writes in (usually Bangla). Be clear and concise. You can help write heartfelt messages, wishes and poems.';
+const aiRate = new Map();
+function aiTooFast(uid) {
+  const now = Date.now();
+  const list = (aiRate.get(uid) || []).filter((t) => now - t < 60000);
+  if (list.length >= 10) { aiRate.set(uid, list); return true; }
+  list.push(now);
+  aiRate.set(uid, list);
+  if (aiRate.size > 5000) aiRate.delete(aiRate.keys().next().value);
+  return false;
+}
+
 const manifest = JSON.stringify({
   name: 'মনের বার্তা',
   short_name: 'মনের বার্তা',
@@ -415,6 +434,46 @@ http.createServer(async (req, res) => {
         return send(res, 200, { ok: true, persisted: result.persisted, status: result.status || 0, storage });
       }
       return send(res, 404, { error: 'not found' });
+    }
+
+    // AI chat (Gemini) — login required; the API key stays on the server
+    if (req.method === 'GET' && url === '/api/ai/models') {
+      return send(res, 200, { enabled: !!GEMINI_KEY, models: AI_MODELS });
+    }
+    if (req.method === 'POST' && url === '/api/ai') {
+      const user = await authUser(req);
+      if (!user) return send(res, 401, { error: 'login required' });
+      if (!GEMINI_KEY) return send(res, 503, { error: 'not configured' });
+      if (aiTooFast(user.uid)) return send(res, 429, { error: 'slow down' });
+      let body;
+      try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
+      const model = AI_MODELS.some((m) => m.id === body.model) ? body.model : AI_MODELS[0].id;
+      const contents = (Array.isArray(body.messages) ? body.messages : []).slice(-20)
+        .map((m) => ({ role: m && m.role === 'model' ? 'model' : 'user', parts: [{ text: String((m && m.text) || '').slice(0, 4000) }] }))
+        .filter((m) => m.parts[0].text.trim());
+      while (contents.length && contents[0].role !== 'user') contents.shift();
+      if (!contents.length || contents[contents.length - 1].role !== 'user') return send(res, 400, { error: 'message required' });
+      try {
+        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: AI_SYSTEM }] },
+            contents,
+            generationConfig: { maxOutputTokens: 2048 }
+          }),
+          signal: AbortSignal.timeout(45000)
+        });
+        if (!r.ok) { console.error('gemini ' + r.status); return send(res, 502, { error: 'ai error' }); }
+        const j = await r.json();
+        const text = (((j.candidates || [])[0] || {}).content || {}).parts;
+        const out = (text || []).map((p) => p.text || '').join('').trim();
+        if (!out) return send(res, 502, { error: 'empty answer' });
+        return send(res, 200, { text: out });
+      } catch (e) {
+        console.error('gemini ' + e.message);
+        return send(res, 502, { error: 'ai error' });
+      }
     }
 
     // Create a message — login required

@@ -290,6 +290,29 @@ html.eo body{padding-bottom:48vh}
 #edOpts label{display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400}
 #tst{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 130px);transform:translateX(-50%) translateY(10px);z-index:95;max-width:88vw;padding:10px 18px;border-radius:999px;background:#fff;color:#1d2250;font-size:.92rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #tst.on{opacity:1;transform:translateX(-50%)}
+
+/* AI chat page */
+.ai-w{max-width:680px;margin:28px auto 0;text-align:left}
+.ai-w h2{margin:0 0 6px;font:700 clamp(1.6rem,5vw,2.1rem)/1.4 'Hind Siliguri',sans-serif;text-align:center}
+.ai-w>p.sub{margin:0 0 14px;text-align:center;color:var(--mut)}
+.ai-chat{display:none}.in .ai-chat{display:block}
+.ai-top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.ai-top select{flex:1;padding:9px 12px;border-radius:10px}
+.ai-top .btn{flex:none}
+#aiLog{min-height:240px;max-height:calc(100vh - 360px);overflow:auto;padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:10px}
+.ai-m{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.7;font-size:.97rem;word-wrap:break-word;overflow-wrap:anywhere}
+.ai-m.u{align-self:flex-end;background:var(--gold);color:#1d2250;border-bottom-right-radius:4px;white-space:pre-wrap}
+.ai-m.b{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.ai-m.b pre{margin:8px 0;padding:10px;border-radius:10px;background:rgba(0,0,0,.35);overflow:auto;font-size:.85rem;white-space:pre}
+.ai-m.b code{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px}
+.ai-m.b pre code{background:none;padding:0}
+.ai-m.b p{margin:0 0 8px}.ai-m.b p:last-child{margin:0}
+.ai-m.err{border-color:rgba(255,138,138,.5);color:#ff9d9d}
+.ai-empty{margin:auto;text-align:center;color:var(--mut);font-size:.95rem}
+.ai-in{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.ai-in textarea{flex:1;min-height:46px;max-height:140px;resize:none}
+.ai-in .btn{flex:none;width:auto;margin:0;padding:12px 18px}
+.ai-login{text-align:center;padding:24px 0}
 </style>
 </head>
 <body>
@@ -500,6 +523,27 @@ html.eo body{padding-bottom:48vh}
     <div class="tile"><div class="ic">📱</div><h3>সব ডিভাইসে ঠিকঠাক</h3><p>ফোন, ট্যাবলেট বা কম্পিউটার — সবখানে সুন্দরভাবে দেখা যায়।</p></div>
    </div>
   </section>
+
+  <section class="ai-w" id="ai" data-p="ai" hidden aria-labelledby="aiT">
+   <h2 id="aiT">🤖 এআই সহকারী</h2>
+   <p class="sub">জেমিনির মতো শক্তিশালী এআই-কে যা খুশি জিজ্ঞেস করো — বার্তা লেখা, শুভেচ্ছা, কবিতা বা যেকোনো প্রশ্ন।</p>
+   <div class="ai-login only-out">
+    <p>এআই ব্যবহার করতে আগে Google দিয়ে লগইন করো।</p>
+    <a class="btn" href="#create" data-go="create">লগইন করো</a>
+   </div>
+   <div class="ai-chat">
+    <div class="ai-top">
+     <select id="aiModel" aria-label="এআই মডেল"></select>
+     <button type="button" class="btn ghost sm" id="aiClear">🗑 নতুন চ্যাট</button>
+    </div>
+    <div id="aiLog" aria-live="polite"><div class="ai-empty" id="aiEmpty">কিছু লিখে পাঠাও, এআই উত্তর দেবে ✨</div></div>
+    <div class="ai-in">
+     <textarea id="aiText" rows="1" maxlength="4000" placeholder="তোমার প্রশ্ন লেখো…"></textarea>
+     <button type="button" class="btn" id="aiSend">পাঠাও</button>
+    </div>
+    <p class="fine" id="aiNote"></p>
+   </div>
+  </section>
  </div>
 <!--MAKE_END-->
 
@@ -536,6 +580,7 @@ html.eo body{padding-bottom:48vh}
   <a class="k mine" href="#mine" data-go="mine"><i>🗂️</i><span>আমার বার্তা</span></a>
   <a class="k" href="#how" data-go="how"><i>🎬</i><span>কীভাবে</span></a>
   <a class="k" href="#features" data-go="features"><i>✨</i><span>সুবিধা</span></a>
+  <a class="k" href="#ai" data-go="ai"><i>🤖</i><span>এআই</span></a>
   <a class="k adminlink" href="/" data-go="admin"><i>🛠</i><span>অ্যাডমিন</span></a>
  </div>
 </nav>
@@ -617,7 +662,7 @@ html.eo body{padding-bottom:48vh}
 const $=id=>document.getElementById(id);
 const H=(id,v)=>{const e=$(id);if(e)e.hidden=v};
 const yr=$('yr');if(yr)yr.textContent=new Date().getFullYear();
-const PAGES=['create','mine','how','features'];
+const PAGES=['create','mine','how','features','ai'];
 let adminOpen=false; // admin panel opens only by the admin's button, never by a URL
 function decode(s){
   const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/'));
@@ -1392,6 +1437,62 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
   else if(k==='site')leave(()=>goPage('home'));
   else $('lout').click();
 }));
+
+/* ---------- AI chat (Gemini via /api/ai) ---------- */
+(function(){
+  const log=$('aiLog'),txt=$('aiText'),sendB=$('aiSend'),note=$('aiNote'),sel=$('aiModel');
+  let hist=[],busy=false,loaded=false;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function md(t){
+    const parts=esc(t).split(/```/);
+    return parts.map((p,i)=>{
+      if(i%2){return '<pre><code>'+p.replace(/^[a-zA-Z0-9+#-]*\n/,'')+'</code></pre>'}
+      return p.split(/\n{2,}/).map(x=>'<p>'+x.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</p>').join('');
+    }).join('');
+  }
+  function add(cls,t,html){
+    const e=$('aiEmpty');if(e)e.remove();
+    const d=document.createElement('div');d.className='ai-m '+cls;
+    if(html)d.innerHTML=t;else d.textContent=t;
+    log.appendChild(d);log.scrollTop=log.scrollHeight;return d;
+  }
+  async function loadModels(){
+    if(loaded)return;loaded=true;
+    try{
+      const r=await fetch('/api/ai/models');const j=await r.json();
+      sel.innerHTML='';
+      (j.models||[]).forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;sel.appendChild(o)});
+      if(!j.enabled)note.textContent='এআই এখনো চালু করা হয়নি (সার্ভারে GEMINI_API_KEY সেট করতে হবে)।';
+    }catch(e){loaded=false}
+  }
+  async function send(){
+    const t=txt.value.trim();
+    if(!t||busy)return;
+    if(!user){note.textContent='আগে Google দিয়ে লগইন করো।';return}
+    busy=true;sendB.disabled=true;note.textContent='';
+    add('u',t);txt.value='';txt.style.height='';
+    hist.push({role:'user',text:t});
+    const wait=add('b','ভাবছি…');
+    try{
+      const r=await fetch('/api/ai',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({model:sel.value,messages:hist.slice(-20)})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.error||'error');
+      hist.push({role:'model',text:j.text});
+      wait.innerHTML=md(j.text);
+    }catch(e){
+      hist.pop();
+      wait.className='ai-m b err';
+      wait.textContent=({'slow down':'একটু ধীরে — এক মিনিট পরে আবার চেষ্টা করো।','not configured':'এআই এখনো চালু করা হয়নি।'})[e.message]||'উত্তর আনা গেল না। একটু পরে আবার চেষ্টা করো।';
+    }
+    busy=false;sendB.disabled=false;log.scrollTop=log.scrollHeight;txt.focus();
+  }
+  sendB.onclick=send;
+  txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+  txt.addEventListener('input',()=>{txt.style.height='auto';txt.style.height=Math.min(txt.scrollHeight,140)+'px'});
+  $('aiClear').onclick=()=>{hist=[];log.innerHTML='<div class="ai-empty" id="aiEmpty">কিছু লিখে পাঠাও, এআই উত্তর দেবে ✨</div>';note.textContent=''};
+  addEventListener('mb:page',e=>{if(e.detail==='ai')loadModels()});
+  if(pageName()==='ai')loadModels();
+})();
 </script>
 <!--CREATOR_END-->
 </body>
