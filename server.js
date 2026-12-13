@@ -48,6 +48,34 @@ const AI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash:Gemini 3.5 Fla
   .split(',').map((x) => { const i = x.indexOf(':'); return { id: x.slice(0, i).trim(), name: x.slice(i + 1).trim() }; })
   .filter((m) => /^[a-z0-9.\-]+$/i.test(m.id) && m.name);
 const AI_SYSTEM = 'You are a friendly, helpful AI assistant inside the Bengali website "মনের বার্তা". Reply in the same language the user writes in (usually Bangla). Be clear and concise. You can help write heartfelt messages, wishes and poems. COPY RULE: when the user asks you to write something they will copy and use elsewhere (a message, wish, story, poem, caption, letter, email, speech, etc.), put ONLY that final text between a line <<<COPY>>> and a line <<<END>>>, and write any short intro or comment outside those markers. Use one block per separate version. Never use these markers for ordinary answers, explanations or code.';
+
+// Gemini sometimes answers 503 "high demand" or 429. Retry the chosen model once, then fall back to the other models.
+const RETRY = new Set([429, 500, 502, 503, 504]);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function geminiChat(first, payload) {
+  const order = [first, ...AI_MODELS.map((m) => m.id).filter((id) => id !== first)];
+  const tries = [order[0], order[0], ...order.slice(1)];
+  const t0 = Date.now();
+  let last = { status: 0, detail: '' };
+  for (let i = 0; i < tries.length; i++) {
+    if (Date.now() - t0 > 40000) break;
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + tries[i] + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(20000)
+      });
+      if (r.ok) return { ok: true, json: await r.json(), model: tries[i] };
+      let detail = '';
+      try { detail = String(((await r.json()).error || {}).message || '').replace(/AIza[\w-]+|AQ\.[\w.-]+/g, '***').slice(0, 200); } catch (e) { /* ignore */ }
+      last = { status: r.status, detail };
+      if (!RETRY.has(r.status)) break; // 400/401/403 etc: retrying will not help
+    } catch (e) { last = { status: 0, detail: e.message }; }
+    await sleep(700 * (i + 1));
+  }
+  return { ok: false, ...last };
+}
 const aiRate = new Map();
 function aiTooFast(uid) {
   const now = Date.now();
@@ -727,23 +755,16 @@ http.createServer(async (req, res) => {
       while (contents.length && contents[0].role !== 'user') contents.shift();
       if (!contents.length || contents[contents.length - 1].role !== 'user') return send(res, 400, { error: 'message required' });
       try {
-        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(GEMINI_KEY), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: AI_SYSTEM + (hub.aiExtra ? '\n' + hub.aiExtra : '') + (hub.news ? '\nLatest website updates from the admin (newest first). Share them when the user asks what is new' + (contents.length === 1 ? ', and mention the newest one in one short line at the end of this first reply' : '') + '. Do not invent other updates:\n' + hub.news : '') }] },
-            contents,
-            generationConfig: { maxOutputTokens: 2048 }
-          }),
-          signal: AbortSignal.timeout(45000)
+        const g = await geminiChat(model, {
+          systemInstruction: { parts: [{ text: AI_SYSTEM + (hub.aiExtra ? '\n' + hub.aiExtra : '') + (hub.news ? '\nLatest website updates from the admin (newest first). Share them when the user asks what is new' + (contents.length === 1 ? ', and mention the newest one in one short line at the end of this first reply' : '') + '. Do not invent other updates:\n' + hub.news : '') }] },
+          contents,
+          generationConfig: { maxOutputTokens: 2048 }
         });
-        if (!r.ok) {
-          let detail = '';
-          try { detail = String(((await r.json()).error || {}).message || '').replace(/AIza[\w-]+|AQ\.[\w.-]+/g, '***').slice(0, 200); } catch (e) { /* ignore */ }
-          console.error('gemini ' + r.status + ' ' + detail);
-          return send(res, 502, { error: 'ai error', status: r.status, detail });
+        if (!g.ok) {
+          console.error('gemini ' + g.status + ' ' + g.detail);
+          return send(res, 502, { error: 'ai error', status: g.status, detail: g.detail });
         }
-        const j = await r.json();
+        const j = g.json;
         const text = (((j.candidates || [])[0] || {}).content || {}).parts;
         const out = (text || []).map((p) => p.text || '').join('').trim();
         if (!out) return send(res, 502, { error: 'empty answer' });
