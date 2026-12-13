@@ -499,6 +499,15 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
 .am .am-t.open{display:block;-webkit-line-clamp:unset}
 .am small{display:block;color:var(--mut);font-size:.8rem;overflow-wrap:anywhere}
 #amHead{margin:26px 0 10px;font-size:1.15rem}
+#mm{width:min(280px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;border-radius:18px;padding:8px}
+#mm a,#mm button{display:flex;align-items:center;gap:12px;padding:9px 10px}
+#mm svg{width:36px;height:36px;box-sizing:border-box;flex:none;padding:8px;border-radius:11px;background:color-mix(in srgb,currentColor 15%,transparent)}
+#mm b,#mm small{display:block;line-height:1.35}
+#mm small{color:var(--mut);font-size:.75rem}
+#mm .mi-mine,#mm .adm-only,#mm .in-only{display:none}
+.in #mm .mi-mine,.in #mm .in-only,.adm #mm .adm-only{display:flex}
+#mm .sep.in-only,.in #mm .sep.in-only,.adm #mm .sep.adm-only{height:1px}
+.in #mm .sep.in-only,.adm #mm .sep.adm-only{display:block}
 </style>
 </head>
 <body>
@@ -515,22 +524,23 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
     <span id="unm"></span>
     <button type="button" id="lout">লগআউট</button>
    </div>
-   <button type="button" id="more" aria-label="আরও অপশন" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+   <button type="button" id="more" aria-label="আরও অপশন" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M4 12h16M10 17h10"/><circle cx="18.500" cy="7" r="2" fill="#ffc857" stroke="none"/><circle cx="5.500" cy="17" r="2" fill="#ff7aa8" stroke="none"/></svg></button>
   </div>
  </div>
 </header>
 <div id="mm" role="menu" hidden>
- <a role="menuitem" href="/" data-go="home">হোম</a>
- <a role="menuitem" class="mi-mine" href="#mine" data-go="mine">আমার বার্তা</a>
- <a role="menuitem" href="#create" data-go="create">বার্তা বানাও</a>
- <a role="menuitem" href="#how" data-go="how">কীভাবে কাজ করে</a>
- <a role="menuitem" href="#features" data-go="features">সুবিধা</a>
- <a role="menuitem" href="#ai" data-go="ai">এআই চ্যাট</a>
- <div class="sep adm-only"></div>
- <button type="button" role="menuitem" class="adm-only" data-mm="dash">অ্যাডমিন ড্যাশবোর্ড</button>
- <button type="button" role="menuitem" class="adm-only" data-mm="edit">সাইট এডিটর</button>
+ <a role="menuitem" href="/" data-go="home"><svg viewBox="0 0 24 24" style="color:#ffc857" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span><b>হোম</b><small>সব সেবা এক জায়গায়</small></span></a>
+ <a role="menuitem" class="mi-mine" href="#mine" data-go="mine"><svg viewBox="0 0 24 24" style="color:#ff7aa8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><span><b>আমার বার্তা</b><small>তোমার বানানো লিঙ্কগুলো</small></span></a>
+ <a role="menuitem" href="#create" data-go="create"><svg viewBox="0 0 24 24" style="color:#b79cff" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8a2.800 2.800 0 0 0-4-4L4 15zM13 6l4 4"/></svg><span><b>বার্তা বানাও</b><small>নতুন চমক তৈরি করো</small></span></a>
+ <a role="menuitem" href="#how" data-go="how"><svg viewBox="0 0 24 24" style="color:#7ee0c3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span><b>কীভাবে কাজ করে</b><small>সহজ ধাপে শেখো</small></span></a>
+ <a role="menuitem" href="#features" data-go="features"><svg viewBox="0 0 24 24" style="color:#ffa36c" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/></svg><span><b>সুবিধা</b><small>যা যা করতে পারবে</small></span></a>
+ <a role="menuitem" href="#ai" data-go="ai"><svg viewBox="0 0 24 24" style="color:#8ea2ff" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14v11H5zM12 4v4M9 13h.01M15 13h.01M9 16h6"/></svg><span><b>এআই চ্যাট</b><small>যেকোনো প্রশ্ন করো</small></span></a>
+ <button type="button" role="menuitem" data-mm="news"><svg viewBox="0 0 24 24" style="color:#ffd66b" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l8 5V5L8 10zM19 9a4 4 0 0 1 0 6"/></svg><span><b>নতুন কী আছে</b><small>সাম্প্রতিক আপডেট</small></span></button>
+  <div class="sep adm-only"></div>
+ <button type="button" role="menuitem" class="adm-only" data-mm="dash"><svg viewBox="0 0 24 24" style="color:#4cb4ff" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg><span><b>অ্যাডমিন ড্যাশবোর্ড</b><small>সেটিংস ও পরিসংখ্যান</small></span></button>
+ <button type="button" role="menuitem" class="adm-only" data-mm="edit"><svg viewBox="0 0 24 24" style="color:#3ddc84" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6"/></svg><span><b>সাইট এডিটর</b><small>লেখা ও রং বদলাও</small></span></button>
  <div class="sep in-only"></div>
- <button type="button" role="menuitem" class="in-only out" data-mm="out">লগআউট</button>
+ <button type="button" role="menuitem" class="in-only out" data-mm="out"><svg viewBox="0 0 24 24" style="color:#ff9a9a" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6M15 8l4 4-4 4M9 12h10"/></svg><span><b>লগআউট</b><small>অ্যাকাউন্ট থেকে বের হও</small></span></button>
 </div>
 <!--SITE_END-->
 
@@ -2110,116 +2120,161 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
   enter(pageName());
 })();
 
-/* ---------- হাব: সাপোর্ট, নোটিশ, বার্তা ভাণ্ডার, AI টুল ---------- */
+/* ---------- হাব: সেবা, টেলিগ্রাম সাপোর্ট, অ্যাডমিন সেটিংস ---------- */
 {
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const svg=d=>{const s=el('span',{className:'hb-ic'});s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';return s};
+const I={pen:'M4 20l4-1L19 8a2.8 2.8 0 0 0-4-4L4 15zM13 6l4 4',gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 3 9.500 3S12 7 12 7s0-4 2.500-4S15 7 12 7',cap:'M4 5h16v14H4zM8 14h4M14 14h2M8 10h8',mail:'M3 6h18v12H3zM3 7l9 7 9-7',book:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14',send:'M21 3 3 10l7 3 3 7zM10 13l5-5',news:'M4 10v4h4l8 5V5L8 10zM19 9a4 4 0 0 1 0 6',app:'M7 3h10v18H7zM12 7v7m-3-3 3 3 3-3'};
 document.head.append(el('style',{textContent:`
-.hb-fab{position:fixed;right:14px;z-index:60;bottom:calc(84px + env(safe-area-inset-bottom));border:0;border-radius:99px;padding:12px 16px;font:600 14px 'Hind Siliguri',sans-serif;color:#16183a;background:linear-gradient(135deg,var(--pink),var(--gold));cursor:pointer}
-body:has(#ai:not([hidden])) .hb-fab,body:has(#ai:not([hidden])) .hb-note{display:none}
-.hb-note{display:block;text-align:center;padding:9px 14px;background:var(--gold);color:#16183a;font-weight:600;text-decoration:none}
-.hb-dlg{width:min(94vw,480px);max-height:84vh;border:1px solid var(--line);border-radius:18px;background:#191d42;color:#f4f5ff;padding:16px}
-.hb-dlg::backdrop{background:#000a}
-.hb-dlg h3{margin:14px 0 6px}
-.hb-dlg .r{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
-.hb-dlg textarea.r{min-height:90px}`}));
+#hb{margin:28px 0;display:grid;gap:12px}
+#hb h2{margin:14px 0 0;font-size:20px}
+.hb-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.hb-c{--a:#8ea2ff;display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);border-top:3px solid var(--a);background:var(--card);color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+.hb-c small{color:var(--mut)}
+.hb-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--a);background:color-mix(in srgb,var(--a) 16%,transparent)}
+.hb-ic svg{width:22px;height:22px}
+.hb-note{display:block;width:100%;box-sizing:border-box;border:0;text-align:center;padding:10px;background:var(--gold);color:#16183a;font:600 15px 'Hind Siliguri',sans-serif;text-decoration:none;cursor:pointer}
+body:has(#ai:not([hidden])) .hb-note{display:none}
+.hb-dlg{width:min(94vw,460px);max-height:86vh;box-sizing:border-box;border:1px solid var(--line);border-radius:20px;background:#161a3a;color:#f4f5ff;padding:20px}
+.hb-dlg::backdrop{background:#000b}
+.hb-h{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.hb-h h3{margin:0;flex:1}
+.hb-x{border:0;background:none;color:inherit;font-size:24px;cursor:pointer}
+.hb-i{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:#20254a;color:#fff;font:inherit;text-align:left}
+textarea.hb-i{min-height:90px}
+.hb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.hb-chips button{border:1px solid var(--line);background:none;color:inherit;border-radius:99px;padding:7px 14px;font:inherit;cursor:pointer}
+.hb-chips button.on{background:var(--gold);color:#16183a}
+.hb-go{width:100%;border:0;border-radius:12px;padding:13px;background:var(--gold);color:#16183a;font:700 15px 'Hind Siliguri',sans-serif;cursor:pointer;margin:8px 0}
+.hb-out{white-space:pre-wrap}`}));
+let H={},appBar,bar,promptEv;
 const dlg=el('dialog',{className:'hb-dlg'});
-const fab=el('button',{type:'button',className:'hb-fab',textContent:'✨ আরও'});
-document.body.append(dlg,fab);
-let H={},adm=false;
-const btn=(t,f)=>el('button',{type:'button',className:'r',textContent:t,onclick:f});
-const link=(t,u)=>el('a',{className:'r',textContent:t,href:'https://t.me/'+u,target:'_blank',rel:'noopener'});
-const open=(...c)=>{dlg.replaceChildren(btn('✕ বন্ধ করো',()=>dlg.close()),...c);if(!dlg.open)dlg.showModal()};
-const fill=(hash,id,v)=>{dlg.close();location.hash=hash;setTimeout(()=>{const t=$(id);if(t){t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}));t.focus()}},80)};
-const rows=s=>String(s||'').split('\n').map(l=>{const i=l.indexOf('|');return i<0?null:[l.slice(0,i).trim(),l.slice(i+1).trim()]}).filter(x=>x&&x[1]);
-function ideas(){
-  open(el('h3',{textContent:'💌 বার্তা ভাণ্ডার'}),...rows(H.ideas).flatMap(([c,m])=>[
-    btn(c+': '+m,()=>fill('create','text',m)),
-    ...(H.aiOn?[btn('🤖 AI দিয়ে আরও সুন্দর করো',()=>fill('ai','aiText','এই বার্তাটি আরও সুন্দর করে ৩ রকমভাবে লিখে দাও: '+m))]:[])]));
-}
-function studio(study){
-  if(!user){toast('আগে Google দিয়ে লগইন করো');return}
-  const text=el('textarea',{className:'r',maxLength:1500,placeholder:study?'প্রশ্ন লেখো (অথবা প্রশ্নের ছবি দাও)':'কী আঁকবে? (ছবি আপলোড করলে লেখা লাগবে না)'});
-  const file=el('input',{className:'r',type:'file',accept:'image/*'});
-  const style=el('select',{className:'r'},...rows(H.styles).map(([n])=>el('option',{textContent:n,style:'color:#000'})));
-  const out=el('div',{style:'white-space:pre-wrap'});
-  const go=btn(study?'📚 উত্তর দাও':'🎨 ছবি বানাও',async()=>{
-    go.disabled=true;out.textContent='একটু অপেক্ষা করো…';
+const home=el('section',{id:'hb'});home.dataset.p='home';
+const hero=document.querySelector('section.hero');
+home.hidden=hero.hidden;hero.after(home);
+document.body.append(dlg);
+const open=(title,icon,...c)=>{dlg.replaceChildren(el('div',{className:'hb-h'},svg(icon),el('h3',{textContent:title}),el('button',{type:'button',className:'hb-x',textContent:'×',onclick:()=>dlg.close()})),...c);if(!dlg.open)dlg.showModal()};
+const card=(t,sub,icon,color,f,href)=>{const c=el(href?'a':'button',{className:'hb-c'},svg(icon),el('b',{textContent:t}),el('small',{textContent:sub}));c.style.setProperty('--a',color);if(href){c.href=href;c.target='_blank';c.rel='noopener'}else{c.type='button';c.onclick=f}return c};
+const go=(t,f)=>el('button',{type:'button',className:'hb-go',textContent:t,onclick:f});
+const input=(ph,v='')=>el('input',{className:'hb-i',placeholder:ph,value:v,maxLength:200});
+const chips=list=>{const box=el('div',{className:'hb-chips'});box.value=list[0];list.forEach((n,k)=>box.append(el('button',{type:'button',textContent:n,className:k?'':'on',onclick:e=>{box.value=n;[...box.children].forEach(b=>b.classList.toggle('on',b===e.target))}})));return box};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('কপি হয়েছে')}catch(e){toast('কপি করা গেল না')}};
+const useText=t=>{dlg.close();location.hash='create';setTimeout(()=>{$('text').value=t;$('text').dispatchEvent(new Event('input',{bubbles:true}))},80)};
+
+/* AI দিয়ে লেখা ও পড়াশোনা */
+function runner(label,url,payload,read){
+  const out=el('div',{className:'hb-out'}),acts=el('div');
+  const b=go(label,async()=>{
+    if(!user){toast('আগে Google দিয়ে লগইন করো');return}
+    b.disabled=true;out.textContent='লেখা হচ্ছে…';acts.replaceChildren();
     try{
-      const photo=file.files[0]?await shrink(file.files[0]):'';
-      const r=await fetch(study?'/api/study':'/api/image',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text:text.value,style:style.value,photo})});
-      const j=await r.json();
-      if(!r.ok)out.textContent=r.status===422?'এটা বানানো যাবে না 🚫':r.status===429?'সীমা শেষ, পরে চেষ্টা করো':r.status===400?'লেখা বা ছবি দাও':'এখন কাজ করছে না';
-      else if(study)out.textContent=j.text;
-      else out.replaceChildren(el('img',{src:j.image,style:'width:100%;border-radius:12px'}),el('a',{className:'r',textContent:'⬇️ ডাউনলোড',href:j.image,download:'cartoon.png'}));
-    }catch(e){out.textContent='সমস্যা হয়েছে, আবার চেষ্টা করো'}
-    go.disabled=false;
+      const body=await payload();if(!body){out.textContent='';b.disabled=false;return}
+      const r=await fetch(url,{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(body)});
+      if(!r.ok)throw r.status;
+      const t=(await r.json()).text;out.textContent=t;
+      acts.replaceChildren(go('কপি করো',()=>copy(t)),...(read?[go('বার্তায় বসাও',()=>useText(t.slice(0,600)))]:[]));
+    }catch(e){out.textContent=e===429?'একটু পরে আবার চেষ্টা করো':'এখন কাজ করছে না, পরে চেষ্টা করো'}
+    b.disabled=false;
   });
-  open(el('h3',{textContent:study?'📚 পড়াশোনার সাহায্য':'🎨 AI কার্টুন স্টুডিও'}),text,file,...(study?[]:[style]),go,out);
+  return [b,out,acts];
 }
-function menu(){
-  const c=[];
-  if(H.imageOn)c.push(btn('🎨 AI কার্টুন স্টুডিও',()=>studio(false)));
-  if(H.appOn&&!installed())c.push(btn('📲 অ্যাপ ডাউনলোড করুন',getApp));
-  if(H.aiOn)c.push(btn('📚 পড়াশোনার সাহায্য',()=>studio(true)));
-  if(H.ideasOn)c.push(btn('💌 তৈরি বার্তা ভাণ্ডার',ideas));
-  if(H.aiOn&&rows(H.tools).length)c.push(el('h3',{textContent:'🤖 AI টুল'}),...rows(H.tools).map(([n,p])=>btn(n,()=>fill('ai','aiText',p))));
-  c.push(btn('📤 বন্ধুদের সাথে শেয়ার করো',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.origin});else{await navigator.clipboard.writeText(location.origin);toast('লিঙ্ক কপি হয়েছে')}}catch(e){}}));
-  if(H.support||H.channel)c.push(el('h3',{textContent:'🛟 সাপোর্ট (শুধু টেলিগ্রাম)'}));
-  if(H.support)c.push(link('💬 সাপোর্ট অ্যাকাউন্টে মেসেজ দাও',H.support));
-  if(H.channel)c.push(link('📢 টেলিগ্রাম চ্যানেলে যোগ দাও',H.channel));
-  if(adm)c.push(btn('⚙️ অ্যাডমিন: হাব সেটিংস',settings));
-  open(...c);
+const ask=t=>({messages:[{role:'user',text:t+' শুধু লেখাটুকু দাও।'}]});
+function shayari(){
+  const who=input('কার জন্য? (নাম)'),mood=chips(['রোমান্টিক','বন্ধুত্ব','অভিমান','অনুপ্রেরণা']);
+  open('শায়রি ঘর',I.pen,who,mood,...runner('শায়রি লেখো','/api/ai',()=>ask(mood.value+' মেজাজে একটি মৌলিক বাংলা শায়রি লেখো'+(who.value?', নাম: '+who.value:'')+'।'),true));
 }
-function settings(){
-  const f={};
-  const field=(k,label,tag='input')=>{f[k]=el(tag,{className:'r',value:H[k]||''});return [el('h3',{textContent:label}),f[k]]};
-  const check=(k,label)=>{f[k]=el('input',{type:'checkbox',checked:!!H[k]});return el('label',{className:'r'},f[k],' '+label)};
-  open(...field('support','সাপোর্ট টেলিগ্রাম ইউজারনেম'),...field('channel','চ্যানেল ইউজারনেম'),
-    ...field('notice','নোটিশ (খালি রাখলে দেখাবে না)'),...field('noticeUrl','নোটিশের লিঙ্ক (https://)'),
-    check('aiOn','AI চালু'),check('imageOn','ছবি তৈরি চালু'),check('appOn','অ্যাপ ডাউনলোড নোটিশ চালু'),
-    ...field('apkUrl','APK লিঙ্ক (না থাকলে খালি রাখো)'),
-    ...field('imgLimit','প্রতি জনে দিনে কয়টি ছবি'),...field('imgTotal','পুরো সাইটে দিনে কয়টি ছবি'),
-    ...field('styles','স্টাইল: প্রতি লাইনে  নাম | ইংরেজিতে বর্ণনা','textarea'),check('ideasOn','বার্তা ভাণ্ডার চালু'),
-    ...field('ideas','বার্তা: প্রতি লাইনে  ধরন | বার্তা','textarea'),
-    ...field('tools','AI টুল: প্রতি লাইনে  নাম | নির্দেশ','textarea'),
-    ...field('aiExtra','AI-এর জন্য বাড়তি নির্দেশ','textarea'),
-    btn('💾 সেভ করো',async()=>{
-      const body={};for(const k in f)body[k]=f[k].type==='checkbox'?f[k].checked:f[k].value;
-      try{
-        const r=await fetch('/api/admin/hub',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(body)});
-        if(!r.ok)throw 0;
-        H=(await r.json()).hub;dlg.close();notice();toast('সেভ হয়েছে ✅');
-      }catch(e){toast('সেভ হয়নি। ডাটাবেস সেটআপ চেক করো')}
-    }));
+function birthday(){
+  const who=input('যার জন্মদিন, তার নাম'),rel=chips(['বন্ধু','প্রিয়জন','ভাই/বোন','মা/বাবা','শিক্ষক']);
+  open('জন্মদিনের শুভেচ্ছা',I.gift,who,rel,...runner('শুভেচ্ছা বানাও','/api/ai',()=>who.value.trim()?ask('আমার '+rel.value+' '+who.value+' এর জন্য আন্তরিক জন্মদিনের শুভেচ্ছা লেখো।'):(toast('নাম লেখো'),null),true));
 }
-let prompt_=null,appBar;
+function caption(){
+  const what=input('ছবিটা কী নিয়ে? যেমন: বৃষ্টির বিকেল'),tone=chips(['স্টাইলিশ','মজার','আবেগী','সংক্ষিপ্ত']);
+  open('ক্যাপশন ল্যাব',I.cap,what,tone,...runner('৫টি ক্যাপশন দাও','/api/ai',()=>what.value.trim()?ask(what.value+' নিয়ে ৫টি '+tone.value+' বাংলা ক্যাপশন দাও।'):(toast('বিষয় লেখো'),null)));
+}
+function study(){
+  const q=el('textarea',{className:'hb-i',placeholder:'প্রশ্ন লেখো অথবা প্রশ্নের ছবি দাও',maxLength:1500}),file=el('input',{className:'hb-i',type:'file',accept:'image/*'});
+  open('পড়াশোনার সহকারী',I.book,q,file,...runner('সমাধান দেখাও','/api/study',async()=>({text:q.value,photo:file.files[0]?await shrink(file.files[0]):''})));
+}
+function ideas(){
+  const rows=String(H.ideas||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[1]);
+  const tabs=chips(['সব',...new Set(rows.map(r=>r[0]))]),list=el('div');
+  const draw=()=>list.replaceChildren(...rows.filter(r=>tabs.value==='সব'||r[0]===tabs.value).map(r=>el('button',{type:'button',className:'hb-i',textContent:r[1],onclick:()=>useText(r[1])})));
+  tabs.addEventListener('click',draw);draw();
+  open('তৈরি বার্তা ভাণ্ডার',I.mail,tabs,list);
+}
+
+/* নতুন আপডেট */
+function news(){
+  const list=String(H.news||'').split('\n').filter(x=>x.trim());
+  open('নতুন কী আছে','M4 10v4h4l8 5V5L8 10zM19 9a4 4 0 0 1 0 6',...(list.length?list.map(x=>el('div',{className:'hb-i',textContent:x})):[el('p',{textContent:'এখনো কোনো নতুন ঘোষণা নেই।'})]),
+    ...(H.aiOn&&list.length?[go('AI-কে বিস্তারিত জিজ্ঞেস করো',()=>{dlg.close();location.hash='ai';setTimeout(()=>{$('aiText').value='ওয়েবসাইটে নতুন কী এসেছে?';$('aiText').dispatchEvent(new Event('input',{bubbles:true}))},80)})]:[]));
+}
+document.querySelector('#mm [data-mm="news"]').onclick=news;
+function announce(){
+  if(!H.news)return;
+  try{if(localStorage.getItem('mb_news')===H.news)return;localStorage.setItem('mb_news',H.news)}catch(e){return}
+  news();
+}
+
+/* অ্যাপ ইনস্টল */
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
-addEventListener('appinstalled',()=>{if(appBar)appBar.remove()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e});
 async function getApp(){
   if(H.apkUrl){window.open(H.apkUrl,'_blank','noopener');return}
-  if(prompt_){prompt_.prompt();await prompt_.userChoice;prompt_=null;return}
-  open(el('h3',{textContent:'📲 অ্যাপ ইনস্টল করো'}),el('p',{textContent:/iphone|ipad/i.test(navigator.userAgent)?'Safari-তে সাইটটি খোলো → Share বাটন → "Add to Home Screen"':'Chrome-এ সাইটটি খোলো → উপরের ⋮ মেনু → "Install app" বা "Add to Home screen"'}));
+  if(promptEv){promptEv.prompt();await promptEv.userChoice;promptEv=null;return}
+  open('অ্যাপ ইনস্টল করো',I.app,el('p',{textContent:'Chrome-এর ⋮ মেনু থেকে "Install app" বা "Add to Home screen" চাপো। iPhone-এ Safari-র Share → Add to Home Screen।'}));
 }
-function appNotice(){
-  if(appBar)appBar.remove();appBar=null;
-  if(!H.appOn||installed())return;
-  appBar=el('button',{type:'button',className:'hb-note',style:'width:100%;border:0;cursor:pointer;font:600 15px Hind Siliguri,sans-serif;background:var(--pink)',textContent:'📲 অ্যাপ ডাউনলোড করুন — এখানে চাপ দাও',onclick:getApp});
-  document.body.prepend(appBar);
+
+function share(){
+  const u=location.origin,t='মনের বার্তা: প্রিয়জনের জন্য অ্যানিমেটেড বার্তা বানাও';
+  const q=encodeURIComponent;
+  const box=el('div',{className:'hb-g'},
+    card('WhatsApp','বন্ধুকে পাঠাও',I.send,'#3ddc84',null,'https://wa.me/?text='+q(t+' '+u)),
+    card('Telegram','চ্যাটে পাঠাও',I.send,'#4cb4ff',null,'https://t.me/share/url?url='+q(u)+'&text='+q(t)),
+    card('লিঙ্ক কপি','যেখানে খুশি দাও',I.cap,'#ffc857',()=>copy(u)));
+  return box;
 }
-let bar;
-function notice(){
-  appNotice();
-  if(bar)bar.remove();bar=null;
-  if(!H.notice)return;
-  bar=el('a',{className:'hb-note',textContent:'📣 '+H.notice});
-  if(H.noticeUrl){bar.href=H.noticeUrl;bar.target='_blank';bar.rel='noopener'}
-  document.body.prepend(bar);
+function draw(){
+  const g=(...c)=>el('div',{className:'hb-g'},...c.filter(Boolean));
+  const h=t=>el('h2',{textContent:t});
+  const help=(t,sub,icon,color,id)=>card(t,id?sub:'শীঘ্রই চালু হবে',icon,color,()=>toast('শীঘ্রই চালু হবে'),id?'https://t.me/'+id:'');
+  home.replaceChildren(
+    h('লেখার স্টুডিও'),g(H.aiOn&&card('শায়রি ঘর','মেজাজ বেছে শায়রি লেখাও',I.pen,'#ff7aa8',shayari),H.aiOn&&card('জন্মদিনের শুভেচ্ছা','নাম দিলেই আন্তরিক উইশ',I.gift,'#ffc857',birthday),H.aiOn&&card('ক্যাপশন ল্যাব','ছবির জন্য ৫টি ক্যাপশন',I.cap,'#7ee0c3',caption),H.ideasOn&&card('বার্তা ভাণ্ডার','বেছে নাও, এক চাপে বসাও',I.mail,'#b79cff',ideas)),
+    ...(H.aiOn?[h('শেখা'),g(card('পড়াশোনার সহকারী','যেকোনো বিষয়ের প্রশ্ন, ধাপে ধাপে উত্তর',I.book,'#8ea2ff',study))]:[]),
+    h('বন্ধুদের জানাও'),share(),
+    h('সহায়তা'),g(help('টেলিগ্রাম সাপোর্ট','সমস্যা হলে সরাসরি মেসেজ দাও',I.send,'#4cb4ff',H.support),help('টেলিগ্রাম চ্যানেল','নতুন আপডেট সবার আগে',I.news,'#4cb4ff',H.channel)));
+  if(appBar)appBar.remove();if(bar)bar.remove();appBar=bar=null;
+  if(H.notice){bar=el('a',{className:'hb-note',textContent:H.notice});if(H.noticeUrl){bar.href=H.noticeUrl;bar.target='_blank';bar.rel='noopener'}document.body.prepend(bar)}
+  if(H.appOn&&!installed()){appBar=el('button',{type:'button',className:'hb-note',textContent:'অ্যাপ ডাউনলোড করুন',onclick:getApp});document.body.prepend(appBar)}
 }
-fab.onclick=menu;
-fetch('/api/hub').then(r=>r.json()).then(j=>{H=j;notice()}).catch(()=>{});
-onAuthStateChanged(auth,async u=>{adm=false;if(!u)return;try{const r=await fetch('/api/admin/me',{headers:{Authorization:'Bearer '+await u.getIdToken()}});adm=!!(await r.json()).admin;if(adm){const a=await fetch('/api/admin/hub',{headers:{Authorization:'Bearer '+await u.getIdToken()}});if(a.ok)H=await a.json()}}catch(e){}});
+
+/* অ্যাডমিন ড্যাশবোর্ডের ভেতরে সেটিংস (সেকশনটি শুধু অ্যাডমিন দেখে, সার্ভারও যাচাই করে) */
+const panel=el('div',{className:'hb-c'});
+$('admT').after(panel);
+const f={};
+const field=(k,label,tag='input')=>{f[k]=el(tag,{className:'hb-i'});return [el('b',{textContent:label}),f[k]]};
+const check=(k,label)=>{f[k]=el('input',{type:'checkbox'});return el('label',{},f[k],' '+label)};
+const load=()=>{for(const k in f){if(f[k].type==='checkbox')f[k].checked=!!H[k];else f[k].value=H[k]||''}};
+const wrap=el('div',{style:'width:100%;display:grid;gap:6px'},
+  ...field('support','টেলিগ্রাম সাপোর্ট অ্যাকাউন্ট (ইউজারনেম)'),...field('channel','টেলিগ্রাম চ্যানেল (ইউজারনেম)'),
+  ...field('notice','নোটিশ'),...field('noticeUrl','নোটিশের লিঙ্ক'),...field('apkUrl','APK লিঙ্ক'),
+  check('appOn','অ্যাপ ডাউনলোড নোটিশ'),check('aiOn','AI চালু'),check('ideasOn','বার্তা ভাণ্ডার চালু'),
+  ...field('news','নতুন আপডেট (প্রতি লাইনে একটি, নতুনটি উপরে) — AI ও ইউজাররা জানবে','textarea'),
+  ...field('ideas','বার্তা (প্রতি লাইনে: ধরন | বার্তা)','textarea'),...field('aiExtra','AI-এর বাড়তি নির্দেশ','textarea'));
+const save=go('সেটিংস সেভ করো',async()=>{
+  if(!ready){toast('সেটিংস লোড হয়নি, পেজ রিলোড করো');return}
+  const body={...H};for(const k in f)body[k]=f[k].type==='checkbox'?f[k].checked:f[k].value;
+  try{
+    const r=await fetch('/api/admin/hub',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(body)});
+    if(!r.ok)throw 0;
+    H=(await r.json()).hub;load();draw();toast('সেভ হয়েছে');
+  }catch(e){toast('সেভ হয়নি। ডাটাবেস সেটআপ চেক করো')}
+});
+panel.append(el('h3',{textContent:'টেলিগ্রাম সাপোর্ট ও সাইট সেটিংস'}),wrap,save);
+let ready=false;
+fetch('/api/hub').then(r=>r.json()).then(j=>{if(!ready){H=j;draw();announce()}}).catch(()=>draw());
+onAuthStateChanged(auth,async u=>{ready=false;if(!u)return;try{const r=await fetch('/api/admin/hub',{headers:{Authorization:'Bearer '+await u.getIdToken()}});if(r.ok){H=await r.json();ready=true;load();draw()}}catch(e){}});
 }
 </script>
 <!--CREATOR_END-->

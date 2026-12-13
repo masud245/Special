@@ -370,7 +370,7 @@ function cleanHub(x) {
   return { support: tg(x.support), channel: tg(x.channel), notice: str(x.notice, 200).trim(),
     noticeUrl: /^https:\/\/\S+$/.test(str(x.noticeUrl, 300)) ? str(x.noticeUrl, 300) : '',
     aiOn: x.aiOn !== false, ideasOn: x.ideasOn !== false,
-    ideas: str(x.ideas, 12000), tools: str(x.tools, 6000), aiExtra: str(x.aiExtra, 2000),
+    ideas: str(x.ideas, 12000), tools: str(x.tools, 6000), aiExtra: str(x.aiExtra, 2000), news: str(x.news, 3000).trim(),
     imageOn: x.imageOn !== false, imgLimit: num(x.imgLimit, 5, 50), imgTotal: num(x.imgTotal, 100, 2000),
     styles: str(x.styles, 3000).trim() || STYLES,
     appOn: x.appOn !== false, apkUrl: /^https:\/\/\S+$/.test(str(x.apkUrl, 300)) ? str(x.apkUrl, 300) : '' };
@@ -386,10 +386,8 @@ async function loadHub() {
 }
 
 /* ---------- AI image + study help (safety rules are fixed in code, not admin editable) ---------- */
-const IMG_MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-lite-image';
 const SAFETY = ['HARASSMENT', 'HATE_SPEECH', 'SEXUALLY_EXPLICIT', 'DANGEROUS_CONTENT']
   .map((c) => ({ category: 'HARM_CATEGORY_' + c, threshold: 'BLOCK_LOW_AND_ABOVE' }));
-const RULES = ' Family-friendly only. Never create nudity, sexual or suggestive content, gore, violence, hate, drugs, real public figures, or anything humiliating a person. Keep everyone fully and modestly clothed.';
 async function gemini(model, parts, extra) {
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
     method: 'POST',
@@ -402,29 +400,18 @@ async function gemini(model, parts, extra) {
   return (c && c.content && c.content.parts) || [];
 }
 const textOf = (parts) => parts.map((p) => p.text || '').join('').trim();
-const used = new Map(); // fallback when there is no database
-async function quota(key, max) {
-  const id = new Date().toISOString().slice(0, 10) + '_' + key;
-  let n = used.get(id) || 0;
-  if (SA) { const d = await fsCall(DB + '/usage/' + id); n = d ? Number(d.fields.n.integerValue) : 0; }
-  if (n >= max) return false;
-  used.set(id, n + 1);
-  if (SA) await fsCall(DB + '/usage/' + id, 'PATCH', { fields: { n: { integerValue: String(n + 1) } } });
-  return true;
-}
 async function aiTools(req, res, url) {
   const user = await authUser(req);
   if (!user) return send(res, 401, { error: 'login required' });
   const h = await loadHub();
-  const study = url === '/api/study';
-  if (!GEMINI_KEY || !(study ? h.aiOn : h.imageOn)) return send(res, 503, { error: 'off' });
+  if (!GEMINI_KEY || !h.aiOn) return send(res, 503, { error: 'off' });
   if (aiTooFast(user.uid)) return send(res, 429, { error: 'slow down' });
   let body;
   try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(body.photo || ''));
   const photo = m ? [{ inlineData: { mimeType: 'image/jpeg', data: m[1] } }] : [];
   const text = String(body.text || '').trim().slice(0, 1500);
-  if (study) {
+  {
     if (!text && !photo.length) return send(res, 400, { error: 'question required' });
     const out = textOf(await gemini(AI_MODELS[0].id, [...photo, { text: text || 'ছবির প্রশ্নটি সমাধান করো।' }], {
       systemInstruction: { parts: [{ text: 'You are a patient teacher for every school and college subject. Answer in the language of the question (usually Bangla), step by step, then give a short summary. Say so when unsure. Refuse harmful or sexual requests.\n' + h.aiExtra }] },
@@ -432,18 +419,6 @@ async function aiTools(req, res, url) {
     }));
     return out ? send(res, 200, { text: out }) : send(res, 422, { error: 'blocked' });
   }
-  // With a photo only the preset styles are allowed (no free text), so photos cannot be manipulated
-  const style = h.styles.split('\n').map((l) => l.split('|')).find((x) => x[1] && x[0].trim() === body.style);
-  if (!style || (!photo.length && !text)) return send(res, 400, { error: 'input required' });
-  if (!(await quota(user.uid, h.imgLimit)) || !(await quota('all', h.imgTotal))) return send(res, 429, { error: 'limit' });
-  const check = textOf(await gemini(AI_MODELS[AI_MODELS.length - 1].id, [...photo,
-    { text: 'Moderate this input for a family cartoon maker. Reply only SAFE or UNSAFE. UNSAFE: nudity, sexual or suggestive content, sexualised minors, gore, violence, hate, drugs, real public figures, mocking a person.\nInput text: ' + JSON.stringify(photo.length ? '' : text) }]));
-  if (check.toUpperCase() !== 'SAFE') return send(res, 422, { error: 'blocked' }); // fail closed
-  const ask = photo.length ? 'Redraw this photo as ' + style[1] + '.' : 'Draw: ' + text + '. Style: ' + style[1] + '.';
-  const out = await gemini(IMG_MODEL, [...photo, { text: ask + RULES }], { generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } });
-  const pic = out.find((p) => p.inlineData);
-  if (!pic) return send(res, 422, { error: 'blocked' });
-  return send(res, 200, { image: 'data:' + pic.inlineData.mimeType + ';base64,' + pic.inlineData.data });
 }
 
 function send(res, code, data) {
@@ -541,7 +516,7 @@ http.createServer(async (req, res) => {
       return send(res, 200, pub);
     }
 
-    if (req.method === 'POST' && (url === '/api/image' || url === '/api/study')) return await aiTools(req, res, url);
+    if (req.method === 'POST' && url === '/api/study') return await aiTools(req, res, url);
 
     // Admin panel API
     if (url.startsWith('/api/admin/')) {
@@ -654,7 +629,7 @@ http.createServer(async (req, res) => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: AI_SYSTEM + (hub.aiExtra ? '\n' + hub.aiExtra : '') }] },
+            systemInstruction: { parts: [{ text: AI_SYSTEM + (hub.aiExtra ? '\n' + hub.aiExtra : '') + (hub.news ? '\nLatest website updates from the admin (newest first). Share them when the user asks what is new' + (contents.length === 1 ? ', and mention the newest one in one short line at the end of this first reply' : '') + '. Do not invent other updates:\n' + hub.news : '') }] },
             contents,
             generationConfig: { maxOutputTokens: 2048 }
           }),
