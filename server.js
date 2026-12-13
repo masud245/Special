@@ -48,34 +48,6 @@ const AI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash:Gemini 3.5 Fla
   .split(',').map((x) => { const i = x.indexOf(':'); return { id: x.slice(0, i).trim(), name: x.slice(i + 1).trim() }; })
   .filter((m) => /^[a-z0-9.\-]+$/i.test(m.id) && m.name);
 const AI_SYSTEM = 'You are a friendly, helpful AI assistant inside the Bengali website "মনের বার্তা". Reply in the same language the user writes in (usually Bangla). Be clear and concise. You can help write heartfelt messages, wishes and poems. COPY RULE: when the user asks you to write something they will copy and use elsewhere (a message, wish, story, poem, caption, letter, email, speech, etc.), put ONLY that final text between a line <<<COPY>>> and a line <<<END>>>, and write any short intro or comment outside those markers. Use one block per separate version. Never use these markers for ordinary answers, explanations or code.';
-
-// Gemini sometimes answers 503 "high demand" or 429. Retry the chosen model once, then fall back to the other models.
-const RETRY = new Set([429, 500, 502, 503, 504]);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function geminiChat(first, payload) {
-  const order = [first, ...AI_MODELS.map((m) => m.id).filter((id) => id !== first)];
-  const tries = [order[0], order[0], ...order.slice(1)];
-  const t0 = Date.now();
-  let last = { status: 0, detail: '' };
-  for (let i = 0; i < tries.length; i++) {
-    if (Date.now() - t0 > 40000) break;
-    try {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + tries[i] + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(20000)
-      });
-      if (r.ok) return { ok: true, json: await r.json(), model: tries[i] };
-      let detail = '';
-      try { detail = String(((await r.json()).error || {}).message || '').replace(/AIza[\w-]+|AQ\.[\w.-]+/g, '***').slice(0, 200); } catch (e) { /* ignore */ }
-      last = { status: r.status, detail };
-      if (!RETRY.has(r.status)) break; // 400/401/403 etc: retrying will not help
-    } catch (e) { last = { status: 0, detail: e.message }; }
-    await sleep(700 * (i + 1));
-  }
-  return { ok: false, ...last };
-}
 const aiRate = new Map();
 function aiTooFast(uid) {
   const now = Date.now();
@@ -143,38 +115,37 @@ function cleanVoice(x) {
   return m && /^[A-Za-z0-9+\/=]+$/.test(x.slice(m[0].length)) ? x : '';
 }
 
-/* ---------- Streak + badges: worked out from the creation times of the user's own messages, nothing extra is stored.
-   A "day" is a Bangladesh day (UTC+6). The streak stays alive until the end of the next day. ---------- */
+/* ---------- Daily streak (TikTok style): counts the days the user opens the site while logged in.
+   A "day" is a Bangladesh day (UTC+6). Miss a day and it starts again from 1. Maximum 200. ---------- */
 const dayOf = (t) => Math.floor((Number(t || 0) + 6 * 36e5) / 864e5);
-const BADGES = [
-  { id: 'first', icon: '🌱', name: 'প্রথম বার্তা', hint: 'প্রথম বার্তাটি বানাও', ok: (s) => s.total >= 1 },
-  { id: 'm5', icon: '💐', name: '৫টি বার্তা', hint: 'মোট ৫টি বার্তা বানাও', ok: (s) => s.total >= 5 },
-  { id: 'm15', icon: '🌟', name: '১৫টি বার্তা', hint: 'মোট ১৫টি বার্তা বানাও', ok: (s) => s.total >= 15 },
-  { id: 'm30', icon: '👑', name: '৩০টি বার্তা', hint: 'মোট ৩০টি বার্তা বানাও', ok: (s) => s.total >= 30 },
-  { id: 's3', icon: '🔥', name: '৩ দিনের স্ট্রিক', hint: 'টানা ৩ দিন বার্তা পাঠাও', ok: (s) => s.best >= 3 },
-  { id: 's7', icon: '⚡', name: '৭ দিনের স্ট্রিক', hint: 'টানা ৭ দিন বার্তা পাঠাও', ok: (s) => s.best >= 7 },
-  { id: 's30', icon: '🏆', name: '৩০ দিনের স্ট্রিক', hint: 'টানা ৩০ দিন বার্তা পাঠাও', ok: (s) => s.best >= 30 },
-  { id: 'voice', icon: '🎤', name: 'নিজের গলায়', hint: 'ভয়েস সহ একটি বার্তা পাঠাও', ok: (s) => s.voice >= 1 },
-  { id: 'anim', icon: '🎞️', name: 'ছবির জাদুকর', hint: 'ছবির অ্যানিমেশন দিয়ে বার্তা পাঠাও', ok: (s) => s.anim >= 1 },
-  { id: 'seen', icon: '👀', name: '১০০ বার দেখা', hint: 'তোমার বার্তাগুলো মোট ১০০ বার দেখা হোক', ok: (s) => s.views >= 100 }
-];
-function streakStats(rows) {
-  const days = [...new Set(rows.map(([, d]) => dayOf(d.c)))].sort((a, b) => a - b);
-  let best = 0, run = 0, prev = null;
-  for (const x of days) { run = prev !== null && x === prev + 1 ? run + 1 : 1; if (run > best) best = run; prev = x; }
+const STREAK_MAX = 200;
+const streaks = new Map();    // no-database fallback
+const streakSeen = new Map(); // uid -> { day, cur, best }: repeated opens on the same day never touch the database
+async function streakCheckin(uid) {
   const today = dayOf(Date.now());
-  const last = days.length ? days[days.length - 1] : null;
-  const st = {
-    cur: last !== null && last >= today - 1 ? run : 0,
-    best,
-    today: last === today,
-    total: rows.length,
-    views: rows.reduce((n, [, d]) => n + (Number(d.v) || 0), 0),
-    voice: rows.filter(([, d]) => d.vo).length,
-    anim: rows.filter(([, d]) => d.ga).length
-  };
-  st.badges = BADGES.map((b) => ({ id: b.id, icon: b.icon, name: b.name, hint: b.hint, got: !!b.ok(st) }));
-  return { cur: st.cur, best: st.best, today: st.today, total: st.total, views: st.views, badges: st.badges };
+  const seen = streakSeen.get(uid);
+  if (seen && seen.day === today) return { cur: seen.cur, best: seen.best, day: today, inc: false };
+  let st = null;
+  if (!SA) st = streaks.get(uid) || null;
+  else {
+    const d = await fsCall(DB + '/streaks/' + uid);
+    if (d) st = JSON.parse(d.fields.json.stringValue);
+  }
+  let inc = false;
+  if (!st) { st = { d: today, c: 1, b: 1 }; inc = true; }
+  else if (st.d !== today) {
+    st.c = st.d === today - 1 ? Math.min((st.c || 0) + 1, STREAK_MAX) : 1;
+    st.d = today;
+    st.b = Math.max(st.b || 0, st.c);
+    inc = true;
+  }
+  if (inc) {
+    if (!SA) { streaks.set(uid, st); if (streaks.size > 5000) streaks.delete(streaks.keys().next().value); }
+    else await fsCall(DB + '/streaks/' + uid, 'PATCH', { fields: { json: { stringValue: JSON.stringify(st) } } });
+  }
+  streakSeen.set(uid, { day: today, cur: st.c, best: st.b });
+  if (streakSeen.size > 5000) streakSeen.delete(streakSeen.keys().next().value);
+  return { cur: st.c, best: st.b, day: today, inc };
 }
 
 /* ---------- Admin-added features (HTML code) ----------
@@ -755,16 +726,36 @@ http.createServer(async (req, res) => {
       while (contents.length && contents[0].role !== 'user') contents.shift();
       if (!contents.length || contents[contents.length - 1].role !== 'user') return send(res, 400, { error: 'message required' });
       try {
-        const g = await geminiChat(model, {
-          systemInstruction: { parts: [{ text: AI_SYSTEM + (hub.aiExtra ? '\n' + hub.aiExtra : '') + (hub.news ? '\nLatest website updates from the admin (newest first). Share them when the user asks what is new' + (contents.length === 1 ? ', and mention the newest one in one short line at the end of this first reply' : '') + '. Do not invent other updates:\n' + hub.news : '') }] },
-          contents,
-          generationConfig: { maxOutputTokens: 2048 }
-        });
-        if (!g.ok) {
-          console.error('gemini ' + g.status + ' ' + g.detail);
-          return send(res, 502, { error: 'ai error', status: g.status, detail: g.detail });
+        const payload = {
+            systemInstruction: { parts: [{ text: AI_SYSTEM + (hub.aiExtra ? '\n' + hub.aiExtra : '') + (hub.news ? '\nLatest website updates from the admin (newest first). Share them when the user asks what is new' + (contents.length === 1 ? ', and mention the newest one in one short line at the end of this first reply' : '') + '. Do not invent other updates:\n' + hub.news : '') }] },
+            contents,
+            generationConfig: { maxOutputTokens: 2048 }
+          };
+        // If Google says "high demand" (503/429/500/504), retry once and then fall back to the other models.
+        const order = [model, ...AI_MODELS.map((m) => m.id).filter((id) => id !== model)];
+        let r = null;
+        for (let k = 0; k < order.length + 1; k++) {
+          const useModel = k === 0 ? order[0] : order[Math.min(k, order.length - 1)];
+          try {
+            r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + useModel + ':generateContent?key=' + encodeURIComponent(GEMINI_KEY), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: AbortSignal.timeout(25000)
+            });
+          } catch (e) { r = null; }
+          if (r && r.ok) break;
+          if (r && ![429, 500, 503, 504].includes(r.status)) break;
+          if (k < order.length) await new Promise((ok) => setTimeout(ok, 700));
         }
-        const j = g.json;
+        if (!r) { console.error('gemini no response'); return send(res, 502, { error: 'ai error' }); }
+        if (!r.ok) {
+          let detail = '';
+          try { detail = String(((await r.json()).error || {}).message || '').replace(/AIza[\w-]+|AQ\.[\w.-]+/g, '***').slice(0, 200); } catch (e) { /* ignore */ }
+          console.error('gemini ' + r.status + ' ' + detail);
+          return send(res, 502, { error: 'ai error', status: r.status, detail });
+        }
+        const j = await r.json();
         const text = (((j.candidates || [])[0] || {}).content || {}).parts;
         const out = (text || []).map((p) => p.text || '').join('').trim();
         if (!out) return send(res, 502, { error: 'empty answer' });
@@ -789,6 +780,14 @@ http.createServer(async (req, res) => {
       const mailed = mailRes.ok;
       if (!mailed && !saved) return send(res, 502, { error: 'could not send' });
       return send(res, 200, { ok: true, mailed });
+    }
+
+    // Daily streak check-in — login required, safe to call many times a day
+    if (req.method === 'POST' && url === '/api/streak') {
+      const user = await authUser(req);
+      if (!user || !/^[A-Za-z0-9_-]{1,128}$/.test(user.uid)) return send(res, 401, { error: 'login required' });
+      try { return send(res, 200, await streakCheckin(user.uid)); }
+      catch (e) { console.error('streak ' + e.message); return send(res, 502, { error: 'streak error' }); }
     }
 
     // Create a message — login required
@@ -847,7 +846,7 @@ http.createServer(async (req, res) => {
         list.push({ id, n: d.n, t: d.t, c: d.c, v: d.v, u: d.u, k: d.k === 0 ? 0 : 1, s: d.s, p: d.p ? 1 : 0, g: (d.g || []).length, ga: d.ga || '', vo: d.vo ? 1 : 0 });
       }
       list.sort((a, b) => b.c - a.c);
-      return send(res, 200, { items: list, streak: streakStats(rows) });
+      return send(res, 200, { items: list });
     }
 
     // Delete my message — login required

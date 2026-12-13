@@ -174,19 +174,33 @@ footer p{margin:2px 0;color:var(--mut)}
 .vrec audio{width:100%;max-width:320px;height:38px}
 .vrec .rec{background:#e5484d;border-color:#e5484d;color:#fff;animation:vpulse 1.2s infinite}
 @keyframes vpulse{50%{opacity:.7}}
-#stk{margin:0 auto 22px;max-width:600px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:center}
-.stk-top{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.stk-top div{min-width:64px}
-.stk-top b{display:block;font-size:1.9rem;line-height:1.2;color:var(--gold)}
-.stk-top small{display:block;color:var(--mut);font-size:.85rem}
-.stk-n{margin:10px 0 14px;color:var(--mut);font-size:.92rem}
-.stk-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
-.bd{padding:10px 4px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
-.bd span{display:block;font-size:1.7rem}
-.bd small{display:block;margin-top:2px;font-size:.74rem;color:var(--mut);line-height:1.3}
-.bd.lock{opacity:.4;filter:grayscale(1)}
-.bd.got{border-color:rgba(255,200,87,.55);background:rgba(255,200,87,.1)}
-.bd.got small{color:var(--ink)}
+#stk{margin:0 auto 22px;max-width:600px;padding:26px 14px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:center}
+.fl-box{position:relative;width:132px;height:165px;margin:0 auto}
+.fl-box svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:50% 92%}
+.fl-box b{position:absolute;left:0;right:0;bottom:19%;text-align:center;font:800 2.7rem/1 'Hind Siliguri',sans-serif;color:#fff;text-shadow:0 1px 0 rgba(110,30,0,.95),0 0 9px rgba(110,30,0,.85)}
+.gold b{color:#4a2200!important;text-shadow:0 0 8px rgba(255,255,220,.9)!important}
+.fl .o{fill:url(#flX)}.fl .i{fill:rgba(255,255,255,.28)}
+.lit .fl .o{fill:url(#flO)}.lit .fl .i{fill:rgba(255,235,150,.38)}
+.lit.gold .fl .o{fill:url(#flG)}.lit.gold .fl .i{fill:rgba(255,255,255,.55)}
+.lit svg{filter:drop-shadow(0 0 16px rgba(255,110,0,.7));animation:flick 1.5s ease-in-out infinite}
+.lit.gold svg{filter:drop-shadow(0 0 20px rgba(255,225,77,.9))}
+.fl-cap{margin:8px 0 0;font-weight:600;color:var(--mut);font-size:.95rem}
+.ignite svg{animation:ignite 1.2s cubic-bezier(.2,1.3,.4,1) both,flick 1.5s ease-in-out 1.2s infinite}
+.bst{position:absolute;left:50%;top:55%;width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,87,.9),rgba(255,110,0,0) 70%);opacity:0}
+.ignite .bst{animation:burst 1.2s ease-out both}
+.sp{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ffd54f;opacity:0}
+.ignite .sp{animation:spark 1.2s ease-out var(--d) both}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;margin-top:22px}
+.ms>div{padding:8px 2px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.ms .fl-box{width:46px;height:58px}
+.ms .fl-box b{font-size:.95rem;bottom:17%}
+.ms small{display:block;margin-top:2px;font-size:.74rem;color:var(--mut)}
+.ms .got{border-color:rgba(255,200,87,.5);background:rgba(255,200,87,.08)}
+.ms .got small{color:var(--ink)}
+@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(1.04,.97) skewX(-1.5deg)}60%{transform:scale(.97,1.05) skewX(1.5deg)}}
+@keyframes ignite{0%{transform:scale(.15);opacity:0;filter:grayscale(1) brightness(.8)}35%{transform:scale(1.4);opacity:1;filter:drop-shadow(0 0 30px rgba(255,140,0,.95))}100%{transform:scale(1)}}
+@keyframes burst{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(11)}}
+@keyframes spark{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y))}}
 .acin{display:none}.in .acin{display:block}
 .acbox{max-width:420px;margin:40px auto 0}
 .acbox .av{font-size:2.6rem;line-height:1}
@@ -391,6 +405,7 @@ footer p{margin:2px 0;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){
  .env,.seal,#open{animation:none}.env .paper,.env .flap{transition-duration:.01s}
  .k{transition:none}
+ .fl-box svg,.bst,.sp{animation:none!important}.ignite .bst,.ignite .sp{display:none}
  #name,#pic,#gal,#msg span{animation:none;opacity:1}#gal img{animation:none!important}.h{display:none}html{scroll-behavior:auto}
 }
 
@@ -802,6 +817,11 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
   </section>
 
   <section class="section" id="account" data-p="account" hidden aria-labelledby="act">
+   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="flO" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff2d00"/><stop offset=".55" stop-color="#ff8a00"/><stop offset="1" stop-color="#ffd54f"/></linearGradient>
+    <linearGradient id="flG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb300"/><stop offset=".55" stop-color="#ffe14d"/><stop offset="1" stop-color="#fffbd0"/></linearGradient>
+    <linearGradient id="flX" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4b5078"/><stop offset="1" stop-color="#7d83ad"/></linearGradient>
+   </defs></svg>
    <h2 id="act" class="acin">অ্যাকাউন্ট</h2>
    <div class="acbox only-out">
     <button type="button" class="btn gbtn" id="acLogin"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.500 14.500 0 0 1 0-9.400l-7.900-6.100a24 24 0 0 0 0 21.600l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.5 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>Login with Google</button>
@@ -1470,9 +1490,9 @@ function paint(u){
 }
 onAuthStateChanged(auth,u=>{
   user=u;paint(u);
-  if(u){checkAdmin();loadFeatList()}else{if(ED.on)teardown();adm=false;document.documentElement.classList.remove('adm');$('admBody').hidden=true;$('admDeny').hidden=false;if(adminOpen){adminOpen=false;showPage()}}
+  if(u){checkAdmin();loadFeatList();checkin()}else{stk=null;stShown='';ckAt=0;if(ED.on)teardown();adm=false;document.documentElement.classList.remove('adm');$('admBody').hidden=true;$('admDeny').hidden=false;if(adminOpen){adminOpen=false;showPage()}}
   if(u&&pageName()==='mine')loadMine();
-  if(u&&pageName()==='account'){fillAccount();loadStreak()}
+  if(u&&pageName()==='account'){fillAccount();renderFlame()}
   if(!u&&pageName()==='mine')goPage('create');
 });
 getRedirectResult(auth).catch(showLoginErr);
@@ -1508,14 +1528,64 @@ function fillAccount(){
   const im=$('acImg');
   if(user.photoURL){im.src=user.photoURL;im.hidden=false}else im.hidden=true;
 }
-async function loadStreak(){
-  try{
-    const r=await fetch('/api/my',{headers:await authHeaders()});
-    if(!r.ok)throw 0;
-    renderStreak((await r.json()).streak);
-  }catch(e){$('stk').hidden=true}
+/* ----- daily streak flame (TikTok style) ----- */
+const FLAME='<svg class="fl" viewBox="0 0 64 80" aria-hidden="true"><path class="o" d="M32 3c3 15 21 23 21 43a21 21 0 0 1-42 0c0-11 5-17 10-24 1 8 5 12 8 12-3-13-1-23 3-31z"/><path class="i" d="M32 38c2 8 10 12 10 22a10 10 0 0 1-20 0c0-6 3-9 6-13 1 4 3 5 4 5-1-5-1-9 0-14z"/></svg>';
+const MILESTONES=[3,...Array.from({length:20},(_,i)=>(i+1)*10)];
+let stk=null,stShown='';
+function flameBox(n,cls,extra){
+  const d=document.createElement('div');d.className='fl-box '+cls;
+  d.innerHTML=FLAME;
+  const b=document.createElement('b');b.textContent=bn(n);d.appendChild(b);
+  if(extra){
+    const bs=document.createElement('i');bs.className='bst';d.appendChild(bs);
+    [[-60,-70],[55,-80],[-85,-20],[80,-30],[-30,-105],[30,-100]].forEach(([x,y],i)=>{
+      const sp=document.createElement('i');sp.className='sp';sp.style.setProperty('--x',x+'px');sp.style.setProperty('--y',y+'px');sp.style.setProperty('--d',(i*0.05)+'s');d.appendChild(sp);
+    });
+  }
+  return d;
 }
-addEventListener('mb:page',e=>{if(e.detail==='account'&&user){fillAccount();loadStreak()}});
+function renderFlame(){
+  const box=$('stk');
+  if(!user||!stk)return;
+  const key=stk.cur+':'+stk.day;
+  if(stShown===key&&!box.hidden)return;
+  const ign=store.get('mb_ign')===key&&stk.cur>=2&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(store.get('mb_ign')===key)store.del('mb_ign');
+  stShown=key;box.textContent='';
+  const lit=stk.cur>=2,gold=stk.cur>=100;
+  const main=document.createElement('div');
+  main.className=(lit?'lit ':'')+(gold?'gold ':'')+(ign?'ignite':'');
+  main.appendChild(flameBox(stk.cur,'',ign));
+  const cap=document.createElement('p');cap.className='fl-cap';cap.textContent='দিনের স্ট্রিক';
+  main.appendChild(cap);
+  const ms=document.createElement('div');ms.className='ms';
+  for(const m of MILESTONES){
+    const got=stk.best>=m,d=document.createElement('div');
+    d.className=got?'got':'';
+    const f=flameBox(m,(got?'lit ':'')+(m>=100?'gold':''),false);
+    const sm=document.createElement('small');sm.textContent=bn(m)+' দিন';
+    d.append(f,sm);ms.appendChild(d);
+  }
+  box.append(main,ms);box.hidden=false;
+  if(ign&&navigator.vibrate)navigator.vibrate(40);
+}
+let ckAt=0,ckBusy=false;
+async function checkin(){
+  if(!user||ckBusy||Date.now()-ckAt<6*36e5)return;
+  ckBusy=true;
+  try{
+    const r=await fetch('/api/streak',{method:'POST',headers:await authHeaders()});
+    if(!r.ok)return;
+    const d=await r.json();
+    if(!d||typeof d.cur!=='number')return;
+    stk=d;
+    if(d.inc&&d.cur>=2)store.set('mb_ign',d.cur+':'+d.day);
+    ckAt=Date.now();
+    if(pageName()==='account')renderFlame();
+  }catch(e){}
+  ckBusy=false;
+}
+addEventListener('mb:page',e=>{if(e.detail==='account'&&user){fillAccount();renderFlame();checkin()}});
 
 /* ----- composer ----- */
 $('theme').onchange=()=>{
@@ -1821,28 +1891,9 @@ async function loadMine(){
     if(!r.ok)throw 0;
     const {items,streak}=await r.json();
     box.textContent='';
-    renderStreak(streak);
     if(!items.length){box.innerHTML='<div class="empty">এখনও কোনো বার্তা বানাওনি। "বানাও" থেকে প্রথম বার্তাটি তৈরি করো।</div>';return}
     for(const it of items)box.appendChild(row(it));
   }catch(e){box.innerHTML='<div class="empty">বার্তাগুলো আনা গেল না। একটু পরে আবার চেষ্টা করো।</div>'}
-}
-function renderStreak(S){
-  const box=$('stk');box.textContent='';
-  if(!S){box.hidden=true;return}
-  const top=document.createElement('div');top.className='stk-top';
-  [['🔥 '+bn(S.cur),'দিনের স্ট্রিক'],[bn(S.best),'সেরা স্ট্রিক'],[bn(S.total),'মোট বার্তা'],[bn(S.views),'মোট ভিউ']].forEach(([v,k])=>{
-    const c=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
-    b.textContent=v;sm.textContent=k;c.append(b,sm);top.appendChild(c);
-  });
-  const n=document.createElement('p');n.className='stk-n';
-  n.textContent=S.today?'আজকের স্ট্রিক পূর্ণ! কাল আবার একটি বার্তা পাঠিয়ে স্ট্রিক বাড়াও।':(S.cur>0?'আজ একটি বার্তা পাঠালে তোমার '+bn(S.cur+1)+' দিনের স্ট্রিক হবে। 🔥':'আজ একটি বার্তা বানিয়ে নতুন স্ট্রিক শুরু করো।');
-  const bd=document.createElement('div');bd.className='stk-b';
-  (S.badges||[]).forEach(x=>{
-    const d=document.createElement('div'),i=document.createElement('span'),t=document.createElement('small');
-    d.className='bd '+(x.got?'got':'lock');d.title=x.hint;i.textContent=x.icon;t.textContent=x.name;
-    d.append(i,t);bd.appendChild(d);
-  });
-  box.append(top,n,bd);box.hidden=false;
 }
 function row(it){
   const link=location.origin+'/?m='+it.id;
