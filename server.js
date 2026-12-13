@@ -86,6 +86,7 @@ const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
 
 // Static assets served from memory
 const assets = {
+  '/sw.js': { type: 'text/javascript; charset=utf-8', body: "self.addEventListener('fetch', () => {});" },
   '/logo.svg': { type: 'image/svg+xml', body: LOGO },
   '/favicon.svg': { type: 'image/svg+xml', body: FAVICON },
   '/favicon.ico': { type: 'image/svg+xml', body: FAVICON },
@@ -355,6 +356,96 @@ function withSite(page, S) {
   return page.slice(0, at) + '<script>window.SITE=' + json + ';(' + applySite.toString() + ')(window.SITE)</script>' + page.slice(at);
 }
 
+/* ---------- Hub: Telegram support, notice, ideas, AI tools (admin editable) ---------- */
+let hub = cleanHub({ aiOn: true, ideasOn: true,
+  ideas: 'জন্মদিন | শুভ জন্মদিন! তোমার প্রতিটা দিন হাসিতে ভরে থাকুক।\nভালোবাসা | তুমি পাশে থাকলে সাধারণ দিনটাও সুন্দর হয়ে যায়।\nক্ষমা | ভুল হয়ে গেছে, মন থেকে সরি।\nবন্ধু | তোর মতো বন্ধু পাওয়া ভাগ্যের ব্যাপার।',
+  tools: 'শায়রি লেখো | আমার প্রিয়জনের জন্য একটি সুন্দর বাংলা শায়রি লিখে দাও।\nজন্মদিনের উইশ | আমার বন্ধুর জন্য জন্মদিনের ৩টি আলাদা উইশ লিখে দাও।\nক্যাপশন | ছবির জন্য ৫টি ছোট বাংলা ক্যাপশন দাও।' });
+let hubLoaded = 0;
+function cleanHub(x) {
+  x = x || {};
+  const num = (v, d, max) => (v === undefined || v === '' || !(Number(v) >= 0) ? d : Math.min(max, Math.floor(Number(v))));
+  const STYLES = 'কার্টুন | bright friendly 2D cartoon\n৩ডি কার্টুন | cute 3D animated movie look, original design\nঅ্যানিমে | clean hand-drawn anime\nস্কেচ | pencil sketch\nজলরং | soft watercolor painting';
+  const str = (v, n) => String(v || '').slice(0, n);
+  const tg = (v) => { const n = str(v, 80).trim().replace(/^(https?:\/\/)?(t\.me\/|@)/i, ''); return /^\w{4,32}$/.test(n) ? n : ''; };
+  return { support: tg(x.support), channel: tg(x.channel), notice: str(x.notice, 200).trim(),
+    noticeUrl: /^https:\/\/\S+$/.test(str(x.noticeUrl, 300)) ? str(x.noticeUrl, 300) : '',
+    aiOn: x.aiOn !== false, ideasOn: x.ideasOn !== false,
+    ideas: str(x.ideas, 12000), tools: str(x.tools, 6000), aiExtra: str(x.aiExtra, 2000),
+    imageOn: x.imageOn !== false, imgLimit: num(x.imgLimit, 5, 50), imgTotal: num(x.imgTotal, 100, 2000),
+    styles: str(x.styles, 3000).trim() || STYLES,
+    appOn: x.appOn !== false, apkUrl: /^https:\/\/\S+$/.test(str(x.apkUrl, 300)) ? str(x.apkUrl, 300) : '' };
+}
+async function loadHub() {
+  if (!SA || Date.now() - hubLoaded < 30000) return hub;
+  try {
+    const d = await fsCall(DB + '/siteConfig/hub');
+    if (d) hub = cleanHub(JSON.parse(d.fields.json.stringValue));
+    hubLoaded = Date.now();
+  } catch (e) { console.error(e.message); }
+  return hub;
+}
+
+/* ---------- AI image + study help (safety rules are fixed in code, not admin editable) ---------- */
+const IMG_MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-lite-image';
+const SAFETY = ['HARASSMENT', 'HATE_SPEECH', 'SEXUALLY_EXPLICIT', 'DANGEROUS_CONTENT']
+  .map((c) => ({ category: 'HARM_CATEGORY_' + c, threshold: 'BLOCK_LOW_AND_ABOVE' }));
+const RULES = ' Family-friendly only. Never create nudity, sexual or suggestive content, gore, violence, hate, drugs, real public figures, or anything humiliating a person. Keep everyone fully and modestly clothed.';
+async function gemini(model, parts, extra) {
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
+    body: JSON.stringify({ contents: [{ role: 'user', parts }], safetySettings: SAFETY, ...extra }),
+    signal: AbortSignal.timeout(55000)
+  });
+  if (!r.ok) throw new Error('gemini ' + r.status);
+  const c = ((await r.json()).candidates || [])[0];
+  return (c && c.content && c.content.parts) || [];
+}
+const textOf = (parts) => parts.map((p) => p.text || '').join('').trim();
+const used = new Map(); // fallback when there is no database
+async function quota(key, max) {
+  const id = new Date().toISOString().slice(0, 10) + '_' + key;
+  let n = used.get(id) || 0;
+  if (SA) { const d = await fsCall(DB + '/usage/' + id); n = d ? Number(d.fields.n.integerValue) : 0; }
+  if (n >= max) return false;
+  used.set(id, n + 1);
+  if (SA) await fsCall(DB + '/usage/' + id, 'PATCH', { fields: { n: { integerValue: String(n + 1) } } });
+  return true;
+}
+async function aiTools(req, res, url) {
+  const user = await authUser(req);
+  if (!user) return send(res, 401, { error: 'login required' });
+  const h = await loadHub();
+  const study = url === '/api/study';
+  if (!GEMINI_KEY || !(study ? h.aiOn : h.imageOn)) return send(res, 503, { error: 'off' });
+  if (aiTooFast(user.uid)) return send(res, 429, { error: 'slow down' });
+  let body;
+  try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(body.photo || ''));
+  const photo = m ? [{ inlineData: { mimeType: 'image/jpeg', data: m[1] } }] : [];
+  const text = String(body.text || '').trim().slice(0, 1500);
+  if (study) {
+    if (!text && !photo.length) return send(res, 400, { error: 'question required' });
+    const out = textOf(await gemini(AI_MODELS[0].id, [...photo, { text: text || 'ছবির প্রশ্নটি সমাধান করো।' }], {
+      systemInstruction: { parts: [{ text: 'You are a patient teacher for every school and college subject. Answer in the language of the question (usually Bangla), step by step, then give a short summary. Say so when unsure. Refuse harmful or sexual requests.\n' + h.aiExtra }] },
+      generationConfig: { maxOutputTokens: 4096 }
+    }));
+    return out ? send(res, 200, { text: out }) : send(res, 422, { error: 'blocked' });
+  }
+  // With a photo only the preset styles are allowed (no free text), so photos cannot be manipulated
+  const style = h.styles.split('\n').map((l) => l.split('|')).find((x) => x[1] && x[0].trim() === body.style);
+  if (!style || (!photo.length && !text)) return send(res, 400, { error: 'input required' });
+  if (!(await quota(user.uid, h.imgLimit)) || !(await quota('all', h.imgTotal))) return send(res, 429, { error: 'limit' });
+  const check = textOf(await gemini(AI_MODELS[AI_MODELS.length - 1].id, [...photo,
+    { text: 'Moderate this input for a family cartoon maker. Reply only SAFE or UNSAFE. UNSAFE: nudity, sexual or suggestive content, sexualised minors, gore, violence, hate, drugs, real public figures, mocking a person.\nInput text: ' + JSON.stringify(photo.length ? '' : text) }]));
+  if (check.toUpperCase() !== 'SAFE') return send(res, 422, { error: 'blocked' }); // fail closed
+  const ask = photo.length ? 'Redraw this photo as ' + style[1] + '.' : 'Draw: ' + text + '. Style: ' + style[1] + '.';
+  const out = await gemini(IMG_MODEL, [...photo, { text: ask + RULES }], { generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } });
+  const pic = out.find((p) => p.inlineData);
+  if (!pic) return send(res, 422, { error: 'blocked' });
+  return send(res, 200, { image: 'data:' + pic.inlineData.mimeType + ';base64,' + pic.inlineData.data });
+}
+
 function send(res, code, data) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY });
   res.end(JSON.stringify(data));
@@ -445,6 +536,13 @@ http.createServer(async (req, res) => {
       return send(res, 200, { items: features.filter((f) => f.on).map(({ id, name, icon, desc, place }) => ({ id, name, icon, desc, place })) });
     }
 
+    if (req.method === 'GET' && url === '/api/hub') {
+      const { aiExtra, ...pub } = await loadHub();
+      return send(res, 200, pub);
+    }
+
+    if (req.method === 'POST' && (url === '/api/image' || url === '/api/study')) return await aiTools(req, res, url);
+
     // Admin panel API
     if (url.startsWith('/api/admin/')) {
       const user = await authUser(req);
@@ -452,6 +550,17 @@ http.createServer(async (req, res) => {
       if (req.method === 'GET' && url === '/api/admin/me') return send(res, 200, { admin: isAdmin(user), configured: ADMINS.length > 0 });
       if (!isAdmin(user)) return send(res, 403, { error: 'admin only' });
       const token = (req.headers.authorization || '').slice(7);
+      if (req.method === 'GET' && url === '/api/admin/hub') return send(res, 200, await loadHub());
+      if (req.method === 'POST' && url === '/api/admin/hub') {
+        if (!SA) return send(res, 503, { error: 'database not configured' });
+        let body;
+        try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
+        const next = cleanHub(body);
+        await fsCall(DB + '/siteConfig/hub', 'PATCH', { fields: { json: { stringValue: JSON.stringify(next) } } });
+        hub = next;
+        hubLoaded = Date.now();
+        return send(res, 200, { hub: next });
+      }
       if (req.method === 'POST' && url === '/api/admin/site') {
         if (!SA) return send(res, 503, { error: 'database not configured' });
         let body;
@@ -525,12 +634,12 @@ http.createServer(async (req, res) => {
 
     // AI chat (Gemini) — login required; the API key stays on the server
     if (req.method === 'GET' && url === '/api/ai/models') {
-      return send(res, 200, { enabled: !!GEMINI_KEY, models: AI_MODELS });
+      return send(res, 200, { enabled: !!GEMINI_KEY && (await loadHub()).aiOn, models: AI_MODELS });
     }
     if (req.method === 'POST' && url === '/api/ai') {
       const user = await authUser(req);
       if (!user) return send(res, 401, { error: 'login required' });
-      if (!GEMINI_KEY) return send(res, 503, { error: 'not configured' });
+      if (!GEMINI_KEY || !(await loadHub()).aiOn) return send(res, 503, { error: 'not configured' });
       if (aiTooFast(user.uid)) return send(res, 429, { error: 'slow down' });
       let body;
       try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
@@ -545,7 +654,7 @@ http.createServer(async (req, res) => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: AI_SYSTEM }] },
+            systemInstruction: { parts: [{ text: AI_SYSTEM + (hub.aiExtra ? '\n' + hub.aiExtra : '') }] },
             contents,
             generationConfig: { maxOutputTokens: 2048 }
           }),
