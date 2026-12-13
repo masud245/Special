@@ -105,6 +105,49 @@ const FONTS = ['Hind Siliguri', 'Galada', 'Atma', 'Tiro Bangla'];
 const ANIMS = ['heart', 'balloon', 'flower', 'star', 'party', 'fireworks', 'petals', 'snow', 'fireflies', 'aurora'];
 const CARDS = ['glass', 'neon', 'paper'];
 const MUSIC = ['box', 'bday'];
+const GALLERY_ANIMS = ['zoom', 'fade', 'slide', 'polaroid'];
+const JPG = 'data:image/jpeg;base64,';
+const VOICE_HEAD = /^data:audio\/(webm|mp4|ogg)(;[a-z0-9=.,_-]+)*;base64,/i;
+const okJpg = (x) => typeof x === 'string' && x.startsWith(JPG) && x.length < 260000 && /^[A-Za-z0-9+\/=]+$/.test(x.slice(JPG.length));
+function cleanVoice(x) {
+  if (typeof x !== 'string' || x.length > 600000) return '';
+  const m = VOICE_HEAD.exec(x);
+  return m && /^[A-Za-z0-9+\/=]+$/.test(x.slice(m[0].length)) ? x : '';
+}
+
+/* ---------- Streak + badges: worked out from the creation times of the user's own messages, nothing extra is stored.
+   A "day" is a Bangladesh day (UTC+6). The streak stays alive until the end of the next day. ---------- */
+const dayOf = (t) => Math.floor((Number(t || 0) + 6 * 36e5) / 864e5);
+const BADGES = [
+  { id: 'first', icon: '🌱', name: 'প্রথম বার্তা', hint: 'প্রথম বার্তাটি বানাও', ok: (s) => s.total >= 1 },
+  { id: 'm5', icon: '💐', name: '৫টি বার্তা', hint: 'মোট ৫টি বার্তা বানাও', ok: (s) => s.total >= 5 },
+  { id: 'm15', icon: '🌟', name: '১৫টি বার্তা', hint: 'মোট ১৫টি বার্তা বানাও', ok: (s) => s.total >= 15 },
+  { id: 'm30', icon: '👑', name: '৩০টি বার্তা', hint: 'মোট ৩০টি বার্তা বানাও', ok: (s) => s.total >= 30 },
+  { id: 's3', icon: '🔥', name: '৩ দিনের স্ট্রিক', hint: 'টানা ৩ দিন বার্তা পাঠাও', ok: (s) => s.best >= 3 },
+  { id: 's7', icon: '⚡', name: '৭ দিনের স্ট্রিক', hint: 'টানা ৭ দিন বার্তা পাঠাও', ok: (s) => s.best >= 7 },
+  { id: 's30', icon: '🏆', name: '৩০ দিনের স্ট্রিক', hint: 'টানা ৩০ দিন বার্তা পাঠাও', ok: (s) => s.best >= 30 },
+  { id: 'voice', icon: '🎤', name: 'নিজের গলায়', hint: 'ভয়েস সহ একটি বার্তা পাঠাও', ok: (s) => s.voice >= 1 },
+  { id: 'anim', icon: '🎞️', name: 'ছবির জাদুকর', hint: 'ছবির অ্যানিমেশন দিয়ে বার্তা পাঠাও', ok: (s) => s.anim >= 1 },
+  { id: 'seen', icon: '👀', name: '১০০ বার দেখা', hint: 'তোমার বার্তাগুলো মোট ১০০ বার দেখা হোক', ok: (s) => s.views >= 100 }
+];
+function streakStats(rows) {
+  const days = [...new Set(rows.map(([, d]) => dayOf(d.c)))].sort((a, b) => a - b);
+  let best = 0, run = 0, prev = null;
+  for (const x of days) { run = prev !== null && x === prev + 1 ? run + 1 : 1; if (run > best) best = run; prev = x; }
+  const today = dayOf(Date.now());
+  const last = days.length ? days[days.length - 1] : null;
+  const st = {
+    cur: last !== null && last >= today - 1 ? run : 0,
+    best,
+    today: last === today,
+    total: rows.length,
+    views: rows.reduce((n, [, d]) => n + (Number(d.v) || 0), 0),
+    voice: rows.filter(([, d]) => d.vo).length,
+    anim: rows.filter(([, d]) => d.ga).length
+  };
+  st.badges = BADGES.map((b) => ({ id: b.id, icon: b.icon, name: b.name, hint: b.hint, got: !!b.ok(st) }));
+  return { cur: st.cur, best: st.best, today: st.today, total: st.total, views: st.views, badges: st.badges };
+}
 
 /* ---------- Admin-added features (HTML code) ----------
    Admin = a Google account whose verified e-mail is listed in the ADMIN_EMAILS env var (comma separated).
@@ -752,6 +795,11 @@ http.createServer(async (req, res) => {
       await loadFeatures();
       doc.x = [...new Set((Array.isArray(body.x) ? body.x : []).map(String))].filter((id) => features.some((f) => f.id === id && f.on)).slice(0, 3);
       doc.p = String(body.p || '').startsWith('data:image/jpeg;base64,') ? body.p : '';
+      // photo animation: the first photo is `p`, up to 3 more go in `g`. Only kept when the animation switch is on.
+      doc.ga = doc.p && GALLERY_ANIMS.includes(body.ga) ? body.ga : '';
+      doc.g = doc.ga && Array.isArray(body.g) ? body.g.filter(okJpg).slice(0, 3) : [];
+      // voice message (max ~30 s, recorded in the browser)
+      doc.vo = cleanVoice(body.vo);
       const now = Date.now();
       const unlock = Number(body.u);
       doc.u = Number.isFinite(unlock) && unlock > now && unlock < now + 366 * 864e5 ? Math.floor(unlock) : 0;
@@ -773,11 +821,12 @@ http.createServer(async (req, res) => {
       const user = await authUser(req);
       if (!user) return send(res, 401, { error: 'login required' });
       const list = [];
-      for (const [id, d] of await myMessages(user.uid)) {
-        list.push({ id, n: d.n, t: d.t, c: d.c, v: d.v, u: d.u, k: d.k === 0 ? 0 : 1, s: d.s, p: d.p ? 1 : 0 });
+      const rows = await myMessages(user.uid);
+      for (const [id, d] of rows) {
+        list.push({ id, n: d.n, t: d.t, c: d.c, v: d.v, u: d.u, k: d.k === 0 ? 0 : 1, s: d.s, p: d.p ? 1 : 0, g: (d.g || []).length, ga: d.ga || '', vo: d.vo ? 1 : 0 });
       }
       list.sort((a, b) => b.c - a.c);
-      return send(res, 200, { items: list });
+      return send(res, 200, { items: list, streak: streakStats(rows) });
     }
 
     // Delete my message — login required
@@ -800,6 +849,38 @@ http.createServer(async (req, res) => {
       return res.end(buf);
     }
 
+    // Extra photos of the photo animation, served as normal images
+    if (req.method === 'GET' && /^\/api\/messages\/[^/]+\/g\/[0-2]$/.test(url)) {
+      const parts = url.split('/');
+      const d = await getMessage(parts[3]);
+      const img = d && d.g && d.g[Number(parts[5])];
+      if (!img || (d.u && d.u > Date.now())) { res.writeHead(404, SECURITY); return res.end(); }
+      const buf = Buffer.from(img.slice(JPG.length), 'base64');
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400', 'Content-Length': buf.length, ...SECURITY, 'Referrer-Policy': 'no-referrer' });
+      return res.end(buf);
+    }
+
+    // Voice message. Supports Range requests, because Safari will not play audio without them.
+    if (req.method === 'GET' && /^\/api\/messages\/[^/]+\/voice$/.test(url)) {
+      const d = await getMessage(url.split('/')[3]);
+      if (!d || !d.vo || (d.u && d.u > Date.now())) { res.writeHead(404, SECURITY); return res.end(); }
+      const head = VOICE_HEAD.exec(d.vo);
+      if (!head) { res.writeHead(404, SECURITY); return res.end(); }
+      const type = /^data:(audio\/[a-z0-9]+)/i.exec(d.vo)[1].toLowerCase();
+      const buf = Buffer.from(d.vo.slice(head[0].length), 'base64');
+      const base = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=86400', ...SECURITY, 'Referrer-Policy': 'no-referrer' };
+      const rg = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+      if (rg && (rg[1] || rg[2])) {
+        let a = rg[1] === '' ? Math.max(0, buf.length - Number(rg[2])) : Number(rg[1]);
+        let b = rg[1] === '' || rg[2] === '' ? buf.length - 1 : Math.min(Number(rg[2]), buf.length - 1);
+        if (a > b || a >= buf.length) { res.writeHead(416, { ...base, 'Content-Range': 'bytes */' + buf.length }); return res.end(); }
+        res.writeHead(206, { ...base, 'Content-Range': 'bytes ' + a + '-' + b + '/' + buf.length, 'Content-Length': b - a + 1 });
+        return res.end(buf.subarray(a, b + 1));
+      }
+      res.writeHead(200, { ...base, 'Content-Length': buf.length });
+      return res.end(buf);
+    }
+
     // Read a message — public, the receiver does NOT need to log in
     if (req.method === 'GET' && url.startsWith('/api/messages/')) {
       const id = url.split('/').pop();
@@ -812,8 +893,14 @@ http.createServer(async (req, res) => {
       const feats = (d.x && d.x.length) ? await loadFeatures() : features;
       const xf = (d.x || []).map((fid) => feats.find((f) => f.id === fid)).filter((f) => f && f.on)
         .map((f) => ({ id: f.id, place: f.place, h: f.h, html: f.html }));
-      const { o, v, c, x, p, cn, ce, ...pub } = d;
-      send(res, 200, { ...pub, p: p ? '/api/messages/' + id + '/photo' : '', xf });
+      const { o, v, c, x, p, g, vo, cn, ce, ...pub } = d;
+      send(res, 200, {
+        ...pub,
+        p: p ? '/api/messages/' + id + '/photo' : '',
+        gl: (g || []).map((_, i) => '/api/messages/' + id + '/g/' + i),
+        vo: vo ? '/api/messages/' + id + '/voice' : '',
+        xf
+      });
       await addView(id, d); // after the reply, so the visitor never waits for the view counter
       return;
     }

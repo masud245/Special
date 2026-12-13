@@ -35,8 +35,6 @@ a{color:inherit}
 .in .only-out{display:none!important}
 .ub{display:none}.in .ub{display:flex}
 .k.mine{display:none}.in .k.mine{display:flex}
-#lg{display:block}.in #lg{display:none}
-#composer{display:none}.in #composer{display:block}
 
 /* Header */
 .site{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(15,19,48,.62);border-bottom:1px solid var(--line)}
@@ -94,7 +92,7 @@ textarea{resize:vertical}
 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 input[type=color]{height:50px;padding:4px;cursor:pointer}
 input[type=file]{padding:9px}
-#note,#lnote{min-height:1.5em;margin:12px 0 0;font-size:.95rem;color:#ffd7e4}
+#note,#lnote,#acNote{min-height:1.5em;margin:12px 0 0;font-size:.95rem;color:#ffd7e4}
 #result{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
 .shr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
 .shr .btn{width:100%}
@@ -150,6 +148,55 @@ footer p{margin:2px 0;color:var(--mut)}
 #aur i:nth-child(3){top:30%;background:radial-gradient(ellipse at 45% 50%,rgba(127,216,255,.45),rgba(138,255,193,.28) 45%,transparent 70%);animation-duration:23s;animation-delay:-11s}
 @keyframes aur{0%{transform:translateX(-10%) skewY(-6deg) scaleY(.8)}100%{transform:translateX(10%) skewY(6deg) scaleY(1.25)}}
 #view.hg #name{text-shadow:0 0 16px currentColor,0 0 44px color-mix(in srgb,currentColor 55%,transparent)}
+/* photo animation (viewer) */
+#gal{position:relative;width:100%;aspect-ratio:4/3;max-height:52vh;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.3);animation:rise 1.4s ease both;cursor:pointer;background:rgba(0,0,0,.2)}
+#gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}
+#gal img.on{opacity:1;z-index:2}
+#gal.zoom img.on,#gal.zoom img.out{animation:galz 5.8s ease-out both}
+#gal.slide img{transition:none}
+#gal.slide img.on{opacity:1;z-index:2;animation:galin .8s ease both}
+#gal.slide img.out{opacity:1;z-index:1;animation:galout .8s ease both}
+#gal.polaroid{overflow:visible;box-shadow:none;background:none;aspect-ratio:1/1.08}
+#gal.polaroid img{inset:auto;left:7%;top:3%;width:86%;height:90%;border:10px solid #fff;border-bottom-width:38px;border-radius:4px;box-shadow:0 12px 30px rgba(0,0,0,.4);transform:rotate(var(--r,0deg)) scale(.92);transition:opacity .9s ease,transform .9s ease}
+#gal.polaroid img.on{transform:rotate(var(--r,0deg)) scale(1)}
+@keyframes galz{from{transform:scale(1)}to{transform:scale(1.13)}}
+@keyframes galin{from{transform:translateX(100%)}to{transform:none}}
+@keyframes galout{from{transform:none}to{transform:translateX(-100%)}}
+#vox{margin:14px 0 4px}
+.vbtn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.12);color:inherit;font:600 1rem 'Hind Siliguri',sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.vbtn.pl{background:rgba(255,200,87,.25);border-color:var(--gold)}
+/* creator: photo animation, voice recorder, streak */
+.gth{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gth div{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.gth img{width:100%;height:100%;object-fit:cover}
+.gth button{position:absolute;top:2px;right:2px;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:.8rem;line-height:20px;cursor:pointer}
+.vrec{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
+.vrec audio{width:100%;max-width:320px;height:38px}
+.vrec .rec{background:#e5484d;border-color:#e5484d;color:#fff;animation:vpulse 1.2s infinite}
+@keyframes vpulse{50%{opacity:.7}}
+#stk{margin:0 auto 22px;max-width:600px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:center}
+.stk-top{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.stk-top div{min-width:64px}
+.stk-top b{display:block;font-size:1.9rem;line-height:1.2;color:var(--gold)}
+.stk-top small{display:block;color:var(--mut);font-size:.85rem}
+.stk-n{margin:10px 0 14px;color:var(--mut);font-size:.92rem}
+.stk-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.bd{padding:10px 4px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.bd span{display:block;font-size:1.7rem}
+.bd small{display:block;margin-top:2px;font-size:.74rem;color:var(--mut);line-height:1.3}
+.bd.lock{opacity:.4;filter:grayscale(1)}
+.bd.got{border-color:rgba(255,200,87,.55);background:rgba(255,200,87,.1)}
+.bd.got small{color:var(--ink)}
+.acin{display:none}.in .acin{display:block}
+.acbox{max-width:420px;margin:40px auto 0}
+.acbox .av{font-size:2.6rem;line-height:1}
+.acbox p{margin:8px 0}
+.acbox .sub{color:var(--mut);font-size:.95rem}
+.ac-me{display:flex;align-items:center;justify-content:center;gap:14px;max-width:600px;margin:18px auto;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:left}
+.ac-me img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.ac-me b{display:block;font-size:1.1rem;overflow-wrap:anywhere}
+.ac-me small{display:block;color:var(--mut);font-size:.92rem;overflow-wrap:anywhere}
+.ac-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
 #view.hg #pic{box-shadow:0 14px 50px rgba(0,0,0,.35),0 0 34px rgba(255,255,255,.3)}
 @keyframes glowpic{from{box-shadow:0 14px 40px rgba(0,0,0,.3),0 0 0 rgba(255,255,255,0)}to{box-shadow:0 14px 50px rgba(0,0,0,.35),0 0 46px rgba(255,255,255,.35)}}
 
@@ -217,7 +264,7 @@ footer p{margin:2px 0;color:var(--mut)}
 
 /* Bottom navigation bar: floating, line icons, raised centre button */
 #nav,#anav{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
-.dk{display:grid;grid-template-columns:repeat(5,1fr);align-items:stretch;max-width:560px;margin:0 auto;pointer-events:auto;background:#20254a;border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.dk{display:grid;grid-template-columns:repeat(6,1fr);align-items:stretch;max-width:560px;margin:0 auto;pointer-events:auto;background:#20254a;border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #anav .dk{grid-template-columns:repeat(4,1fr)}
 .k{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:6px 2px;text-decoration:none;color:var(--mut);font-size:.72rem;font-weight:500;line-height:1.2;white-space:nowrap;transition:color .15s}
 .k svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -344,7 +391,7 @@ footer p{margin:2px 0;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){
  .env,.seal,#open{animation:none}.env .paper,.env .flap{transition-duration:.01s}
  .k{transition:none}
- #name,#pic,#msg span{animation:none;opacity:1}.h{display:none}html{scroll-behavior:auto}
+ #name,#pic,#gal,#msg span{animation:none;opacity:1}#gal img{animation:none!important}.h{display:none}html{scroll-behavior:auto}
 }
 
 :root{--gold:#f2c46d;--pink:#e8788f;--line:#343a66;--card:#20254a;--mut:#b7bbd6}
@@ -568,6 +615,7 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
  <a role="menuitem" href="#how" data-go="how"><svg viewBox="0 0 24 24" style="color:#7ee0c3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span><b>কীভাবে কাজ করে</b><small>সহজ ধাপে শেখো</small></span></a>
  <a role="menuitem" href="#features" data-go="features"><svg viewBox="0 0 24 24" style="color:#ffa36c" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/></svg><span><b>সুবিধা</b><small>যা যা করতে পারবে</small></span></a>
  <a role="menuitem" href="#ai" data-go="ai"><svg viewBox="0 0 24 24" style="color:#8ea2ff" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14v11H5zM12 4v4M9 13h.01M15 13h.01M9 16h6"/></svg><span><b>এআই চ্যাট</b><small>যেকোনো প্রশ্ন করো</small></span></a>
+ <a role="menuitem" href="#account" data-go="account"><svg viewBox="0 0 24 24" style="color:#7ee0c3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b>অ্যাকাউন্ট</b><small>Gmail, স্ট্রিক আর ব্যাজ</small></span></a>
  <button type="button" role="menuitem" data-mm="news"><svg viewBox="0 0 24 24" style="color:#ffd66b" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l8 5V5L8 10zM19 9a4 4 0 0 1 0 6"/></svg><span><b>নতুন কী আছে</b><small>সাম্প্রতিক আপডেট</small></span></button>
   <div class="sep adm-only"></div>
  <button type="button" role="menuitem" class="adm-only" data-mm="dash"><svg viewBox="0 0 24 24" style="color:#4cb4ff" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg><span><b>অ্যাডমিন ড্যাশবোর্ড</b><small>সেটিংস ও পরিসংখ্যান</small></span></button>
@@ -590,26 +638,9 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
   </section>
 
   <section class="card" id="create" data-p="create" hidden aria-labelledby="ct">
-   <!-- Shown only when NOT logged in -->
-   <div class="login" id="lg">
-    <div class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></div>
-    <h2 id="ct">লগইন করে আনলিমিটেড বার্তা পাঠান</h2>
-    <p class="sub">সম্পূর্ণ ফ্রি। Gmail দিয়ে একবার লগইন করলেই হবে।</p>
-    <button type="button" class="btn gbtn" id="glogin">
-     <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.500 14.500 0 0 1 0-9.400l-7.900-6.100a24 24 0 0 0 0 21.600l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.5 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>
-     Login with Google
-    </button>
-    <ul>
-     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8"/></svg><span>যত খুশি বার্তা পাঠাও</span></li>
-     <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><span>যাকে পাঠাবে, তাকে লগইন করতে হবে না</span></li>
-     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>তোমার সব বার্তা এক জায়গায়</span></li>
-    </ul>
-    <p id="lnote" role="status"></p>
-   </div>
-
    <!-- Shown only when logged in -->
    <div id="composer">
-    <h2>একটি বিশেষ বার্তা তৈরি করো</h2>
+    <h2 id="ct">একটি বিশেষ বার্তা তৈরি করো</h2>
     <p class="sub">নিচের ঘরগুলো পূরণ করো। নাম আর বার্তা বাধ্যতামূলক।</p>
     <label for="theme">থিম বেছে নাও</label>
     <select id="theme">
@@ -644,6 +675,24 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
     <input id="from" maxlength="80" placeholder="যেমন: ইতি, তোমার বন্ধু">
     <label for="photo">ছবি (ইচ্ছা হলে)</label>
     <input id="photo" type="file" accept="image/*">
+    <div id="gw" hidden>
+     <label class="chk" for="ga"><input type="checkbox" id="ga"><span>🎞️ ছবি দিয়ে অ্যানিমেশন<small>অন করলে ছবিগুলো নিজে নিজে ঘুরে ঘুরে দেখাবে। অফ রাখলে আগের মতোই একটি ছবি দেখাবে।</small></span></label>
+     <div id="gx" hidden>
+      <label for="gs">অ্যানিমেশনের ধরন</label>
+      <select id="gs"><option value="zoom">ধীরে জুম</option><option value="fade">ফেড</option><option value="slide">স্লাইড</option><option value="polaroid">পোলারয়েড</option></select>
+      <label for="gmore">আরও ছবি যোগ করো <span class="fine">(সর্বোচ্চ ৩টি, মোট ৪টি)</span></label>
+      <input id="gmore" type="file" accept="image/*" multiple>
+      <div class="gth" id="gth"></div>
+     </div>
+    </div>
+    <label>🎤 নিজের গলায় বলো (ইচ্ছা হলে)</label>
+    <div class="vrec">
+     <button type="button" class="btn ghost sm" id="vBtn">🎤 রেকর্ড শুরু করো</button>
+     <span class="fine" id="vTm" style="margin:0"></span>
+     <button type="button" class="btn ghost sm" id="vDel" hidden>🗑 মুছো</button>
+     <audio id="vPl" controls hidden></audio>
+    </div>
+    <p class="fine" id="vNote">সর্বোচ্চ ৩০ সেকেন্ড। যে বার্তা খুলবে সে তোমার গলা শুনতে পাবে।</p>
     <div class="row">
      <div><label for="bg">ব্যাকগ্রাউন্ড</label><input id="bg" type="color" value="#1d2250"></div>
      <div><label for="fg">লেখার রং</label><input id="fg" type="color" value="#fdf6ff"></div>
@@ -752,6 +801,19 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
    <div class="mlist" id="mlist"></div>
   </section>
 
+  <section class="section" id="account" data-p="account" hidden aria-labelledby="act">
+   <h2 id="act" class="acin">অ্যাকাউন্ট</h2>
+   <div class="acbox only-out">
+    <button type="button" class="btn gbtn" id="acLogin"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.500 14.500 0 0 1 0-9.400l-7.900-6.100a24 24 0 0 0 0 21.600l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.5 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>Login with Google</button>
+    <p id="acNote" role="status" class="fine"></p>
+   </div>
+   <div class="acin">
+    <div class="ac-me"><img id="acImg" alt="" hidden><div><b id="acName"></b><small id="acMail"></small></div></div>
+    <div id="stk" hidden></div>
+    <div class="ac-btns"><a class="btn ghost sm" href="#mine" data-go="mine">📬 আমার বার্তা</a><button type="button" class="btn ghost sm" id="acOut">লগআউট</button></div>
+   </div>
+  </section>
+
   <section class="section" id="how" data-p="how" hidden aria-labelledby="ht">
    <h2 id="ht">কীভাবে কাজ করে</h2>
    <p>মাত্র চারটি ধাপে তোমার বার্তা তৈরি।</p>
@@ -835,8 +897,10 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
  <section id="view" hidden>
   <p id="vtitle"></p>
   <img id="pic" alt="পাঠানো ছবি" decoding="async" hidden>
+  <div id="gal" hidden></div>
   <h1 id="name"></h1>
   <div id="body"><p id="msg"></p><p id="vfrom"></p><canvas id="scc" hidden></canvas></div>
+  <div id="vox" hidden></div>
   <div id="xblk"></div>
  </section>
 </main>
@@ -850,6 +914,7 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
   <a class="k mid" href="#create" data-go="create"><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span><span>বানাও</span></a>
   <a class="k" href="#features" data-go="features"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg><span>সুবিধা</span></a>
   <a class="k" href="#ai" data-go="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>এআই</span></a>
+  <a class="k" href="#account" data-go="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>অ্যাকাউন্ট</span></a>
  </div>
 </nav>
 <footer id="foot">
@@ -930,7 +995,7 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
 const $=id=>document.getElementById(id);
 const H=(id,v)=>{const e=$(id);if(e)e.hidden=v};
 const yr=$('yr');if(yr)yr.textContent=new Date().getFullYear();
-const PAGES=['create','mine','how','features','ai'];
+const PAGES=['create','mine','how','features','ai','account'];
 let adminOpen=false; // admin panel opens only by the admin's button, never by a URL
 function decode(s){
   const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/'));
@@ -1064,6 +1129,42 @@ function countdown(data){
   t();tick=setInterval(t,1000);
 }
 
+/* ---------- Photo animation + voice message (viewer) ---------- */
+let galT=0,voiceA=null;
+function gallery(data){
+  clearInterval(galT);galT=0;
+  const box=$('gal');box.hidden=true;box.textContent='';box.className='';box.onclick=null;
+  const list=[data.p,...(Array.isArray(data.gl)?data.gl:[])].filter(x=>typeof x==='string'&&x);
+  if(!list.length||!['zoom','fade','slide','polaroid'].includes(data.ga))return;
+  $('pic').hidden=true;box.className=data.ga;
+  list.slice(0,4).forEach((src,i)=>{const im=new Image();im.alt='পাঠানো ছবি';im.decoding='async';im.src=src;im.style.setProperty('--r',(i%2?3:-3)+'deg');box.appendChild(im)});
+  const ims=[...box.children];let k=0;ims[0].classList.add('on');box.hidden=false;
+  if(ims.length<2||REDUCED)return;
+  const step=()=>{
+    const a=ims[k];k=(k+1)%ims.length;const b=ims[k];
+    a.classList.remove('on');a.classList.add('out');b.classList.remove('out');b.classList.add('on');
+    setTimeout(()=>a.classList.remove('out'),1100);
+  };
+  const go=()=>{galT=setInterval(step,4200)};
+  go();
+  box.onclick=()=>{if(galT){clearInterval(galT);galT=0}else{step();go()}};
+}
+function voiceBox(data){
+  const b=$('vox');b.hidden=true;b.textContent='';
+  if(voiceA){try{voiceA.pause()}catch(e){}voiceA=null}
+  if(typeof data.vo!=='string'||!data.vo)return;
+  const a=new Audio();a.preload='none';a.src=data.vo;voiceA=a;
+  const btn=document.createElement('button');btn.type='button';btn.className='vbtn';
+  const idle='▶ ভয়েস বার্তা শুনুন';btn.textContent=idle;
+  btn.onclick=()=>{
+    if(!a.paused){a.pause();return}
+    if(musOn)musStop();
+    a.play().catch(()=>{btn.textContent='⚠️ চালানো গেল না'});
+  };
+  a.onplay=()=>{btn.textContent='⏸ থামাও';btn.classList.add('pl')};
+  a.onpause=a.onended=()=>{btn.textContent=idle;btn.classList.remove('pl')};
+  b.appendChild(btn);b.hidden=false;
+}
 async function render(){
   stopGate();
   let data=null;
@@ -1111,6 +1212,7 @@ async function render(){
   $('vtitle').textContent=data.t||'';
   $('vfrom').textContent=data.f||'';
   $('pic').hidden=!data.p;if(data.p)$('pic').src=data.p;
+  gallery(data);voiceBox(data);
   $('name').textContent=String(data.n);
   $('msg').textContent='';
   String(data.m).split(/(\s+)/).forEach((word,i)=>{
@@ -1363,13 +1465,14 @@ function paint(u){
     store.set('mb_in','1');store.set('mb_u',JSON.stringify(c));fillUser(c);
   }else{
     store.del('mb_in');store.del('mb_u');fillUser(null);
-    $('result').hidden=true;$('note').textContent='';$('mlist').textContent='';
+    $('result').hidden=true;$('note').textContent='';$('mlist').textContent='';$('stk').hidden=true;
   }
 }
 onAuthStateChanged(auth,u=>{
   user=u;paint(u);
   if(u){checkAdmin();loadFeatList()}else{if(ED.on)teardown();adm=false;document.documentElement.classList.remove('adm');$('admBody').hidden=true;$('admDeny').hidden=false;if(adminOpen){adminOpen=false;showPage()}}
   if(u&&pageName()==='mine')loadMine();
+  if(u&&pageName()==='account'){fillAccount();loadStreak()}
   if(!u&&pageName()==='mine')goPage('create');
 });
 getRedirectResult(auth).catch(showLoginErr);
@@ -1382,20 +1485,37 @@ function showLoginErr(e){
     'auth/network-request-failed':'ইন্টারনেট সংযোগ পরীক্ষা করো।',
     'auth/popup-closed-by-user':'','auth/cancelled-popup-request':''
   };
-  $('lnote').textContent=(e&&e.code in m)?m[e.code]:'লগইন হলো না। আবার চেষ্টা করো।';
+  const msg=(e&&e.code in m)?m[e.code]:'লগইন হলো না। আবার চেষ্টা করো।';
+  $('acNote').textContent=msg;
 }
-$('glogin').onclick=async()=>{
-  const b=$('glogin');b.disabled=true;$('lnote').textContent='';
-  try{
-    await signInWithPopup(auth,provider);
-  }catch(e){
+$('lout').onclick=async()=>{await signOut(auth);goPage('home')};
+$('acOut').onclick=$('lout').onclick;
+$('acLogin').onclick=async()=>{
+  const b=$('acLogin');b.disabled=true;$('acNote').textContent='';
+  try{await signInWithPopup(auth,provider)}
+  catch(e){
     if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){
       try{await signInWithRedirect(auth,provider);return}catch(e2){showLoginErr(e2)}
     }else showLoginErr(e);
   }
   b.disabled=false;
 };
-$('lout').onclick=async()=>{await signOut(auth);goPage('home')};
+/* ----- account page: Gmail + streak/badges ----- */
+function fillAccount(){
+  if(!user)return;
+  $('acName').textContent=user.displayName||'';
+  $('acMail').textContent=user.email||'';
+  const im=$('acImg');
+  if(user.photoURL){im.src=user.photoURL;im.hidden=false}else im.hidden=true;
+}
+async function loadStreak(){
+  try{
+    const r=await fetch('/api/my',{headers:await authHeaders()});
+    if(!r.ok)throw 0;
+    renderStreak((await r.json()).streak);
+  }catch(e){$('stk').hidden=true}
+}
+addEventListener('mb:page',e=>{if(e.detail==='account'&&user){fillAccount();loadStreak()}});
 
 /* ----- composer ----- */
 $('theme').onchange=()=>{
@@ -1439,12 +1559,94 @@ async function shrink(file){
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',0.8);
 }
+/* ----- photo animation (creator) ----- */
+let gal=[];
+async function shrinkSm(file){
+  const img=await createImageBitmap(file);
+  const k=Math.min(1,720/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',0.72);
+}
+function galThumbs(){
+  const box=$('gth');box.textContent='';
+  gal.forEach((src,i)=>{
+    const d=document.createElement('div'),im=new Image(),x=document.createElement('button');
+    im.src=src;im.alt='';x.type='button';x.textContent='×';x.setAttribute('aria-label','ছবিটি সরাও');
+    x.onclick=()=>{gal.splice(i,1);galThumbs()};
+    d.append(im,x);box.appendChild(d);
+  });
+  $('gmore').disabled=gal.length>=3;
+}
+function syncGal(){
+  const has=!!$('photo').files[0];
+  $('gw').hidden=!has;
+  if(!has){$('ga').checked=false;gal=[];galThumbs()}
+  $('gx').hidden=!(has&&$('ga').checked);
+}
+$('photo').addEventListener('change',syncGal);
+$('ga').addEventListener('change',syncGal);
+$('gmore').addEventListener('change',async()=>{
+  const files=[...$('gmore').files].slice(0,3-gal.length);
+  $('gmore').value='';
+  for(const f of files){
+    try{gal.push(await shrinkSm(f))}catch(e){$('note').textContent='একটি ছবি পড়া গেল না। অন্য ছবি দাও।'}
+  }
+  galThumbs();
+});
+syncGal();
+/* ----- voice message (creator) ----- */
+let vRec=null,vStream=null,vChunks=[],vData='',vTm=0,vSec=0,vUrl='';
+const VMAX=30;
+const vFmt=s=>bn(Math.floor(s/60))+':'+bn(s%60).padStart(2,'০');
+function vShow(){
+  const rec=!!vRec&&vRec.state==='recording';
+  $('vBtn').textContent=rec?'⏹ থামাও':(vData?'🎤 আবার রেকর্ড করো':'🎤 রেকর্ড শুরু করো');
+  $('vBtn').classList.toggle('rec',rec);
+  $('vDel').hidden=rec||!vData;
+  $('vPl').hidden=rec||!vData;
+  $('vTm').textContent=rec?'🔴 '+vFmt(vSec)+' / '+vFmt(VMAX):'';
+}
+function vClear(){
+  vData='';if(vUrl){URL.revokeObjectURL(vUrl);vUrl=''}
+  $('vPl').removeAttribute('src');vShow();
+}
+async function vStart(){
+  $('vNote').textContent='সর্বোচ্চ ৩০ সেকেন্ড। যে বার্তা খুলবে সে তোমার গলা শুনতে পাবে।';
+  if(!navigator.mediaDevices||!window.MediaRecorder){$('vNote').textContent='এই ব্রাউজারে ভয়েস রেকর্ড চলবে না। Chrome বা Safari-তে খুলে দেখো।';return}
+  try{vStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){$('vNote').textContent='মাইক চালু করা গেল না। ব্রাউজারের সেটিংসে মাইকের অনুমতি দাও।';return}
+  const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+  const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  try{vRec=new MediaRecorder(vStream,Object.assign(mt?{mimeType:mt}:{},{audioBitsPerSecond:24000}))}
+  catch(e){vStream.getTracks().forEach(t=>t.stop());$('vNote').textContent='এই ডিভাইসে রেকর্ড শুরু হলো না।';return}
+  vChunks=[];vSec=0;vClear();
+  vRec.ondataavailable=e=>{if(e.data&&e.data.size)vChunks.push(e.data)};
+  vRec.onstop=()=>{
+    clearInterval(vTm);vStream.getTracks().forEach(t=>t.stop());
+    const blob=new Blob(vChunks,{type:(vRec&&vRec.mimeType)||mt||'audio/webm'});
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const d=String(fr.result);
+      if(!/^data:audio\/(webm|mp4|ogg)/i.test(d)){$('vNote').textContent='এই ব্রাউজারের রেকর্ড ফরম্যাট চলবে না। Chrome-এ চেষ্টা করো।';vShow();return}
+      if(d.length>600000){$('vNote').textContent='রেকর্ডিং একটু বড় হয়ে গেছে। ছোট করে আবার বলো।';vShow();return}
+      vData=d;vUrl=URL.createObjectURL(blob);$('vPl').src=vUrl;vShow();
+    };
+    fr.readAsDataURL(blob);vShow();
+  };
+  vRec.start();vShow();
+  vTm=setInterval(()=>{vSec++;if(vSec>=VMAX)vRec.stop();vShow()},1000);
+}
+$('vBtn').onclick=()=>{if(vRec&&vRec.state==='recording')vRec.stop();else vStart()};
+$('vDel').onclick=()=>{vClear();$('vNote').textContent='সর্বোচ্চ ৩০ সেকেন্ড। যে বার্তা খুলবে সে তোমার গলা শুনতে পাবে।'};
+vShow();
 async function authHeaders(extra){
   const tok=await user.getIdToken();
   return Object.assign({Authorization:'Bearer '+tok},extra||{});
 }
 $('go').onclick=async()=>{
-  if(!user){$('note').textContent='আগে Google দিয়ে লগইন করো।';return}
+  if(!user){$('note').textContent='প্রথমে Google দিয়ে লগইন করুন।';return}
   const n=$('to').value.trim(),m=$('text').value.trim();
   if(!n||!m){$('note').textContent='নাম আর বার্তা দুটোই লেখো।';return}
   let u=0;
@@ -1459,7 +1661,9 @@ $('go').onclick=async()=>{
       bg:$('bg').value,fg:$('fg').value,nc:$('nc').value,font:$('font').value,
       p:file?await shrink(file):'',s:$('special').checked?1:0,u,k:$('cd').checked?1:0,
       cs:$('cs').value,mu:$('mu').value,ty:$('ty').checked?1:0,sc:$('sc').checked?1:0,
-      x:[...document.querySelectorAll('#xfl input:checked')].map(i=>i.value)};
+      x:[...document.querySelectorAll('#xfl input:checked')].map(i=>i.value),
+      ga:file&&$('ga').checked?$('gs').value:'',g:file&&$('ga').checked?gal:[],vo:vData};
+    if(JSON.stringify(body).length>880000){$('note').textContent='ছবি বা ভয়েস একটু বেশি বড়। একটি ছবি কমাও বা ভয়েস ছোট করো।';$('go').disabled=false;return}
     const r=await fetch('/api/messages',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify(body)});
     if(r.status===401){$('note').textContent='লগইন সেশন শেষ হয়েছে। লগআউট করে আবার লগইন করো।';$('go').disabled=false;return}
     if(r.status===429){$('note').textContent='একটু ধীরে! এক মিনিট পরে আবার চেষ্টা করো।';$('go').disabled=false;return}
@@ -1615,11 +1819,30 @@ async function loadMine(){
   try{
     const r=await fetch('/api/my',{headers:await authHeaders()});
     if(!r.ok)throw 0;
-    const {items}=await r.json();
+    const {items,streak}=await r.json();
     box.textContent='';
+    renderStreak(streak);
     if(!items.length){box.innerHTML='<div class="empty">এখনও কোনো বার্তা বানাওনি। "বানাও" থেকে প্রথম বার্তাটি তৈরি করো।</div>';return}
     for(const it of items)box.appendChild(row(it));
   }catch(e){box.innerHTML='<div class="empty">বার্তাগুলো আনা গেল না। একটু পরে আবার চেষ্টা করো।</div>'}
+}
+function renderStreak(S){
+  const box=$('stk');box.textContent='';
+  if(!S){box.hidden=true;return}
+  const top=document.createElement('div');top.className='stk-top';
+  [['🔥 '+bn(S.cur),'দিনের স্ট্রিক'],[bn(S.best),'সেরা স্ট্রিক'],[bn(S.total),'মোট বার্তা'],[bn(S.views),'মোট ভিউ']].forEach(([v,k])=>{
+    const c=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
+    b.textContent=v;sm.textContent=k;c.append(b,sm);top.appendChild(c);
+  });
+  const n=document.createElement('p');n.className='stk-n';
+  n.textContent=S.today?'আজকের স্ট্রিক পূর্ণ! কাল আবার একটি বার্তা পাঠিয়ে স্ট্রিক বাড়াও।':(S.cur>0?'আজ একটি বার্তা পাঠালে তোমার '+bn(S.cur+1)+' দিনের স্ট্রিক হবে। 🔥':'আজ একটি বার্তা বানিয়ে নতুন স্ট্রিক শুরু করো।');
+  const bd=document.createElement('div');bd.className='stk-b';
+  (S.badges||[]).forEach(x=>{
+    const d=document.createElement('div'),i=document.createElement('span'),t=document.createElement('small');
+    d.className='bd '+(x.got?'got':'lock');d.title=x.hint;i.textContent=x.icon;t.textContent=x.name;
+    d.append(i,t);bd.appendChild(d);
+  });
+  box.append(top,n,bd);box.hidden=false;
 }
 function row(it){
   const link=location.origin+'/?m='+it.id;
@@ -1630,6 +1853,8 @@ function row(it){
   let txt='📅 '+new Date(it.c).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})+' • 👁 '+bn(it.v)+' বার দেখা হয়েছে';
   if(it.u&&it.u>Date.now())txt+=' • ⏰ '+new Date(it.u).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'-এ খুলবে'+(it.k===0?' (কাউন্টডাউন অফ)':'');
   if(it.s)txt+=' • 💌 বিশেষ';
+  if(it.ga)txt+=' • 🎞️ ছবির অ্যানিমেশন';
+  if(it.vo)txt+=' • 🎤 ভয়েস';
   s.textContent=txt;info.append(b,s);
   const ac=document.createElement('div');ac.className='ac';
   const cp=document.createElement('button');cp.type='button';cp.className='btn ghost sm';cp.textContent='কপি';
@@ -2231,8 +2456,8 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
   const syncAv=()=>{const ok=!!(uav&&uav.getAttribute('src')&&!uav.hidden);if(ok)av.src=uav.src;av.hidden=!ok};
   if(uav){new MutationObserver(syncAv).observe(uav,{attributes:true,attributeFilter:['src','hidden']});syncAv()}
   avB.onclick=e=>{e.stopPropagation();$('more').click()};
-  $('aiGl').onclick=()=>{note.textContent='';$('glogin').click()};
-  new MutationObserver(()=>{if(document.documentElement.classList.contains('ai-on'))note.textContent=$('lnote').textContent}).observe($('lnote'),{childList:true,characterData:true,subtree:true});
+  $('aiGl').onclick=()=>{note.textContent='';$('acLogin').click()};
+  new MutationObserver(()=>{if(document.documentElement.classList.contains('ai-on'))note.textContent=$('acNote').textContent}).observe($('acNote'),{childList:true,characterData:true,subtree:true});
   addEventListener('mb:page',e=>enter(e.detail));
   enter(pageName());
 })();
