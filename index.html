@@ -705,6 +705,7 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
      <div class="mlist" id="amList"></div>
      <button type="button" class="btn ghost" id="amMore" hidden>আরও দেখো</button>
     <button type="button" class="btn" id="siteEd">সাইট এডিটর</button>
+    <button type="button" class="btn ghost" id="admMail">📧 পরামর্শ মেইল টেস্ট করো</button>
     <div class="mlist" id="admList"></div>
     <button type="button" class="btn ghost" id="admNew">নতুন ফিচার যোগ করো</button>
     <div id="admForm" hidden>
@@ -1970,6 +1971,19 @@ $('mDash').onclick=()=>{closeSh();leave(()=>{adminOpen=true;showPage()})};
 $('mSite').onclick=()=>{closeSh();leave(()=>goPage('home'))};
 $('mOut').onclick=()=>{closeSh();$('lout').click()};
 $('siteEd').addEventListener('click',()=>{goPage('home');startEditor()});
+$('admMail').onclick=async()=>{
+  const b=$('admMail');b.disabled=true;admNote('টেস্ট মেইল পাঠানো হচ্ছে…');
+  try{
+    const r=await fetch('/api/admin/mailtest',{method:'POST',headers:await authHeaders()});
+    const j=await r.json();
+    if(j.ok)admNote('✅ টেস্ট মেইল গেছে ('+j.to+')। ইনবক্স আর স্প্যাম ফোল্ডার দেখো।');
+    else if(!j.keySet)admNote('❌ সার্ভারে RESEND_API_KEY সেট নেই। সেট করে আবার ডিপ্লয় করো।');
+    else if(j.status===401||j.status===400&&/api key/i.test(j.detail))admNote('❌ API key ভুল বা কাজ করছে না ('+j.status+'): '+j.detail);
+    else if(j.status===403)admNote('❌ Resend অনুমতি দিচ্ছে না ('+j.status+'): '+j.detail+' — Resend অ্যাকাউন্টের ইমেইল আর '+j.to+' একই হতে হবে, অথবা ডোমেইন যাচাই করো।');
+    else admNote('❌ মেইল যায়নি ('+j.status+'): '+j.detail);
+  }catch(e){admNote('টেস্ট করা গেল না।')}
+  b.disabled=false;
+};
 document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('click',e=>{
   e.preventDefault();const k=a.dataset.ad;
   if(k==='dash')leave(()=>{adminOpen=true;showPage()});

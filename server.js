@@ -445,7 +445,7 @@ function fbTooFast(uid) {
 }
 const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 async function mailFeedback(user, text) {
-  if (!RESEND_KEY || !FEEDBACK_TO) return false;
+  if (!RESEND_KEY || !FEEDBACK_TO) return { ok: false, status: 0, detail: !RESEND_KEY ? 'RESEND_API_KEY missing' : 'no receiving address' };
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
@@ -459,8 +459,12 @@ async function mailFeedback(user, text) {
     }),
     signal: AbortSignal.timeout(10000)
   });
-  if (!r.ok) console.error('feedback mail ' + r.status);
-  return r.ok;
+  let detail = '';
+  if (!r.ok) {
+    try { detail = String((await r.json()).message || '').slice(0, 300); } catch (e) { /* ignore */ }
+    console.error('feedback mail ' + r.status + ' ' + detail);
+  }
+  return { ok: r.ok, status: r.status, detail };
 }
 async function saveFeedback(user, text) {
   if (!SA) return false;
@@ -655,6 +659,10 @@ http.createServer(async (req, res) => {
         const result = await saveFeatures(list, token);
         return send(res, 200, { ok: true, persisted: result.persisted, status: result.status || 0, storage });
       }
+      if (req.method === 'POST' && url === '/api/admin/mailtest') {
+        const r = await mailFeedback(user, 'এটি মনের বার্তার একটি টেস্ট মেইল। এটি পেলে পরামর্শ মেইল ঠিকমতো কাজ করছে।').catch((e) => ({ ok: false, status: 0, detail: e.message }));
+        return send(res, 200, { ...r, to: FEEDBACK_TO, keySet: !!RESEND_KEY });
+      }
       return send(res, 404, { error: 'not found' });
     }
 
@@ -713,7 +721,8 @@ http.createServer(async (req, res) => {
       try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
       const text = String(body.text || '').trim().slice(0, 1000);
       if (text.length < 5) return send(res, 400, { error: 'too short' });
-      const [mailed, saved] = await Promise.all([mailFeedback(user, text).catch((e) => { console.error('feedback mail ' + e.message); return false; }), saveFeedback(user, text)]);
+      const [mailRes, saved] = await Promise.all([mailFeedback(user, text).catch((e) => { console.error('feedback mail ' + e.message); return { ok: false, status: 0, detail: e.message }; }), saveFeedback(user, text)]);
+      const mailed = mailRes.ok;
       if (!mailed && !saved) return send(res, 502, { error: 'could not send' });
       return send(res, 200, { ok: true, mailed });
     }
