@@ -603,6 +603,54 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
 #aiFbS{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:#ff0033;color:#fff;font:700 1rem 'Hind Siliguri',sans-serif;cursor:pointer}
 #aiFbS:disabled{opacity:.5}
 #aiFbWrap #aiFbN{min-height:1.4em;color:#ffd7e4}
+
+/* ===== Share (ডিভাইস থেকে ডিভাইসে) ===== */
+#share{max-width:640px}
+.sh-top{display:flex;gap:14px;align-items:center}
+.sh-ic{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:16px;font-size:1.6rem;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.3)}
+.sh-top h2{margin:0}.sh-top .sub{margin:2px 0 0}
+.sh-pill{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0;padding:4px 14px;border-radius:999px;font-size:.85rem;font-weight:600;color:var(--mut);background:var(--card);border:1px solid var(--line)}
+.sh-pill i{width:8px;height:8px;border-radius:50%;background:#8b90b8}
+.sh-pill.ready{color:var(--gold)}.sh-pill.ready i{background:var(--gold)}
+.sh-pill.ok{color:#7ee0c3}.sh-pill.ok i{background:#7ee0c3}
+.sh-pill.err{color:#ff9a9a}.sh-pill.err i{background:#ff9a9a}
+.sh-box{margin-top:16px;padding:20px 16px;border-radius:18px;text-align:center;background:rgba(255,255,255,.04);border:1px dashed rgba(255,200,87,.35)}
+.sh-l{font-size:.85rem;color:var(--mut)}
+.sh-code{margin:6px 0 12px;font:700 clamp(2rem,10vw,2.8rem)/1.2 'Hind Siliguri',sans-serif;letter-spacing:.22em;padding-left:.22em;color:var(--gold)}
+.sh-2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sh-qr{display:grid;place-items:center;margin:16px auto 4px;width:176px;height:176px;padding:8px;border-radius:16px;background:#fff}
+.sh-qr:empty{display:none}
+.sh-conn{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:.95rem}
+.sh-conn b{color:var(--gold);letter-spacing:.12em}
+.sh-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:5px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.sh-tabs button{font:600 .95rem 'Hind Siliguri',sans-serif;padding:10px;border-radius:10px;border:0;background:transparent;color:var(--mut);cursor:pointer}
+.sh-tabs button.on{background:var(--gold);color:#1d2250}
+.sh-tabs em{font-style:normal;margin-left:6px;padding:0 7px;border-radius:99px;background:var(--pink);color:#1d2250;font-size:.75rem}
+.sh-panel{display:none;margin-top:14px}.sh-panel.on{display:block}
+#share label.sh-drop{display:block;margin:0;padding:30px 16px;text-align:center;border-radius:18px;border:1.5px dashed rgba(255,200,87,.45);background:rgba(255,200,87,.06);cursor:pointer;transition:background .2s}
+#share label.sh-drop:hover,#share label.sh-drop.over{background:rgba(255,200,87,.14)}
+.sh-drop b{display:block;font-size:1.05rem;color:var(--gold)}.sh-drop span{font-size:.88rem;color:var(--mut);font-weight:400}
+#share label.sh-chk{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-weight:500;font-size:.9rem;color:var(--mut)}
+.sh-chk input{width:18px;height:18px;accent-color:#ffc857}
+.sh-h{display:flex;justify-content:space-between;margin:16px 0 8px;font-size:.9rem;color:var(--mut)}
+.sh-tx{margin-bottom:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.sh-tx-t{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sh-tx-t div{min-width:0}.sh-tx-t b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-tx small{color:var(--mut);font-size:.8rem}
+.sh-tag{flex:none;padding:2px 10px;border-radius:99px;font-size:.72rem;font-weight:700;background:rgba(255,200,87,.16);color:var(--gold)}
+.sh-tag.r{background:rgba(126,224,195,.16);color:#7ee0c3}
+.sh-bar{height:6px;margin:10px 0 6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.sh-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffc857,#ff7aa8);transition:width .15s}
+.sh-bt{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mut)}
+.sh-chat{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;padding:4px 2px}
+.sh-b{max-width:86%;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);word-break:break-word;white-space:pre-wrap}
+.sh-b.me{align-self:flex-end;background:rgba(255,200,87,.14);border-color:rgba(255,200,87,.35)}
+.sh-b a{color:var(--gold)}
+.sh-b small{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:.75rem;color:var(--mut);white-space:normal}
+.sh-b small button{background:none;border:0;color:var(--gold);font:inherit;cursor:pointer;padding:0}
+.sh-em{padding:18px 8px;text-align:center;color:var(--mut);font-size:.9rem}
+#shToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 130px);transform:translateX(-50%) translateY(10px);z-index:95;max-width:88vw;padding:10px 18px;border-radius:999px;background:#fff;color:#1d2250;font-size:.92rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#shToast.on{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
@@ -629,6 +677,7 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
  <a role="menuitem" href="#create" data-go="create"><svg viewBox="0 0 24 24" style="color:#b79cff" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8a2.800 2.800 0 0 0-4-4L4 15zM13 6l4 4"/></svg><span><b>বার্তা বানাও</b><small>নতুন চমক তৈরি করো</small></span></a>
  <a role="menuitem" href="#how" data-go="how"><svg viewBox="0 0 24 24" style="color:#7ee0c3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></svg><span><b>কীভাবে কাজ করে</b><small>সহজ ধাপে শেখো</small></span></a>
  <a role="menuitem" href="#features" data-go="features"><svg viewBox="0 0 24 24" style="color:#ffa36c" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/></svg><span><b>সুবিধা</b><small>যা যা করতে পারবে</small></span></a>
+ <a role="menuitem" href="#share" data-go="share"><svg viewBox="0 0 24 24" style="color:#ff7aa8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg><span><b>শেয়ার 💌</b><small>ডিভাইসে ফাইল ও লেখা পাঠাও</small></span></a>
  <a role="menuitem" href="#ai" data-go="ai"><svg viewBox="0 0 24 24" style="color:#8ea2ff" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14v11H5zM12 4v4M9 13h.01M15 13h.01M9 16h6"/></svg><span><b>এআই চ্যাট</b><small>যেকোনো প্রশ্ন করো</small></span></a>
  <a role="menuitem" href="#account" data-go="account"><svg viewBox="0 0 24 24" style="color:#7ee0c3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b>অ্যাকাউন্ট</b><small>Gmail, স্ট্রিক আর ব্যাজ</small></span></a>
  <button type="button" role="menuitem" data-mm="news"><svg viewBox="0 0 24 24" style="color:#ffd66b" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l8 5V5L8 10zM19 9a4 4 0 0 1 0 6"/></svg><span><b>নতুন কী আছে</b><small>সাম্প্রতিক আপডেট</small></span></button>
@@ -647,9 +696,46 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
    <h1>মনের কথা পাঠাও সুন্দর করে</h1>
    <p>নাম, ছবি আর তোমার মনের কথা দিয়ে এক মিনিটেই বানাও অ্যানিমেটেড বার্তা। তারপর একটি লিঙ্কেই পাঠিয়ে দাও প্রিয়জনের কাছে।</p>
    <a class="btn" href="#create" data-go="create">বার্তা বানাও</a>
+   <a class="btn ghost" href="#share" data-go="share" style="margin-left:10px">💌 শেয়ার</a>
    <p class="fine only-out">বার্তা বানাতে গুগল দিয়ে লগইন করতে হবে। কোনো টাকা লাগে না।</p>
    <div class="demo" aria-hidden="true"><i class="dm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></i><b id="dmN"></b><p id="dmT"></p><small id="dmF" hidden></small></div>
    <ul class="pts"><li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg></i><span>বিনামূল্যে</span></li><li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></i><span>লগইন ছাড়া খোলে</span></li><li><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg></i><span>এক লিঙ্কে শেয়ার</span></li></ul>
+  </section>
+
+  <section class="card" id="share" data-p="share" hidden aria-labelledby="sht">
+   <div class="sh-top"><div class="sh-ic" aria-hidden="true">💌</div><div><h2 id="sht">শেয়ার</h2><p class="sub">দুটি ডিভাইসের মধ্যে সরাসরি ফাইল ও লেখা পাঠাও। কিছুই সার্ভারে জমা থাকে না।</p></div></div>
+   <div class="sh-pill" id="shPill" role="status"><i></i><span id="shSt">শুরু করা হয়নি</span></div>
+
+   <div id="shSetup">
+    <div class="sh-box">
+     <span class="sh-l">তোমার ডিভাইস কোড</span>
+     <div class="sh-code" id="shCode">------</div>
+     <div class="sh-2"><button type="button" class="btn ghost sm" id="shCopyC">কোড কপি</button><button type="button" class="btn ghost sm" id="shCopyL">লিঙ্ক কপি</button></div>
+     <div class="sh-qr" id="shQr"></div>
+     <p class="fine">অন্য ডিভাইসের ক্যামেরায় QR স্ক্যান করলেই নিজে থেকে যুক্ত হবে।</p>
+    </div>
+    <label for="shIn">অন্য ডিভাইসের ৬ অঙ্কের কোড</label>
+    <input id="shIn" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+    <button type="button" class="btn" id="shGo">যুক্ত হও</button>
+   </div>
+
+   <div id="shWork" hidden>
+    <div class="sh-conn"><span>যুক্ত আছে: <b id="shRemote"></b></span><button type="button" class="btn ghost sm" id="shOff">বিচ্ছিন্ন করো</button></div>
+    <div class="sh-tabs" role="tablist"><button type="button" class="on" data-t="shF">📁 ফাইল</button><button type="button" data-t="shT">💬 লেখা<em id="shBadge" hidden>0</em></button></div>
+    <div class="sh-panel on" id="shF">
+     <label class="sh-drop" id="shDrop" for="shFile"><b>ফাইল বেছে নাও</b><span>অথবা এখানে ছেড়ে দাও। যত বড় ফাইল, যতগুলো খুশি।</span></label>
+     <input type="file" id="shFile" multiple hidden>
+     <label class="sh-chk"><input type="checkbox" id="shAuto"> পাওয়া ফাইল নিজে নিজে ডাউনলোড হোক</label>
+     <div class="sh-h"><span>ট্রান্সফার</span><span id="shCnt">০টি</span></div>
+     <div id="shList"><div class="sh-em" id="shEmF">এখনো কোনো ফাইল পাঠানো বা পাওয়া হয়নি।</div></div>
+    </div>
+    <div class="sh-panel" id="shT">
+     <div class="sh-chat" id="shChat"><div class="sh-em" id="shEmT">লিঙ্ক বা লেখা লিখে সাথে সাথে অন্য ডিভাইসে পাঠাও।</div></div>
+     <label for="shMsg" style="margin-top:12px">তোমার লেখা</label>
+     <textarea id="shMsg" rows="3" placeholder="এখানে লেখো…"></textarea>
+     <button type="button" class="btn" id="shSend">পাঠাও</button>
+    </div>
+   </div>
   </section>
 
   <section class="card" id="create" data-p="create" hidden aria-labelledby="ct">
@@ -859,6 +945,7 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
     <div class="tile"><div class="ic">🎆</div><h3>হাই-গ্রাফিক্স অ্যানিমেশন</h3><p>আতশবাজি, পাপড়ি বৃষ্টি, তুষারপাত, জোনাকি আর অরোরার আলো — সিনেমাটিক ইফেক্টে বার্তা।</p></div>
     <div class="tile"><div class="ic">🎟️</div><h3>স্ক্র্যাচ কার্ড ও টাইপরাইটার</h3><p>রুপালি স্তর ঘষে বার্তা খোলো, বা অক্ষর একে একে টাইপ হয়ে ফুটে উঠুক।</p></div>
     <div class="tile"><div class="ic">🎶</div><h3>মিউজিক ও কার্ড স্টাইল</h3><p>মিউজিক বক্স বা হ্যাপি বার্থডে সুর, সঙ্গে গ্লাস, নিয়ন বা পুরনো চিঠির কার্ড।</p></div>
+    <div class="tile"><div class="ic">💌</div><h3>শেয়ার</h3><p>দুটি ফোন বা কম্পিউটারের মধ্যে সরাসরি ফাইল ও লেখা পাঠাও। ৬ অঙ্কের কোড বা QR দিয়ে যুক্ত হও। কিছুই সার্ভারে জমা থাকে না।</p></div>
     <div class="tile"><div class="ic">📱</div><h3>সব ডিভাইসে ঠিকঠাক</h3><p>ফোন, ট্যাবলেট বা কম্পিউটার — সবখানে সুন্দরভাবে দেখা যায়।</p></div>
    </div>
   </section>
@@ -896,6 +983,191 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
   </section>
  </div>
 <div id="qrOv" hidden role="dialog" aria-modal="true" aria-label="QR কোড"><div class="qrb"><div id="qrOvCv"></div><p class="qrl" id="qrOvLink"></p><p>স্ক্যান করলেই বার্তাটি খুলবে।</p><div class="shr"><button type="button" class="btn ghost sm" id="qrOvDl">সেভ করো</button><button type="button" class="btn ghost sm" id="qrOvX">বন্ধ করো</button></div></div></div>
+<div id="shToast" role="status"></div>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+const $=id=>document.getElementById(id);
+const PREFIX='drop-monerbarta-kwmsp-',CHUNK=64*1024,MAXBUF=1024*1024;
+const UI_MS=matchMedia('(pointer: coarse)').matches?250:120;
+let peer=null,conn=null,code='',started=false,sending=false,tt=0,unread=0,count=0,wake=null;
+const queue=[],incoming={};
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const link=s=>esc(s).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+const fmt=b=>{if(!b)return '0 B';const k=1024,u=['B','KB','MB','GB','TB'],i=Math.min(4,Math.floor(Math.log(b)/Math.log(k)));return (b/Math.pow(k,i)).toFixed(i>1?2:1)+' '+u[i]};
+const say=t=>{const e=$('shToast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
+const state=(c,t)=>{$('shPill').className='sh-pill '+c;$('shSt').textContent=t};
+function copy(t){
+  const old=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}};
+  if(navigator.clipboard&&isSecureContext)return navigator.clipboard.writeText(t).then(()=>true).catch(()=>old());
+  return Promise.resolve(old());
+}
+const shareUrl=()=>{const u=new URL(location.href);u.search='';u.hash='#share';u.searchParams.set('s',code);return u.toString()};
+function loadJS(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)})}
+
+async function start(){
+  if(started)return;started=true;
+  state('','নেটওয়ার্কে যুক্ত হচ্ছে…');
+  try{
+    await loadJS('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js');
+    await loadJS('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');
+  }catch(e){started=false;state('err','ইন্টারনেট সংযোগ পাওয়া যায়নি');return}
+  initPeer();
+}
+function initPeer(){
+  code=String(Math.floor(100000+Math.random()*900000));
+  peer=new Peer(PREFIX+code,{debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun2.l.google.com:19302'}]}});
+  peer.on('open',()=>{
+    $('shCode').textContent=code;
+    const q=$('shQr');q.innerHTML='';new QRCode(q,{text:shareUrl(),width:160,height:160,colorDark:'#0a0a0a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+    state('ready','যুক্ত হতে প্রস্তুত');
+    const t=new URLSearchParams(location.search).get('s');
+    if(t&&/^\d{6}$/.test(t)&&t!==code){$('shIn').value=t;connect(t);history.replaceState({},document.title,location.pathname+'#share')}
+  });
+  peer.on('connection',c=>{if(conn&&conn.open){c.close();return}setup(c)});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){try{peer.destroy()}catch(x){}initPeer();return}
+    $('shGo').disabled=false;$('shGo').textContent='যুক্ত হও';
+    if(e.type==='peer-unavailable'){state('ready','যুক্ত হতে প্রস্তুত');say('এই কোডের ডিভাইস পাওয়া যায়নি। কোডটি আবার দেখো।')}
+    else{state('err','সংযোগে সমস্যা');say('নেটওয়ার্ক সমস্যা: '+e.type)}
+  });
+}
+function connect(v){
+  const c=String(v).replace(/\D/g,'');
+  if(c.length!==6){say('৬ অঙ্কের সঠিক কোড দাও');return}
+  if(!peer||!code){say('একটু অপেক্ষা করো, নেটওয়ার্কে যুক্ত হচ্ছে');return}
+  if(c===code){say('নিজের কোডে নিজে যুক্ত হওয়া যায় না');return}
+  state('','যুক্ত হচ্ছে…');$('shGo').disabled=true;$('shGo').textContent='যুক্ত হচ্ছে…';
+  setup(peer.connect(PREFIX+c,{reliable:true,serialization:'binary'}));
+}
+function setup(c){
+  conn=c;
+  c.on('open',()=>{
+    $('shRemote').textContent=c.peer.replace(PREFIX,'');
+    state('ok','যুক্ত আছে');$('shSetup').hidden=true;$('shWork').hidden=false;
+    $('shGo').disabled=false;$('shGo').textContent='যুক্ত হও';say('ডিভাইসের সাথে যুক্ত হয়েছে');lock();
+  });
+  c.on('data',onData);
+  c.on('close',()=>drop('অন্য ডিভাইস বিচ্ছিন্ন হয়েছে'));
+  c.on('error',()=>drop('সংযোগ হারিয়ে গেছে'));
+}
+function drop(msg){
+  if(conn){try{conn.close()}catch(e){}conn=null}
+  sending=false;queue.length=0;unlock();
+  $('shWork').hidden=true;$('shSetup').hidden=false;state('ready','যুক্ত হতে প্রস্তুত');
+  $('shGo').disabled=false;$('shGo').textContent='যুক্ত হও';if(msg)say(msg);
+}
+async function lock(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
+function unlock(){try{if(wake){wake.release();wake=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&conn&&conn.open)lock()});
+
+/* ---- file transfer ---- */
+function card(id,name,size,dir){
+  const e=$('shEmF');if(e)e.remove();
+  count++;$('shCnt').textContent=bn(count)+'টি';
+  const d=document.createElement('div');d.className='sh-tx';d.id='tx-'+id;
+  d.innerHTML='<div class="sh-tx-t"><div><b title="'+esc(name)+'">'+esc(name)+'</b><small id="st-'+id+'">0 B / '+fmt(size)+'</small></div><span class="sh-tag'+(dir==='send'?'':' r')+'">'+(dir==='send'?'পাঠানো হচ্ছে':'পাওয়া হচ্ছে')+'</span></div><div class="sh-bar"><i id="br-'+id+'"></i></div><div class="sh-bt"><span id="sp-'+id+'">শুরু হচ্ছে…</span><span id="ac-'+id+'">0%</span></div>';
+  $('shList').prepend(d);
+}
+function prog(id,done,total,t0){
+  const p=total>0?Math.min(100,done/total*100):100,sp=done/Math.max(.1,(Date.now()-t0)/1000);
+  const b=$('br-'+id),s=$('st-'+id),v=$('sp-'+id),a=$('ac-'+id);
+  if(b)b.style.width=p.toFixed(1)+'%';if(s)s.textContent=fmt(done)+' / '+fmt(total);if(v)v.textContent=fmt(sp)+'/s';if(a&&p<100)a.textContent=bn(Math.round(p))+'%';
+}
+function addFiles(files){
+  if(!conn||!conn.open){say('আগে একটি ডিভাইসের সাথে যুক্ত হও');return}
+  Array.from(files).forEach(f=>queue.push(f));run();
+}
+async function run(){
+  if(sending||!queue.length)return;sending=true;
+  while(queue.length&&conn&&conn.open)await sendFile(queue.shift());
+  sending=false;
+}
+function drain(dc){
+  return new Promise(ok=>{
+    if(!dc||dc.bufferedAmount<=MAXBUF){ok();return}
+    const t=()=>{if(!conn||!conn.open||dc.bufferedAmount<=MAXBUF/2)ok();else setTimeout(t,20)};setTimeout(t,15);
+  });
+}
+async function sendFile(f){
+  const id='f'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  card(id,f.name,f.size,'send');
+  conn.send({type:'file-meta',id,name:f.name,size:f.size,mime:f.type||'application/octet-stream'});
+  const t0=Date.now(),dc=conn.dataChannel;let off=0,last=0;
+  while(off<f.size){
+    if(!conn||!conn.open)return;
+    await drain(dc);
+    const buf=await f.slice(off,off+CHUNK).arrayBuffer();
+    conn.send({type:'file-chunk',id,data:buf});off+=buf.byteLength;
+    const n=Date.now();if(n-last>UI_MS||off>=f.size){prog(id,off,f.size,t0);last=n}
+  }
+  conn.send({type:'file-end',id});
+  const v=$('sp-'+id),a=$('ac-'+id);
+  if(v)v.textContent='পাঠানো হয়েছে • গড় '+fmt(f.size/Math.max(.1,(Date.now()-t0)/1000))+'/s';
+  if(a)a.innerHTML='<b style="color:#7ee0c3">সম্পন্ন ✓</b>';
+}
+function onData(p){
+  if(!p||!p.type)return;
+  if(p.type==='file-meta'){
+    incoming[p.id]={meta:p,chunks:[],got:0,t0:Date.now(),last:0};card(p.id,p.name,p.size,'recv');
+  }else if(p.type==='file-chunk'){
+    const e=incoming[p.id];if(!e)return;
+    const c=p.data instanceof ArrayBuffer?new Uint8Array(p.data):new Uint8Array(p.data.buffer||p.data);
+    e.chunks.push(c);e.got+=c.byteLength;
+    const n=Date.now();if(n-e.last>UI_MS||e.got>=e.meta.size){prog(p.id,e.got,e.meta.size,e.t0);e.last=n}
+  }else if(p.type==='file-end'){
+    const e=incoming[p.id];if(!e)return;
+    const url=URL.createObjectURL(new Blob(e.chunks,{type:e.meta.mime}));
+    const b=$('br-'+p.id),v=$('sp-'+p.id),a=$('ac-'+p.id);
+    if(b)b.style.width='100%';
+    if(v)v.textContent='পাওয়া হয়েছে • গড় '+fmt(e.meta.size/Math.max(.1,(Date.now()-e.t0)/1000))+'/s';
+    if(a)a.innerHTML='<a class="btn sm" style="text-decoration:none" href="'+url+'" download="'+esc(e.meta.name)+'">ডাউনলোড</a>';
+    if($('shAuto').checked){const l=document.createElement('a');l.href=url;l.download=e.meta.name;document.body.appendChild(l);l.click();l.remove()}
+    say('ফাইল পাওয়া গেছে: '+e.meta.name);delete incoming[p.id];
+  }else if(p.type==='text-msg'&&typeof p.text==='string'){
+    bubble(p.text.slice(0,20000),'peer');
+    if(!$('shT').classList.contains('on')){unread++;$('shBadge').textContent=bn(unread);$('shBadge').hidden=false;say('নতুন লেখা এসেছে')}
+  }
+}
+
+/* ---- text ---- */
+function bubble(text,who){
+  const e=$('shEmT');if(e)e.remove();
+  const d=document.createElement('div');d.className='sh-b '+who;
+  const tm=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  d.innerHTML='<div>'+link(text)+'</div><small><span>'+(who==='me'?'তুমি':'অন্য ডিভাইস')+' • '+tm+'</span><button type="button">কপি</button></small>';
+  d.querySelector('button').onclick=()=>copy(text).then(ok=>say(ok?'লেখা কপি হয়েছে':'কপি করা যায়নি, চেপে ধরে কপি করো'));
+  $('shChat').appendChild(d);$('shChat').scrollTop=$('shChat').scrollHeight;
+}
+function sendText(){
+  const t=$('shMsg').value.trim();if(!t)return;
+  if(!conn||!conn.open){say('কোনো ডিভাইসের সাথে যুক্ত নও');return}
+  conn.send({type:'text-msg',text:t});bubble(t,'me');$('shMsg').value='';
+}
+
+/* ---- wiring ---- */
+$('shCopyC').onclick=()=>{if(code)copy(code).then(ok=>say(ok?'কোড কপি হয়েছে':'কপি করা যায়নি'))};
+$('shCopyL').onclick=()=>{if(code)copy(shareUrl()).then(ok=>say(ok?'অটো-কানেক্ট লিঙ্ক কপি হয়েছে':'কপি করা যায়নি'))};
+$('shGo').onclick=()=>connect($('shIn').value);
+$('shIn').addEventListener('keydown',e=>{if(e.key==='Enter')connect($('shIn').value)});
+$('shOff').onclick=()=>drop('বিচ্ছিন্ন করা হয়েছে');
+$('shFile').addEventListener('change',e=>{if(e.target.files.length){addFiles(e.target.files);e.target.value=''}});
+const dz=$('shDrop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+$('shSend').onclick=sendText;
+$('shMsg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover: hover) and (pointer: fine)').matches){e.preventDefault();sendText()}});
+document.querySelectorAll('.sh-tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.sh-tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.sh-panel').forEach(x=>x.classList.toggle('on',x.id===b.dataset.t));
+  if(b.dataset.t==='shT'){unread=0;$('shBadge').hidden=true}
+}));
+addEventListener('mb:page',e=>{if(e.detail==='share')start()});
+if(typeof pageName==='function'&&pageName()==='share')start();
+else if(new URLSearchParams(location.search).get('s')){goPage('share')}
+});
+</script>
 <!--MAKE_END-->
 
  <section id="wait" hidden aria-live="polite">
@@ -1015,7 +1287,7 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
 const $=id=>document.getElementById(id);
 const H=(id,v)=>{const e=$(id);if(e)e.hidden=v};
 const yr=$('yr');if(yr)yr.textContent=new Date().getFullYear();
-const PAGES=['create','mine','how','features','ai','account'];
+const PAGES=['create','mine','how','features','ai','account','share'];
 let adminOpen=false; // admin panel opens only by the admin's button, never by a URL
 function decode(s){
   const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/'));
