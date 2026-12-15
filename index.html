@@ -833,7 +833,7 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
      <input id="link" readonly>
      <div class="shr">
       <button type="button" class="btn ghost sm" id="copy">কপি করো</button>
-      <button type="button" class="btn ghost sm" id="share">শেয়ার করো</button>
+      <button type="button" class="btn ghost sm" id="shareBtn">শেয়ার করো</button>
       <a class="btn ghost sm" id="wa" target="_blank" rel="noopener">WhatsApp</a>
       <a class="btn ghost sm" id="tg" target="_blank" rel="noopener">Telegram</a>
       <a class="btn ghost sm" id="fbk" target="_blank" rel="noopener">Facebook</a>
@@ -2026,7 +2026,7 @@ async function copyText(t,msg){
   catch(e){$('link').select()}
 }
 $('copy').onclick=()=>copyText($('link').value,'লিঙ্ক কপি হয়েছে।');
-$('share').onclick=async()=>{
+$('shareBtn').onclick=async()=>{
   const url=$('link').value;
   try{if(navigator.share)await navigator.share({url});else await copyText(url,'লিঙ্ক কপি হয়েছে।')}
   catch(e){}
