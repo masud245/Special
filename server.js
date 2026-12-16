@@ -68,7 +68,7 @@ const manifest = JSON.stringify({
   lang: 'bn',
   background_color: '#0f1330',
   theme_color: '#0f1330',
-  icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
+  icons: [{ src: '/logo.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
 });
 
 // Logo and favicon are embedded here so they never depend on extra files at deploy time
@@ -78,18 +78,13 @@ const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="
   '<rect x="11" y="21" width="40" height="28" rx="5" fill="none" stroke="url(#g)" stroke-width="3.5"/>' +
   '<path d="M13 24 L31 38 L49 24" fill="none" stroke="url(#g)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
   '<path d="M47 27c-5.500-3.800-8.500-6.500-8.500-9.800a5 5 0 0 1 8.500-3.300 5 5 0 0 1 8.500 3.300c0 3.300-3 6-8.500 9.800z" fill="#ff7aa8" stroke="#1d2250" stroke-width="2.500" stroke-linejoin="round"/></svg>';
-const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + GRAD +
-  '<rect width="64" height="64" rx="14" fill="#1d2250"/>' +
-  '<rect x="9" y="20" width="42" height="30" rx="6" fill="none" stroke="url(#g)" stroke-width="5"/>' +
-  '<path d="M12 24 L30 38 L48 24" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-  '<path d="M46 28c-6-4-9-7-9-10.500a5.500 5.500 0 0 1 9-3.500 5.500 5.500 0 0 1 9 3.500c0 3.500-3 6.500-9 10.500z" fill="#ff7aa8" stroke="#1d2250" stroke-width="3" stroke-linejoin="round"/></svg>';
 
 // Static assets served from memory
 const assets = {
   '/sw.js': { type: 'text/javascript; charset=utf-8', body: "self.addEventListener('fetch', () => {});" },
   '/logo.svg': { type: 'image/svg+xml', body: LOGO },
-  '/favicon.svg': { type: 'image/svg+xml', body: FAVICON },
-  '/favicon.ico': { type: 'image/svg+xml', body: FAVICON },
+  '/favicon.svg': { type: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' },
+  '/favicon.ico': { type: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' },
   '/site.webmanifest': { type: 'application/manifest+json', body: manifest },
   '/robots.txt': { type: 'text/plain; charset=utf-8', body: 'User-agent: *\nAllow: /\nDisallow: /*?m=\n' }
 };
@@ -405,16 +400,12 @@ let hub = cleanHub({ aiOn: true, ideasOn: true,
 let hubLoaded = 0;
 function cleanHub(x) {
   x = x || {};
-  const num = (v, d, max) => (v === undefined || v === '' || !(Number(v) >= 0) ? d : Math.min(max, Math.floor(Number(v))));
-  const STYLES = 'কার্টুন | bright friendly 2D cartoon\n৩ডি কার্টুন | cute 3D animated movie look, original design\nঅ্যানিমে | clean hand-drawn anime\nস্কেচ | pencil sketch\nজলরং | soft watercolor painting';
   const str = (v, n) => String(v || '').slice(0, n);
   const tg = (v) => { const n = str(v, 80).trim().replace(/^(https?:\/\/)?(t\.me\/|@)/i, ''); return /^\w{4,32}$/.test(n) ? n : ''; };
   return { support: tg(x.support), channel: tg(x.channel), notice: str(x.notice, 200).trim(),
     noticeUrl: /^https:\/\/\S+$/.test(str(x.noticeUrl, 300)) ? str(x.noticeUrl, 300) : '',
     aiOn: x.aiOn !== false, ideasOn: x.ideasOn !== false,
     ideas: str(x.ideas, 12000), tools: str(x.tools, 6000), aiExtra: str(x.aiExtra, 2000), news: str(x.news, 3000).trim(),
-    imageOn: x.imageOn !== false, imgLimit: num(x.imgLimit, 5, 50), imgTotal: num(x.imgTotal, 100, 2000),
-    styles: str(x.styles, 3000).trim() || STYLES,
     appOn: x.appOn !== false, apkUrl: /^https:\/\/\S+$/.test(str(x.apkUrl, 300)) ? str(x.apkUrl, 300) : '' };
 }
 async function loadHub() {
@@ -430,37 +421,57 @@ async function loadHub() {
 /* ---------- AI image + study help (safety rules are fixed in code, not admin editable) ---------- */
 const SAFETY = ['HARASSMENT', 'HATE_SPEECH', 'SEXUALLY_EXPLICIT', 'DANGEROUS_CONTENT']
   .map((c) => ({ category: 'HARM_CATEGORY_' + c, threshold: 'BLOCK_LOW_AND_ABOVE' }));
-async function gemini(model, parts, extra) {
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
-    body: JSON.stringify({ contents: [{ role: 'user', parts }], safetySettings: SAFETY, ...extra }),
-    signal: AbortSignal.timeout(55000)
-  });
-  if (!r.ok) throw new Error('gemini ' + r.status);
-  const c = ((await r.json()).candidates || [])[0];
-  return (c && c.content && c.content.parts) || [];
+// One place that talks to Gemini (used by the chat and by the photo question).
+// On "high demand" (429/500/503/504) or a timeout: retry once, then try the other models.
+async function askGemini(model, payload, timeout) {
+  const order = [model, model, ...AI_MODELS.map((m) => m.id).filter((id) => id !== model)];
+  const end = Date.now() + 55000; // never keep the visitor waiting longer than this in total
+  let status = 0, detail = '';
+  for (const id of order) {
+    const left = end - Date.now();
+    if (left < 2000) break;
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + id + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(Math.min(timeout, left))
+      });
+      if (r.ok) {
+        const c = ((await r.json()).candidates || [])[0];
+        const parts = (c && c.content && c.content.parts) || [];
+        return { ok: true, text: parts.map((p) => p.text || '').join('').trim() };
+      }
+      status = r.status;
+      detail = '';
+      try { detail = String(((await r.json()).error || {}).message || '').replace(/AIza[\w-]+|AQ\.[\w.-]+/g, '***').slice(0, 200); } catch (e) { /* ignore */ }
+      if (![429, 500, 503, 504].includes(status)) break;
+    } catch (e) { detail = e.message; }
+    await new Promise((ok) => setTimeout(ok, 700));
+  }
+  console.error('gemini ' + status + ' ' + detail);
+  return { ok: false, status, detail };
 }
-const textOf = (parts) => parts.map((p) => p.text || '').join('').trim();
-async function aiTools(req, res, url) {
+async function aiTools(req, res) {
   const user = await authUser(req);
   if (!user) return send(res, 401, { error: 'login required' });
   const h = await loadHub();
-  if (!GEMINI_KEY || !h.aiOn) return send(res, 503, { error: 'off' });
+  if (!GEMINI_KEY || !h.aiOn) return send(res, 503, { error: 'not configured' });
   if (aiTooFast(user.uid)) return send(res, 429, { error: 'slow down' });
   let body;
   try { body = await readJson(req); } catch (e) { return send(res, e.code || 400, { error: e.message }); }
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(String(body.photo || ''));
   const photo = m ? [{ inlineData: { mimeType: 'image/jpeg', data: m[1] } }] : [];
   const text = String(body.text || '').trim().slice(0, 1500);
-  {
-    if (!text && !photo.length) return send(res, 400, { error: 'question required' });
-    const out = textOf(await gemini(AI_MODELS[0].id, [...photo, { text: text || 'ছবির প্রশ্নটি সমাধান করো।' }], {
-      systemInstruction: { parts: [{ text: 'You are a patient teacher for every school and college subject. Answer in the language of the question (usually Bangla), step by step, then give a short summary. Say so when unsure. Refuse harmful or sexual requests.\n' + h.aiExtra }] },
-      generationConfig: { maxOutputTokens: 4096 }
-    }));
-    return out ? send(res, 200, { text: out }) : send(res, 422, { error: 'blocked' });
-  }
+  if (!text && !photo.length) return send(res, 400, { error: 'question required' });
+  const r = await askGemini(AI_MODELS[0].id, {
+    contents: [{ role: 'user', parts: [...photo, { text: text || 'ছবির প্রশ্নটি সমাধান করো।' }] }],
+    safetySettings: SAFETY,
+    systemInstruction: { parts: [{ text: 'You are a patient teacher for every school and college subject. Answer in the language of the question (usually Bangla), step by step, then give a short summary. Say so when unsure. Refuse harmful or sexual requests.\n' + h.aiExtra }] },
+    generationConfig: { maxOutputTokens: 4096 }
+  }, 45000);
+  if (!r.ok) return send(res, 502, { error: 'ai error', status: r.status, detail: r.detail });
+  return r.text ? send(res, 200, { text: r.text }) : send(res, 422, { error: 'blocked' });
 }
 
 /* ---------- Suggestions from users -> admin's Gmail ----------
@@ -613,7 +624,7 @@ http.createServer(async (req, res) => {
       return send(res, 200, pub);
     }
 
-    if (req.method === 'POST' && url === '/api/study') return await aiTools(req, res, url);
+    if (req.method === 'POST' && url === '/api/study') return await aiTools(req, res);
 
     // Admin panel API
     if (url.startsWith('/api/admin/')) {
@@ -725,45 +736,14 @@ http.createServer(async (req, res) => {
         .filter((m) => m.parts[0].text.trim());
       while (contents.length && contents[0].role !== 'user') contents.shift();
       if (!contents.length || contents[contents.length - 1].role !== 'user') return send(res, 400, { error: 'message required' });
-      try {
-        const payload = {
-            systemInstruction: { parts: [{ text: AI_SYSTEM + (hub.aiExtra ? '\n' + hub.aiExtra : '') + (hub.news ? '\nLatest website updates from the admin (newest first). Share them when the user asks what is new' + (contents.length === 1 ? ', and mention the newest one in one short line at the end of this first reply' : '') + '. Do not invent other updates:\n' + hub.news : '') }] },
-            contents,
-            generationConfig: { maxOutputTokens: 2048 }
-          };
-        // If Google says "high demand" (503/429/500/504), retry once and then fall back to the other models.
-        const order = [model, ...AI_MODELS.map((m) => m.id).filter((id) => id !== model)];
-        let r = null;
-        for (let k = 0; k < order.length + 1; k++) {
-          const useModel = k === 0 ? order[0] : order[Math.min(k, order.length - 1)];
-          try {
-            r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + useModel + ':generateContent?key=' + encodeURIComponent(GEMINI_KEY), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-              signal: AbortSignal.timeout(25000)
-            });
-          } catch (e) { r = null; }
-          if (r && r.ok) break;
-          if (r && ![429, 500, 503, 504].includes(r.status)) break;
-          if (k < order.length) await new Promise((ok) => setTimeout(ok, 700));
-        }
-        if (!r) { console.error('gemini no response'); return send(res, 502, { error: 'ai error' }); }
-        if (!r.ok) {
-          let detail = '';
-          try { detail = String(((await r.json()).error || {}).message || '').replace(/AIza[\w-]+|AQ\.[\w.-]+/g, '***').slice(0, 200); } catch (e) { /* ignore */ }
-          console.error('gemini ' + r.status + ' ' + detail);
-          return send(res, 502, { error: 'ai error', status: r.status, detail });
-        }
-        const j = await r.json();
-        const text = (((j.candidates || [])[0] || {}).content || {}).parts;
-        const out = (text || []).map((p) => p.text || '').join('').trim();
-        if (!out) return send(res, 502, { error: 'empty answer' });
-        return send(res, 200, { text: out });
-      } catch (e) {
-        console.error('gemini ' + e.message);
-        return send(res, 502, { error: 'ai error' });
-      }
+      const r = await askGemini(model, {
+        systemInstruction: { parts: [{ text: AI_SYSTEM + (hub.aiExtra ? '\n' + hub.aiExtra : '') + (hub.news ? '\nLatest website updates from the admin (newest first). Share them when the user asks what is new' + (contents.length === 1 ? ', and mention the newest one in one short line at the end of this first reply' : '') + '. Do not invent other updates:\n' + hub.news : '') }] },
+        contents,
+        generationConfig: { maxOutputTokens: 2048 }
+      }, 25000);
+      if (!r.ok) return send(res, 502, { error: 'ai error', status: r.status || undefined, detail: r.detail });
+      if (!r.text) return send(res, 502, { error: 'empty answer' });
+      return send(res, 200, { text: r.text });
     }
 
     // Suggestion from the AI page -> admin's Gmail (login required)
@@ -956,6 +936,7 @@ http.createServer(async (req, res) => {
     return res.end(body);
   } catch (err) {
     console.error(err.message);
+    if (res.headersSent) return res.end();
     send(res, 500, { error: 'server error' });
   }
 }).listen(PORT, '0.0.0.0', () => console.log('Server running on port ' + PORT));
