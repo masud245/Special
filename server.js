@@ -570,7 +570,91 @@ async function verifyToken(token) {
   return { uid: payload.sub, name: payload.name || '', email: payload.email || '', verified: payload.email_verified === true };
 }
 
+/* ---------- user IDs, bans, poll, requests ---------- */
+const xmem = new Map(), xcache = new Map();
+const shortId = (uid) => 'MB' + require('crypto').createHash('sha256').update(String(uid)).digest('hex').slice(0, 8).toUpperCase();
+async function xget(key) {
+  if (!SA) return xmem.get(key) || null;
+  const hit = xcache.get(key);
+  if (hit && hit.t > Date.now()) return hit.d;
+  const r = await fsCall(DB + '/' + key);
+  const d = r ? JSON.parse(r.fields.json.stringValue) : null;
+  xcache.set(key, { d, t: Date.now() + 20000 });
+  return d;
+}
+async function xset(key, d) {
+  if (!SA) return void xmem.set(key, d);
+  await fsCall(DB + '/' + key, 'PATCH', { fields: { json: { stringValue: JSON.stringify(d) } } });
+  xcache.set(key, { d, t: Date.now() + 20000 });
+}
+async function xusers() {
+  if (!SA) return [...xmem].filter(([k]) => k.startsWith('users/')).map(([, v]) => v);
+  const out = [];
+  let next = '';
+  do {
+    const r = await fsCall(DB + '/users?pageSize=300' + (next ? '&pageToken=' + next : ''));
+    for (const x of (r && r.documents) || []) out.push(JSON.parse(x.fields.json.stringValue));
+    next = (r && r.nextPageToken) || '';
+  } while (next && out.length < 3000);
+  return out;
+}
+async function xapi(req, res, url) {
+  const id = url.split('/')[4];
+  if (url.startsWith('/api/x/banned/')) {
+    const u = /^MB[0-9A-F]{8}$/.test(id) ? await xget('users/' + id) : null;
+    return send(res, 200, { banned: !!(u && u.banned) });
+  }
+  const who = await rawUser(req);
+  const state = (await xget('x/state')) || { poll: null, roadmap: '', off: [] };
+  const admin = isAdmin(who);
+  let me = null;
+  if (who) {
+    const key = 'users/' + shortId(who.uid);
+    me = await xget(key);
+    if (!me) await xset(key, me = { id: shortId(who.uid), email: who.email || '', name: who.name || '', since: Date.now() });
+    if (me.banned && !admin) return send(res, 403, { banned: true, id: me.id });
+  }
+  const body = req.method === 'POST' ? await readJson(req) : {};
+  if (req.method === 'POST') {
+    if (!who) return send(res, 401, { error: 'login required' });
+    if (url === '/api/x/vote') {
+      const p = state.poll, n = Number(body.n);
+      if (!p || !Number.isInteger(n) || !p.options[n]) return send(res, 400, { error: 'no poll' });
+      if (me.poll !== p.id) await xset('users/' + me.id, me = { ...me, poll: p.id, vote: n });
+    } else if (url === '/api/x/request') {
+      await xset('users/' + me.id, me = { ...me, request: String(body.text || '').slice(0, 300) });
+    } else if (!admin) {
+      return send(res, 403, { error: 'admin only' });
+    } else if (url === '/api/x/ban') {
+      const key = 'users/' + String(body.id || '').trim().toUpperCase();
+      const u = /^users\/MB[0-9A-F]{8}$/.test(key) ? await xget(key) : null;
+      if (!u) return send(res, 404, { error: 'not found' });
+      await xset(key, { ...u, banned: !!body.banned });
+    } else if (url === '/api/x/admin') {
+      if (Array.isArray(body.options)) {
+        const options = body.options.map((o) => String(o).trim().slice(0, 80)).filter(Boolean).slice(0, 4);
+        state.poll = options.length > 1 ? { id: Date.now(), question: String(body.question || '').slice(0, 150), options } : null;
+      }
+      if (typeof body.roadmap === 'string') state.roadmap = body.roadmap.slice(0, 1500);
+      if (Array.isArray(body.off)) state.off = body.off.map(String).slice(0, 30);
+      await xset('x/state', state);
+    }
+  }
+  const out = { ...state, admin, id: me && me.id, voted: me && state.poll && me.poll === state.poll.id };
+  const users = state.poll || admin ? await xusers() : [];
+  if (state.poll) out.counts = state.poll.options.map((_, n) => users.filter((u) => u.poll === state.poll.id && u.vote === n).length);
+  if (admin) out.users = users.map((u) => ({ id: u.id, email: u.email, name: u.name, banned: !!u.banned, request: u.request }));
+  send(res, 200, out);
+}
+
 async function authUser(req) {
+  const who = await rawUser(req);
+  if (!who || isAdmin(who)) return who;
+  try { const u = await xget('users/' + shortId(who.uid)); if (u && u.banned) return null; } catch (e) { console.error(e.message); }
+  return who;
+}
+
+async function rawUser(req) {
   const h = req.headers.authorization || '';
   if (!h.startsWith('Bearer ')) return null;
   try { return await verifyToken(h.slice(7)); } catch (e) { return null; }
@@ -623,6 +707,8 @@ http.createServer(async (req, res) => {
       const { aiExtra, ...pub } = await loadHub();
       return send(res, 200, pub);
     }
+
+    if (url.startsWith('/api/x/')) return await xapi(req, res, url);
 
     if (req.method === 'POST' && url === '/api/study') return await aiTools(req, res);
 

@@ -2927,5 +2927,61 @@ onAuthStateChanged(auth,async u=>{ready=false;if(!u)return;try{const r=await fet
 }
 </script>
 <!--CREATOR_END-->
+<script type="module">
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+const $=(s,p=document)=>p.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ic=d=>'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+/* key: [name, icon, fields, message] */
+const T={
+cert:['Love Certificate','<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 8 5-3 5 3-2-8"/>',['প্রিয়জনের নাম','তোমার নাম'],v=>`ভালোবাসার সার্টিফিকেট\n\nএই মর্মে জানানো যাচ্ছে যে ${v[0]} আমার জীবনের সবচেয়ে প্রিয় মানুষ।\n— ${v[1]}`],
+iou:['IOU Reminder','<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.500" r="3"/>',['বন্ধুর নাম','কত টাকা','কবে দেওয়ার কথা','তোমার নাম'],v=>`ইমার্জেন্সি! ${v[0]}, আমার ${v[1]} টাকা কই?\nকথা ছিল ${v[2]}। আমার মানিব্যাগ এখন ICU-তে!\n— ${v[3]}`],
+treat:['Treat Due','<path d="M4 8h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 9h2a3 3 0 0 1 0 6h-2M8 2v3M12 2v3"/>',['কে খাওয়াবে','কী খাওয়াবে','তোমার নাম'],v=>`ট্রিট রসিদ\n${v[0]}-এর কাছে ${v[2]} পাবে: ${v[1]}।\nটালবাহানা করলে ডাবল!`],
+court:['Friend Court','<path d="M12 3v18M5 21h14M4 7h16M7 7l-4 7h8zM17 7l-4 7h8z"/>',['আসামির নাম','অভিযোগ','বাদীর নাম'],v=>`বন্ধুর আদালতের সমন\nআসামি: ${v[0]}\nঅভিযোগ: ${v[1]}\nবাদী: ${v[2]}\nশাস্তি: এক প্লেট ফুচকা।`],
+pact:['Friendship Pact','<path d="M6 2h9l4 4v16H6zM9 12h7M9 16h7"/>',['প্রথম বন্ধু','দ্বিতীয় বন্ধু','শর্ত'],v=>`বন্ধুত্বের চুক্তিপত্র\n${v[0]} ও ${v[1]}\nশর্ত: ${v[2]}\n\nসই: ${v[0]}\nসই: __________`],
+medal:['Title Medal','<path d="M8 3h8v6a4 4 0 0 1-8 0zM8 5H4a4 4 0 0 0 4 5M16 5h4a4 4 0 0 1-4 5M12 13v5M8 21h8"/>',['বন্ধুর নাম','খেতাব (যেমন সেরা কিপটা)'],v=>`অভিনন্দন ${v[0]}!\nতুমি পেলে "${v[1]}" পদক।`],
+wake:['Wake Up','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M19 3l3 3"/>',['কাকে জাগাবে','তোমার নাম'],v=>`ওঠো ${v[0]}! সূর্য অফিসে চলে গেছে, তুমি এখনো বালিশে!\n— ${v[1]}`]};
+const X={excuse:['Excuses','<path d="M21 12a9 9 0 1 1-3-7M21 3v5h-5"/>'],split:['Group Cost','<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 20a6 6 0 0 0-2-4"/>'],poll:['Poll','<path d="M4 20V10M12 20V4M20 20v-7"/>'],ask:['Request','<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 13h8a7 7 0 0 0-4-13"/>'],road:['Coming Soon','<path d="M5 22V3h13l-3 4 3 4H5"/>']};
+const name=k=>(T[k]||X[k]||['Admin'])[0];
+let S={off:[]},user=null;
+document.head.insertAdjacentHTML('beforeend','<style>#xx{position:fixed;inset:0;z-index:9999;background:#181b38;color:#fff;overflow:auto;padding:18px}#xx>div{max-width:480px;margin:auto}#xx button,#xx input,#xx textarea,#xfab{font:inherit;border-radius:12px;border:1px solid #444a78;background:#23274a;color:#fff;padding:11px;margin:5px 0;width:100%;box-sizing:border-box}#xx .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}#xx .g button{display:grid;justify-items:center;gap:8px;padding:18px}#xx .c{white-space:pre-wrap;background:#fff7ea;color:#3a2430;border-radius:14px;padding:22px;overflow-wrap:anywhere}#xfab{position:fixed;right:12px;bottom:100px;width:auto;z-index:50;background:#f2c46d;color:#181b38}</style>');
+function show(title,html){let o=$('#xx');if(!o){o=document.createElement('div');o.id='xx';document.body.append(o)}o.innerHTML=`<div><button id="xc">✕ Close</button><h2>${E(title)}</h2>${html}</div>`;$('#xc').onclick=()=>o.remove();return o}
+async function api(path,body){const h={};if(user)h.Authorization='Bearer '+await user.getIdToken();const r=await fetch('/api/x/'+path,{method:body?'POST':'GET',headers:h,body:body&&JSON.stringify(body)});const d=await r.json();
+ if(d.banned){localStorage.mbId=d.id;block(d.id)}if(!r.ok)throw d;return d}
+function block(id){document.body.innerHTML=`<p style="padding:40px;text-align:center">এই অ্যাকাউন্ট ব্যান করা হয়েছে।<br>ID: ${E(id)}</p>`}
+const share=(text,url)=>navigator.share?navigator.share({text,url}).catch(()=>{}):navigator.clipboard.writeText(text+(url?'\n'+url:'')).then(()=>alert('কপি হয়েছে'));
+function card(k,v){const text=T[k][3](v);show(name(k),`<div class="c">${E(text)}</div><button id="s">Share link</button>${k==='iou'?'<input id="d" type="date"><button id="r">কবে দেব, জানাও</button>':''}`);
+ $('#s').onclick=()=>share(name(k),location.origin+'/?c='+k+'&d='+encodeURIComponent(JSON.stringify(v)));
+ if(k==='iou')$('#r').onclick=()=>$('#d').value&&share(`${v[3]}, টাকাটা ${$('#d').value} তারিখে দিয়ে দেব। — ${v[0]}`)}
+function open(k){
+ if(T[k]){show(name(k),T[k][2].map(f=>`<input placeholder="${E(f)}" maxlength="120">`).join('')+'<button id="m">Create</button>');$('#m').onclick=()=>{const v=[...document.querySelectorAll('#xx input')].map(i=>i.value.trim());if(v.every(Boolean))card(k,v)}}
+ if(k==='excuse'){const a=['রাস্তায় এমন জ্যাম, রিকশাও ঘুমিয়ে পড়েছে।','চার্জার আমাকে ছেড়ে চলে গেছে।','বিছানা যেতে দিচ্ছিল না।','বৃষ্টি শুধু আমার বাসার সামনেই হচ্ছিল।'];show(name(k),'<div class="c" id="t"></div><button id="n">নতুন অজুহাত</button>');($('#n').onclick=()=>$('#t').textContent=a[Math.random()*a.length|0])()}
+ if(k==='split'){show(name(k),'<input id="a" type="number" placeholder="মোট খরচ"><input id="p" type="number" placeholder="কয়জন"><div class="c" id="t">—</div>');$('#xx').oninput=()=>{const a=+$('#a').value,p=Math.floor($('#p').value);$('#t').textContent=a>0&&p>0?'প্রত্যেকে '+Math.ceil(a/p)+' টাকা':'—'}}
+ if(k==='road')show(name(k),`<div class="c">${E(S.roadmap||'শীঘ্রই জানানো হবে।')}</div>`);
+ if(k==='ask'){show(name(k),'<textarea id="q" maxlength="300" placeholder="কোন ফিচার চাও?"></textarea><button id="m">Send</button>');$('#m').onclick=()=>user?api('request',{text:$('#q').value}).then(()=>show(name(k),'<p>পাঠানো হয়েছে।</p>')):alert('আগে লগইন করো')}
+ if(k==='poll')poll();
+}
+async function poll(){S=await api('state');const p=S.poll;if(!p)return show('Poll','<p>এখন কোনো পোল নেই।</p>');const max=Math.max(...S.counts);
+ show('Poll',`<h3>${E(p.question)}</h3>`+p.options.map((o,i)=>`<button data-n="${i}">${E(o)} — ${S.counts[i]} ভোট${max&&S.counts[i]===max?' ★':''}</button>`).join(''));
+ document.querySelectorAll('#xx [data-n]').forEach(b=>b.onclick=()=>!user?alert('আগে লগইন করো'):S.voted?alert('তুমি ভোট দিয়েছ'):api('vote',{n:+b.dataset.n}).then(poll))}
+function tools(){const all={...T,...X};show('All Tools',(S.id?`<p>Your ID: <b>${E(S.id)}</b></p>`:'')+'<div class="g">'+Object.keys(all).filter(k=>!(S.off||[]).includes(k)).map(k=>`<button data-k="${k}">${ic(all[k][1])}${name(k)}</button>`).join('')+'</div>'+(S.admin?'<button id="ad">Admin Controls</button>':''));
+ document.querySelectorAll('#xx [data-k]').forEach(b=>b.onclick=()=>open(b.dataset.k));if(S.admin)$('#ad').onclick=admin}
+async function admin(){S=await api('state');const p=S.poll||{options:[]};
+ show('Admin Controls',`<h3>Poll</h3><input id="pq" placeholder="প্রশ্ন" value="${E(p.question||'')}">${[0,1,2,3].map(i=>`<input class="po" placeholder="অপশন ${i+1}" value="${E(p.options[i]||'')}">`).join('')}<button id="ps">নতুন পোল প্রকাশ</button>
+<h3>Coming Soon</h3><textarea id="rm">${E(S.roadmap)}</textarea><button id="rs">Save</button>
+<h3>Tools on/off</h3>${Object.keys({...T,...X}).map(k=>`<button data-t="${k}">${name(k)}: ${S.off.includes(k)?'OFF':'ON'}</button>`).join('')}
+<h3>Users (${S.users.length})</h3><input id="f" placeholder="User ID / email"><button id="bn">Ban ID</button><button id="ub">Unban ID</button><div id="ul"></div>`);
+ const list=()=>$('#ul').innerHTML=S.users.filter(u=>(u.id+u.email).toLowerCase().includes($('#f').value.toLowerCase())).slice(0,100).map(u=>`<p><b>${E(u.id)}</b> ${u.banned?'(BANNED)':''}<br>${E(u.email)}${u.request?'<br>Request: '+E(u.request):''}</p>`).join('');list();$('#f').oninput=list;
+ const save=(path,b)=>api(path,b).then(admin,e=>alert(e.error));
+ $('#ps').onclick=()=>save('admin',{question:$('#pq').value,options:[...document.querySelectorAll('.po')].map(i=>i.value)});
+ $('#rs').onclick=()=>save('admin',{roadmap:$('#rm').value});
+ $('#bn').onclick=()=>confirm('Ban?')&&save('ban',{id:$('#f').value,banned:true});$('#ub').onclick=()=>save('ban',{id:$('#f').value,banned:false});
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;save('admin',{off:S.off.includes(k)?S.off.filter(x=>x!==k):[...S.off,k]})})}
+const q=new URLSearchParams(location.search);
+if(localStorage.mbId)api('banned/'+localStorage.mbId).then(d=>d.banned&&block(localStorage.mbId)).catch(()=>{});
+if(T[q.get('c')]){try{const v=JSON.parse(q.get('d'));card(q.get('c'),T[q.get('c')][2].map((_,i)=>String(v[i]||'').slice(0,120)))}catch{}}
+else if(!q.get('m')){const mm=$('#mm');for(const [t,d,f] of [['Poll',X.poll[1],poll],['All Tools','<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6"/>',tools]]){const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.innerHTML=ic(d)+'<span><b>'+t+'</b></span>';b.onclick=f;mm?.prepend(b)}
+ const fab=document.createElement('button');fab.id='xfab';fab.textContent='Tools';fab.onclick=tools;document.body.append(fab)}
+onAuthStateChanged(getAuth(),async u=>{user=u;try{S=await api('state');if(S.id)localStorage.mbId=S.id}catch{}});
+</script>
 </body>
 </html>
