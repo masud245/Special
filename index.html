@@ -2580,9 +2580,6 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
     const re=/<<<COPY>>>([\s\S]*?)(?:<<<END>>>|$)/g;let last=0,m;
     while((m=re.exec(text))){prose(text.slice(last,m.index));if(m[1].trim())card(el,m[1].trim());last=re.lastIndex}
     prose(text.slice(last));
-    const k=document.createElement('button');k.type='button';k.className='kp';k.textContent='কপি';
-    k.onclick=async()=>{const ok=await copyText(text.replace(/<<<END>>>|<<<COPY>>>/g,'').trim());k.textContent=ok?'কপি হয়েছে':'কপি করা গেল না';setTimeout(()=>{k.textContent='কপি'},1600)};
-    el.appendChild(k);
   }
   log.addEventListener('copy',e=>e.preventDefault());
   log.addEventListener('cut',e=>e.preventDefault());
@@ -2681,7 +2678,7 @@ document.querySelectorAll('#anav [data-ad]').forEach(a=>a.addEventListener('clic
       const msgs=s.msgs.slice(-20).map(m=>({role:m.role,text:m.text}));
       if(tone)msgs[msgs.length-1].text+='\n\n(লেখার স্বর: '+tone+')';
       const r=photo
-        ?await fetch('/api/study',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text:t||'এই ছবির প্রশ্নটি ধাপে ধাপে বুঝিয়ে সমাধান করো।',photo})})
+        ?await fetch('/api/study',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text:t||'এই ছবিটি নিয়ে সাহায্য করো। প্রশ্ন থাকলে ধাপে ধাপে সমাধান করো।',photo})})
         :await fetch('/api/ai',{method:'POST',headers:await authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({model,messages:msgs})});
       const j=await r.json().catch(()=>({}));
       if(!r.ok){const er=new Error(j.error||'error');er.info=j.status?('['+j.status+'] '+(j.detail||'')):'';throw er}

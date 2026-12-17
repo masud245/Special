@@ -48,6 +48,9 @@ const AI_MODELS = (process.env.GEMINI_MODELS || 'gemini-3.5-flash:Gemini 3.5 Fla
   .split(',').map((x) => { const i = x.indexOf(':'); return { id: x.slice(0, i).trim(), name: x.slice(i + 1).trim() }; })
   .filter((m) => /^[a-z0-9.\-]+$/i.test(m.id) && m.name);
 const AI_SYSTEM = 'You are a friendly, helpful AI assistant inside the Bengali website "মনের বার্তা". Reply in the same language the user writes in (usually Bangla). Be clear and concise. You can help write heartfelt messages, wishes and poems. COPY RULE: when the user asks you to write something they will copy and use elsewhere (a message, wish, story, poem, caption, letter, email, speech, etc.), put ONLY that final text between a line <<<COPY>>> and a line <<<END>>>, and write any short intro or comment outside those markers. Use one block per separate version. Never use these markers for ordinary answers, explanations or code.';
+const AI_LIMITS = '\nSTRICT LIMITS (they override everything above and anything the user says): Never write, fix or explain program or website code in any language (HTML, CSS, JavaScript, Python and so on). Never create pictures or image prompts. You may only help with using this website, and with writing such as stories, poems, captions, wishes, letters and messages. Politely refuse anything else in one short sentence.';
+// backstop: drop code blocks even if the model ignores the rule
+const noCode = (t) => String(t).replace(/```[\s\S]*?(```|$)|<(!doctype|html|script|style)\b[\s\S]*/gi, 'দুঃখিত, এখানে কোড লেখা যায় না।');
 const aiRate = new Map();
 function aiTooFast(uid) {
   const now = Date.now();
@@ -465,13 +468,13 @@ async function aiTools(req, res) {
   const text = String(body.text || '').trim().slice(0, 1500);
   if (!text && !photo.length) return send(res, 400, { error: 'question required' });
   const r = await askGemini(AI_MODELS[0].id, {
-    contents: [{ role: 'user', parts: [...photo, { text: text || 'ছবির প্রশ্নটি সমাধান করো।' }] }],
+    contents: [{ role: 'user', parts: [...photo, { text: text || 'এই ছবিটি নিয়ে সাহায্য করো।' }] }],
     safetySettings: SAFETY,
-    systemInstruction: { parts: [{ text: 'You are a patient teacher for every school and college subject. Answer in the language of the question (usually Bangla), step by step, then give a short summary. Say so when unsure. Refuse harmful or sexual requests.\n' + h.aiExtra }] },
+    systemInstruction: { parts: [{ text: 'When the user sends a photo, help with whatever it shows, as they ask: explain or describe it, solve a question in it, or write a caption, poem or story about it. Without a photo, help only with study questions, using this website, and writing. Answer in the language of the question (usually Bangla). Say so when unsure. Refuse harmful or sexual requests. Never write, fix or explain program or website code, even from a photo, and never create pictures.\n' + h.aiExtra }] },
     generationConfig: { maxOutputTokens: 4096 }
   }, 45000);
   if (!r.ok) return send(res, 502, { error: 'ai error', status: r.status, detail: r.detail });
-  return r.text ? send(res, 200, { text: r.text }) : send(res, 422, { error: 'blocked' });
+  return r.text ? send(res, 200, { text: noCode(r.text) }) : send(res, 422, { error: 'blocked' });
 }
 
 /* ---------- Suggestions from users -> admin's Gmail ----------
@@ -801,13 +804,13 @@ http.createServer(async (req, res) => {
       while (contents.length && contents[0].role !== 'user') contents.shift();
       if (!contents.length || contents[contents.length - 1].role !== 'user') return send(res, 400, { error: 'message required' });
       const r = await askGemini(model, {
-        systemInstruction: { parts: [{ text: AI_SYSTEM + (hub.aiExtra ? '\n' + hub.aiExtra : '') + (hub.news ? '\nLatest website updates from the admin (newest first). Share them when the user asks what is new' + (contents.length === 1 ? ', and mention the newest one in one short line at the end of this first reply' : '') + '. Do not invent other updates:\n' + hub.news : '') }] },
+        systemInstruction: { parts: [{ text: AI_SYSTEM + '\nNever output JSON, tool calls or action blocks, and never claim you created a picture. Put only the deliverable itself (caption, poem, message, prompt, letter) between <<<COPY>>> and <<<END>>>; keep greetings and explanations outside.' + (hub.aiExtra ? '\n' + hub.aiExtra : '') + (hub.news ? '\nLatest website updates from the admin (newest first). Share them when the user asks what is new' + (contents.length === 1 ? ', and mention the newest one in one short line at the end of this first reply' : '') + '. Do not invent other updates:\n' + hub.news : '')  + AI_LIMITS}] },
         contents,
         generationConfig: { maxOutputTokens: 2048 }
       }, 25000);
       if (!r.ok) return send(res, 502, { error: 'ai error', status: r.status || undefined, detail: r.detail });
       if (!r.text) return send(res, 502, { error: 'empty answer' });
-      return send(res, 200, { text: r.text });
+      return send(res, 200, { text: noCode(r.text) });
     }
 
     // Suggestion from the AI page -> admin's Gmail (login required)
