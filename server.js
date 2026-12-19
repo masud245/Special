@@ -89,8 +89,20 @@ const assets = {
   '/favicon.svg': { type: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' },
   '/favicon.ico': { type: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' },
   '/site.webmanifest': { type: 'application/manifest+json', body: manifest },
-  '/robots.txt': { type: 'text/plain; charset=utf-8', body: 'User-agent: *\nAllow: /\nDisallow: /*?m=\n' }
+  '/robots.txt': { type: 'text/plain; charset=utf-8', body: 'User-agent: *\nAllow: /\nDisallow: /*?m=\nDisallow: /admin\nDisallow: /account\nDisallow: /messages\nDisallow: /share\n' }
 };
+
+/* ---------- Page URLs: every menu option has its own address ----------
+   The same page is served for each of them; index.html reads the path and shows the right screen.
+   Anything else gets a real 404. Titles are set here too so link previews and search engines see them. */
+const SITE_NAME = 'মনের বার্তা';
+const ROUTE_TITLES = {
+  '/': '', '/create': 'বার্তা বানাও', '/messages': 'আমার বার্তা', '/guide': 'গাইড', '/features': 'ফিচার',
+  '/ai': 'এআই সহকারী', '/account': 'অ্যাকাউন্ট', '/share': 'শেয়ার', '/admin': 'অ্যাডমিন'
+};
+const PRIVATE_ROUTES = new Set(['/admin', '/account', '/messages', '/share']);
+const NOT_FOUND = '<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404</title>' +
+  '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1330;color:#fff;font-family:sans-serif;text-align:center"><div><h1>404</h1><p>পেজটি পাওয়া যায়নি।</p><a style="color:#f0d77a" href="/">হোমে ফিরে যাও</a></div></body></html>';
 
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
@@ -973,6 +985,12 @@ http.createServer(async (req, res) => {
     }
 
     // Pages
+    const route = (url === '/index.html' ? '/' : url).replace(/\/+$/, '') || '/';
+    if ((req.method !== 'GET' && req.method !== 'HEAD') || !(route in ROUTE_TITLES)) {
+      if (url.startsWith('/api/')) return send(res, 404, { error: 'not found' });
+      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY });
+      return res.end(NOT_FOUND);
+    }
     const isViewer = u.searchParams.has('m');
     const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...SECURITY };
     if (isViewer) {
@@ -988,7 +1006,9 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { ...headers, 'Content-Encoding': enc, Vary: 'Accept-Encoding', 'Content-Length': vb.length });
       return res.end(vb);
     }
-    const html = withSite(fullPage, await loadSite());
+    if (PRIVATE_ROUTES.has(route)) headers['X-Robots-Tag'] = 'noindex, nofollow';
+    let html = withSite(fullPage, await loadSite());
+    if (ROUTE_TITLES[route]) html = html.replace(/<title>[^<]*<\/title>/, () => '<title>' + ROUTE_TITLES[route] + ' — ' + SITE_NAME + '</title>');
     if (!enc) { res.writeHead(200, headers); return res.end(html); }
     const key = enc + crypto.createHash('md5').update(html).digest('hex');
     let body = zipCache.get(key);
