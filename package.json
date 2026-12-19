@@ -1,14 +1,10 @@
 {
   "name": "moner-barta",
-  "version": "4.0.0",
-  "description": "মনের বার্তা — প্রিয়জনের জন্য সুন্দর, অ্যানিমেটেড বার্তা তৈরি করো আর এক লিঙ্কে শেয়ার করো।",
+  "version": "1.0.0",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
-  "keywords": ["বার্তা", "শুভেচ্ছা", "জন্মদিন", "greeting", "bangla"],
-  "license": "UNLICENSED",
-  "private": true,
   "engines": {
     "node": ">=18"
   }
