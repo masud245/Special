@@ -8,7 +8,7 @@ const zlib = require('zlib');
 // Literal path so Vercel bundles index.html with the function
 const raw = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const PORT = process.env.PORT || 3000;
-const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'studyzone-a067d';
+const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'monerbarta-ad9f4';
 
 /* ---------- Two versions of the page ----------
    1. full   : the creator site (title, logo, social tags, login, builder)
