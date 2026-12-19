@@ -877,11 +877,24 @@ html.ai-on #foot,html.ai-on footer{display:none!important}
      <summary>⚙️ স্থায়ীভাবে সেভ করার সেটআপ (একবারই)</summary>
      <p>১) অ্যাডমিন Gmail ঠিক করা আছে: <b>masudbd10k@gmail.com</b>। (বদলাতে চাইলে সার্ভারের Environment Variable <b>ADMIN_EMAILS</b> দাও।)</p>
      <p>২) Firebase Console → Firestore Database → Rules-এ নিচের অংশ যোগ করে Publish করো:</p>
-     <pre>match /siteConfig/{doc} {
-  allow read: if true;
-  allow write: if request.auth != null
-    &amp;&amp; request.auth.token.email_verified == true
-    &amp;&amp; request.auth.token.email == 'masudbd10k@gmail.com';
+     <pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // অ্যাডমিনের যোগ করা ফিচার: সবাই পড়তে পারবে, শুধু অ্যাডমিন লিখতে পারবে
+    match /siteConfig/features {
+      allow read: if true;
+      allow write: if request.auth != null
+        &amp;&amp; request.auth.token.email_verified == true
+        &amp;&amp; request.auth.token.email == 'masudbd10k@gmail.com';
+    }
+
+    // messages, streaks, users, feedback, siteConfig/content, siteConfig/hub:
+    // শুধু সার্ভার (Service Account) ব্যবহার করে, তাই ব্রাউজার থেকে সব বন্ধ
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
 }</pre>
      <p>৩) কোডটি একটি নিরাপদ স্যান্ডবক্সে চলে: ওয়েবসাইটের লগইন, কুকি বা অন্য বার্তার ডেটায় হাত দিতে পারে না। তাই কোডে localStorage ব্যবহার কোরো না।</p>
     </details>
@@ -2150,12 +2163,12 @@ async function loadMine(){
   box.innerHTML='<div class="empty">লোড হচ্ছে…</div>';
   try{
     const r=await fetch('/api/my',{headers:await authHeaders()});
-    if(!r.ok)throw 0;
+    if(!r.ok)throw r.status;
     const {items,streak}=await r.json();
     box.textContent='';
     if(!items.length){box.innerHTML='<div class="empty">এখনও কোনো বার্তা বানাওনি। "বানাও" থেকে প্রথম বার্তাটি তৈরি করো।</div>';return}
     for(const it of items)box.appendChild(row(it));
-  }catch(e){box.innerHTML='<div class="empty">বার্তাগুলো আনা গেল না। একটু পরে আবার চেষ্টা করো।</div>'}
+  }catch(e){box.innerHTML='<div class="empty">বার্তাগুলো আনা গেল না। একটু পরে আবার চেষ্টা করো।'+(typeof e==='number'?' (কোড '+e+')':'')+'</div>'}
 }
 function row(it){
   const link=location.origin+'/?m='+it.id;
@@ -2215,7 +2228,7 @@ async function loadAllMsgs(reset){
   more.disabled=true;
   try{
     const r=await fetch('/api/admin/messages?offset='+amNext+'&limit=20',{headers:await authHeaders()});
-    if(!r.ok)throw 0;
+    if(!r.ok)throw r.status;
     const d=await r.json();
     if(reset)box.textContent='';
     if(!d.items.length&&reset)box.innerHTML='<div class="empty">এখনও কোনো বার্তা তৈরি হয়নি।</div>';
@@ -2223,7 +2236,7 @@ async function loadAllMsgs(reset){
     amNext=d.next===null?0:d.next;
     more.hidden=d.next===null;
     $('amHead').textContent='সব বার্তা ('+bn(d.total)+')';
-  }catch(e){if(reset)box.innerHTML='<div class="empty">বার্তাগুলো আনা গেল না। একটু পরে আবার চেষ্টা করো।</div>'}
+  }catch(e){if(reset)box.innerHTML='<div class="empty">বার্তাগুলো আনা গেল না। একটু পরে আবার চেষ্টা করো।'+(typeof e==='number'?' (কোড '+e+')':'')+'</div>'}
   more.disabled=false;amBusy=false;
 }
 function amRow(it){

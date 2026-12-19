@@ -4,6 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const os = require('os');
 const zlib = require('zlib');
+const https = require('https');
 
 // Literal path so Vercel bundles index.html with the function
 const raw = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -35,8 +36,8 @@ const zipCache = new Map(); // compressed page cache
 // and served with no database wait, no per-request work and a short browser/CDN cache.
 const pack = (html) => ({
   html,
-  br: zlib.brotliCompressSync(Buffer.from(html), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }),
-  gzip: zlib.gzipSync(Buffer.from(html), { level: 9 })
+  br: zlib.brotliCompressSync(Buffer.from(html), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }),
+  gzip: zlib.gzipSync(Buffer.from(html), { level: 6 })
 });
 const viewerPack = pack(viewerPage);
 
@@ -146,6 +147,48 @@ async function streakCheckin(uid) {
   return { cur: st.c, best: st.b, day: today, inc };
 }
 
+/* ---------- Network calls to Google (token, Firestore, certificates) ----------
+   Serverless hosts freeze the process between requests. A keep-alive connection that was open before
+   the freeze is then dead, and the call just hangs until it times out ("The operation was aborted due to timeout").
+   So every Google call uses a brand-new connection (Connection: close, IPv4) and is retried once. */
+function gfetchOnce(url, opt, ms) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const body = opt.body == null ? null : String(opt.body);
+    const headers = Object.assign({ Connection: 'close', 'Accept-Encoding': 'identity' }, opt.headers || {});
+    if (body !== null) headers['Content-Length'] = Buffer.byteLength(body);
+    let done = false;
+    let timer = null;
+    const finish = (fn, v) => { if (done) return; done = true; clearTimeout(timer); fn(v); };
+    const req = https.request({ hostname: u.hostname, port: u.port || 443, path: u.pathname + u.search, method: opt.method || 'GET', headers, agent: false, family: 4 }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('error', (e) => finish(reject, e));
+      res.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        finish(resolve, {
+          ok: res.statusCode >= 200 && res.statusCode < 300,
+          status: res.statusCode,
+          headers: { get: (k) => { const v = res.headers[String(k).toLowerCase()]; return Array.isArray(v) ? v.join(', ') : (v || null); } },
+          text: async () => text,
+          json: async () => JSON.parse(text)
+        });
+      });
+    });
+    timer = setTimeout(() => { req.destroy(); finish(reject, new Error('The operation was aborted due to timeout (' + u.hostname + ')')); }, ms);
+    req.on('error', (e) => finish(reject, e));
+    if (body !== null) req.write(body);
+    req.end();
+  });
+}
+async function gfetch(url, opt) {
+  opt = opt || {};
+  const total = opt.timeout || 8000;
+  const first = Math.min(total, 3500);
+  try { return await gfetchOnce(url, opt, first); }
+  catch (e) { return await gfetchOnce(url, opt, Math.max(2000, total - first)); }
+}
+
 /* ---------- Admin-added features (HTML code) ----------
    Admin = a Google account whose verified e-mail is listed in the ADMIN_EMAILS env var (comma separated).
    Features are stored in Firestore (document siteConfig/features) so they survive restarts and serverless cold starts.
@@ -188,7 +231,7 @@ async function refreshFeatures() {
   featLoaded = Date.now();
   if (featDirty) return;
   try {
-    const r = await fetch(FS_URL, { signal: AbortSignal.timeout(4000) });
+    const r = await gfetch(FS_URL, { timeout: 5000 });
     if (r.ok) {
       const j = await r.json();
       const s = j.fields && j.fields.json && j.fields.json.stringValue;
@@ -210,11 +253,11 @@ async function saveFeatures(list, idToken) {
   featDirty = true;
   try { fs.writeFileSync(FEATURES_FILE, JSON.stringify(list)); } catch (e) { /* read-only disk is fine */ }
   try {
-    const r = await fetch(FS_URL + '?updateMask.fieldPaths=json', {
+    const r = await gfetch(FS_URL + '?updateMask.fieldPaths=json', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idToken },
       body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(list) } } }),
-      signal: AbortSignal.timeout(6000)
+      timeout: 8000
     });
     if (r.ok) { featDirty = false; storage = 'firestore'; return { persisted: true }; }
     storage = 'memory';
@@ -228,36 +271,63 @@ async function saveFeatures(list, idToken) {
 /* ---------- Permanent message storage (Firestore) ----------
    Set FIREBASE_SERVICE_ACCOUNT to the full JSON of a service account key.
    Without it, messages stay in memory only. */
-const SA = process.env.FIREBASE_SERVICE_ACCOUNT ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT) : null;
+function loadSA() {
+  let t = String(process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
+  if (!t) return null;
+  try {
+    if (t[0] === '"' || t[0] === "'") t = t.slice(1, -1);
+    const o = JSON.parse(t);
+    if (o.private_key) o.private_key = String(o.private_key).replace(/\\n/g, '\n');
+    return o;
+  } catch (e) {
+    console.error('FIREBASE_SERVICE_ACCOUNT is not valid JSON: ' + e.message);
+    return null;
+  }
+}
+const SA = loadSA();
 const DB = 'projects/' + PROJECT_ID + '/databases/(default)/documents';
 const API = 'https://firestore.googleapis.com/v1/';
 let access = null;
 let accessExp = 0;
+let accessP = null;
 async function accessToken() {
   if (access && Date.now() < accessExp) return access;
-  const enc = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const now = Math.floor(Date.now() / 1000);
-  const data = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc({ iss: SA.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
-  const sig = crypto.createSign('RSA-SHA256').update(data).sign(SA.private_key, 'base64url');
-  const r = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: data + '.' + sig }),
-    signal: AbortSignal.timeout(6000)
-  });
-  if (!r.ok) throw new Error('db auth failed ' + r.status);
-  access = (await r.json()).access_token;
-  accessExp = Date.now() + 3300 * 1000;
-  return access;
+  if (accessP) return accessP;
+  accessP = (async () => {
+    const enc = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+    const now = Math.floor(Date.now() / 1000);
+    const data = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc({ iss: SA.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+    const sig = crypto.createSign('RSA-SHA256').update(data).sign(SA.private_key, 'base64url');
+    const r = await gfetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: data + '.' + sig }).toString(),
+      timeout: 8000
+    });
+    if (!r.ok) {
+      let why = '';
+      try { const j = await r.json(); why = ' ' + (j.error_description || j.error || ''); } catch (e) { /* no body */ }
+      throw new Error('db auth failed ' + r.status + why.slice(0, 200));
+    }
+    access = (await r.json()).access_token;
+    accessExp = Date.now() + 3300 * 1000;
+    return access;
+  })();
+  try { return await accessP; } finally { accessP = null; }
 }
 async function fsCall(url, method, body) {
-  const r = await fetch(API + url, {
+  const r = await gfetch(API + url, {
     method: method || 'GET',
     headers: { Authorization: 'Bearer ' + (await accessToken()), 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(8000)
+    timeout: 8000
   });
   if (r.status === 404) return null;
-  if (!r.ok) throw new Error('db error ' + r.status);
+  if (!r.ok) {
+    let why = '';
+    try { const j = await r.json(); why = ' ' + ((j.error && (j.error.status + ': ' + j.error.message)) || ''); } catch (e) { /* no body */ }
+    throw new Error('db error ' + r.status + why.slice(0, 300));
+  }
   return r.json();
 }
 const fromFs = (d) => ({ ...JSON.parse(d.fields.json.stringValue), v: Number(d.fields.v.integerValue || 0) });
@@ -542,7 +612,7 @@ let certs = null;
 let certsExp = 0;
 async function getCerts() {
   if (certs && Date.now() < certsExp) return certs;
-  const r = await fetch('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com');
+  const r = await gfetch('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com', { timeout: 8000 });
   if (!r.ok) throw new Error('certs unavailable');
   const m = /max-age=(\d+)/.exec(r.headers.get('cache-control') || '');
   certs = await r.json();
@@ -670,7 +740,14 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://localhost');
     const url = u.pathname;
 
-    if (req.method === 'GET' && url === '/healthz') return send(res, 200, { ok: true, storage: SA ? 'firestore' : 'memory' });
+    if (req.method === 'GET' && url === '/healthz') {
+      const out = { ok: true, storage: SA ? 'firestore' : 'memory' };
+      if (u.searchParams.has('db') && SA) {
+        try { await fsCall(DB + ':runQuery', 'POST', { structuredQuery: { from: [{ collectionId: 'messages' }], limit: 1 } }); out.db = 'ok'; }
+        catch (e) { out.db = 'error: ' + e.message; }
+      }
+      return send(res, 200, out);
+    }
 
     if (req.method === 'GET' && assets[url]) {
       const a = assets[url];
