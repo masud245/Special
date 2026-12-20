@@ -74,6 +74,9 @@ h1 svg,.hi svg,.gift svg,ul.rs svg,.btn.o svg{stroke:#fff}
 ul.rs li{display:flex;align-items:center;gap:10px;text-align:left}
 .tp button{display:flex;align-items:center;justify-content:center;gap:6px}
 .fbh button{display:grid;place-items:center}
+.cd{display:none}[data-m=card] .cd{display:block}.nt{margin:0 0 10px;font-size:.9rem;opacity:.75}.btn:disabled{opacity:.55;cursor:not-allowed}
+.cd4{display:flex;gap:10px;justify-content:center}.cc{background:#ffffff2e;border-radius:16px;padding:12px 6px;min-width:70px}.cc b{display:block;font-size:2rem}.cc small{opacity:.9}
+select{width:100%;font:inherit;padding:11px 13px;border:2px solid #f3c6e3;border-radius:12px;background:#fff;color:#3b1f4a}
 </style>
 </head>
 <body data-m="link">
@@ -84,7 +87,8 @@ ul.rs li{display:flex;align-items:center;gap:10px;text-align:left}
   <button class="fbb" id="fb" aria-label="অ্যাডমিনকে পরামর্শ পাঠান" title="পরামর্শ পাঠান"><i class="ic" data-ic="bulb" data-s="26"></i></button>
   <h1><i class="ic" data-ic="logo" data-s="46"></i> মনের বার্তা</h1>
   <p class="sub">প্রিয় মানুষের জন্মদিনে মনের কথা সাজিয়ে পাঠান</p>
-  <button class="btn big" id="bl"><i class="ic" data-ic="link" data-s="40"></i><span>লিঙ্ক তৈরি<small>ছবি, ভয়েস, চিঠি ও বেলুনের বার্তাসহ অ্যানিমেশনওয়ালা লিঙ্ক</small></span></button>
+  <div class="box" id="rest" hidden><h3><i class="ic" data-ic="moon" data-s="28"></i> ওয়েবসাইট এখন বিশ্রামে আছে</h3><p class="nt" style="margin:0;opacity:.9">অনেকে একসাথে লিঙ্ক বানানোয় কিছুক্ষণ থামানো হয়েছে। প্রায় <b id="rm">০</b> মিনিট পরে নিজে থেকেই চালু হবে। কার্ড বানানো এখনও চালু আছে, আর পাঠানো লিঙ্কগুলোও খুলবে।</p></div>
+  <button class="btn big" id="bl"><i class="ic" data-ic="link" data-s="40"></i><span>লিঙ্ক তৈরি<small>কারণ, চিঠি ও বেলুনের বার্তাসহ অ্যানিমেশনওয়ালা লিঙ্ক</small></span></button>
   <button class="btn big" id="bc"><i class="ic" data-ic="card" data-s="40"></i><span>কার্ড বানান<small>নিজের লেখা ও ছবিসহ সুন্দর কার্ড, ছবি হিসেবে ডাউনলোড</small></span></button>
 </section>
 
@@ -95,14 +99,15 @@ ul.rs li{display:flex;align-items:center;gap:10px;text-align:left}
     <input id="ag" inputmode="numeric" maxlength="3" placeholder="বয়স (না লিখলেও চলবে)">
     <input id="fr" maxlength="40" placeholder="আপনার নাম (কে পাঠাচ্ছে)"></div>
   <div class="box"><h3><i class="ic" data-ic="heart"></i> ২. ৫টি কারণ: কেন সে স্পেশাল</h3><div id="rs"></div></div>
-  <div class="box"><h3><i class="ic" data-ic="photo"></i> ৩. স্মৃতির ছবি ও ক্যাপশন (সর্বোচ্চ ৬টি)</h3><div id="ps"></div></div>
-  <div class="box lk"><h3><i class="ic" data-ic="mic"></i> ৪. ভয়েস মেসেজ (ঐচ্ছিক)</h3>
-    <button class="btn o" id="rec" type="button"><i class="ic" data-ic="mic" data-s="20"></i><span>রেকর্ড শুরু</span></button>
-    <audio id="au" controls hidden style="width:100%;margin-top:10px"></audio></div>
-  <div class="box"><h3><i class="ic" data-ic="letter"></i> ৫. আপনার চিঠি</h3>
+  <div class="box cd"><h3><i class="ic" data-ic="photo"></i> ৩. কার্ডের ছবি (ঐচ্ছিক)</h3><p class="nt">ছবিটি আপনার ফোনেই থাকে, কোথাও আপলোড হয় না।</p><div id="ps"></div></div>
+  <div class="box"><h3><i class="ic" data-ic="letter"></i> ৪. আপনার চিঠি</h3>
     <textarea id="lt" maxlength="1500" placeholder="মনের কথাগুলো লিখুন…"></textarea>
     <input id="sg" maxlength="40" placeholder="শেষে সই, যেমন: ইতি, তোমার বন্ধু"></div>
-  <div class="box lk"><h3><i class="ic" data-ic="balloon"></i> ৬. ৪টি বেলুনের ছোট বার্তা</h3><div id="bs"></div></div>
+  <div class="box lk"><h3><i class="ic" data-ic="balloon"></i> ৫. ৪টি বেলুনের ছোট বার্তা</h3><div id="bs"></div></div>
+  <div class="box lk"><h3><i class="ic" data-ic="clock"></i> ৬. কাউন্টডাউন ও দেখার সীমা</h3>
+    <p class="nt">জন্মদিনের তারিখ ও সময় দিলে তখন পর্যন্ত লিঙ্ক বন্ধ থাকবে ও কাউন্টডাউন চলবে। ফাঁকা রাখলে সাথে সাথে খুলবে।</p>
+    <input id="cdt" type="datetime-local">
+    <select id="mv"><option value="1">১ বার দেখলে সার্ভার থেকে মুছে যাবে</option><option value="2" selected>২ বার দেখলে সার্ভার থেকে মুছে যাবে</option><option value="3">৩ বার দেখলে সার্ভার থেকে মুছে যাবে</option></select></div>
   <div class="box lk"><h3><i class="ic" data-ic="lock"></i> ৭. গোপন পিন (ঐচ্ছিক)</h3>
     <input id="pin" maxlength="12" placeholder="কমপক্ষে ৪ অক্ষর। না দিলে লিঙ্ক সবার জন্য খোলা"></div>
   <button class="btn" id="go"><i class="ic" data-ic="sparkle" data-s="20"></i>তৈরি করুন</button>
@@ -111,7 +116,7 @@ ul.rs li{display:flex;align-items:center;gap:10px;text-align:left}
 
 <section id="rl" hidden>
   <h1><i class="ic" data-ic="sparkle" data-s="40"></i> লিঙ্ক তৈরি!</h1><p class="sub">এই লিঙ্কটি পাঠিয়ে দিন</p>
-  <div class="box"><input id="lk" readonly>
+  <div class="box"><input id="lk" readonly><p class="nt" id="ri"></p>
     <button class="btn" id="cp"><i class="ic" data-ic="copy" data-s="20"></i>কপি</button>
     <button class="btn" id="wa"><i class="ic" data-ic="chat" data-s="20"></i>WhatsApp-এ পাঠান</button>
     <button class="btn" id="sh"><i class="ic" data-ic="share" data-s="20"></i>শেয়ার</button>
@@ -185,6 +190,8 @@ const P={
  send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
  close:'<path d="M6 6l12 12M18 6L6 18"/>',
  stop:'<rect x="6" y="6" width="12" height="12" rx="2.5"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
  gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13.5h18M12 9C10 5 6 5 6 7.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>'};
 const ic=(k,z=26)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="url(#g)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
 const setFav=k=>{let l=$('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.append(l)}
@@ -213,18 +220,10 @@ function tick(){fx2.clearRect(0,0,fc.width,fc.height);ps.forEach(p=>{p.y+=p.v;p.
 for(let i=0;i<5;i++)$('#rs').append(inp('r','কারণ '+(i+1)));
 for(let i=0;i<4;i++)$('#bs').append(inp('bl','বেলুন '+(i+1)+'-এর বার্তা'));
 const shrink=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let q=.8,u;do{u=c.toDataURL('image/jpeg',q);q-=.1}while(u.length>90000&&q>.2);r(u)};i.src=URL.createObjectURL(f)});
-for(let i=0;i<6;i++){const d=H('div','ph'),f=H('input'),im=H('img'),c=inp('cap','ক্যাপশন');f.type='file';f.accept='image/*';im.hidden=true;
+for(let i=0;i<1;i++){const d=H('div','ph'),f=H('input'),im=H('img'),c=inp('cap','ক্যাপশন');f.type='file';f.accept='image/*';im.hidden=true;
   f.onchange=async()=>{if(f.files[0]){photos[i]=await shrink(f.files[0]);im.src=photos[i];im.hidden=false}};
   d.append(im,f,c);$('#ps').append(d)}
 
-$('#rec').onclick=async()=>{
-  if(mr&&mr.state==='recording'){mr.stop();return}
-  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(st,{audioBitsPerSecond:24000});const ch=[];
-    mr.ondataavailable=e=>ch.push(e.data);
-    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(tm);setBtn($('#rec'),'mic','আবার রেকর্ড করুন');
-      const fr=new FileReader();fr.onload=()=>{audio=fr.result;$('#au').src=audio;$('#au').hidden=false};fr.readAsDataURL(new Blob(ch,{type:mr.mimeType}))};
-    mr.start();setBtn($('#rec'),'stop','থামান (সর্বোচ্চ ১৫ সেকেন্ড)');tm=setTimeout(()=>mr.stop(),15000)
-  }catch(e){toast('মাইক্রোফোন চালু করা যায়নি')}};
 
 const start=m=>{mode=m;document.body.dataset.m=m;setFav(m==='link'?'link':'card');setBtn($('#ft'),m==='link'?'link':'card',m==='link'?'লিঙ্ক তৈরি':'কার্ড বানান',40);show('form')};
 $('#bl').onclick=()=>start('link');$('#bc').onclick=()=>start('card');$('#back').onclick=()=>{setFav('logo');show('home')};
@@ -239,10 +238,13 @@ $('#go').onclick=async()=>{
   const d=collect();if(!d.name)return toast('যার জন্মদিন, তার নাম লিখুন');
   if(mode==='card')return card(d);
   const pin=val('#pin');if(pin&&pin.length<4)return toast('পিন কমপক্ষে ৪ অক্ষরের হবে');
+  const t=new Date(val('#cdt')).getTime(),openAt=isNaN(t)?0:t,maxViews=+$('#mv').value;
+  if(openAt&&openAt<Date.now())return toast('কাউন্টডাউনের সময় ভবিষ্যতের হতে হবে');
   $('#go').disabled=true;toast('লিঙ্ক তৈরি হচ্ছে…');
-  try{const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,pin})});
-    const j=await r.json();if(!r.ok)throw j.error;
+  try{const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,photos:[],audio:null,pin,openAt,maxViews})});
+    const j=await r.json();if(!r.ok){if(j.sleeping){await status();show('home')}throw j.error}
     const link=location.origin+'/c/'+j.id;$('#lk').value=link;show('rl');setFav('logo');fx(0,60);
+    $('#ri').textContent=(openAt?'খোলার সময়: '+new Date(openAt).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})+'। ':'')+'প্রাপক '+bn(maxViews)+' বার দেখলে লিঙ্কটি সার্ভার থেকে মুছে যাবে।';
     const txt=`তোমার জন্য একটি সারপ্রাইজ বার্তা!${pin?' পিন: '+pin:''}\n${link}`;
     $('#cp').onclick=()=>navigator.clipboard.writeText(link).then(()=>toast('কপি হয়েছে'));
     $('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(txt));
@@ -276,16 +278,29 @@ async function card(d){
     else if(navigator.share)navigator.share({text:txt}).catch(()=>{});else $('#ct').click()})}
 
 /* ভিউয়ার: লিঙ্কে ঢুকলে */
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 async function viewer(id){
-  show('vw');const st=$('#st');
+  show('vw');
   const r=await fetch('/api/cards/'+id).catch(()=>null);
-  if(!r||!r.ok)return st.replaceChildren(HI('letter','এই বার্তাটি খুঁজে পাওয়া যায়নি'));
-  const j=await r.json();if(!j.locked)return play(j);
-  const w=H('div','sc'),i=H('input');i.type='password';i.placeholder='গোপন পিন';
-  const b=BT('btn','lock','খুলুন');
+  if(!r||!r.ok)return $('#st').replaceChildren(HI('letter','এই বার্তাটি পাওয়া যায়নি, হয়তো আগেই দেখা হয়ে গেছে'));
+  route(id,await r.json())}
+function route(id,j){if(j.wait)wait(id,j);else if(j.locked)lockScreen(id,j);else play(j)}
+function lockScreen(id,j){
+  const w=H('div','sc'),i=H('input'),b=BT('btn','lock','খুলুন');i.type='password';i.placeholder='গোপন পিন';
   b.onclick=async()=>{const q=await fetch('/api/cards/'+id+'/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:i.value})});
-    const d=await q.json();q.ok?play(d):toast(d.error||'পিন ঠিক নয়')};
-  w.append(G('lock'),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ আছে'),i,b);st.replaceChildren(w)}
+    const d=await q.json();if(q.ok)play(d);else if(q.status===425)wait(id,d);else toast(d.error||'পিন ঠিক নয়')};
+  w.append(G('lock'),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ আছে'),i,b);$('#st').replaceChildren(w)}
+function wait(id,j){
+  const w=H('div','sc'),box=H('div','cd4'),off=j.now-Date.now();
+  const cells=['দিন','ঘণ্টা','মিনিট','সেকেন্ড'].map(l=>{const c=H('div','cc'),n=H('b','','০');c.append(n,H('small','',l));box.append(c);return n});
+  setFav('clock');document.title='সারপ্রাইজ অপেক্ষা করছে';
+  w.append(G('gift'),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ অপেক্ষা করছে'),H('p','','সময় হলেই এটি নিজে থেকে খুলবে'),box);$('#st').replaceChildren(w);
+  const tick=async()=>{const ms=j.openAt-(Date.now()+off);
+    if(ms<=0){clearInterval(iv);const q=await fetch('/api/cards/'+id).catch(()=>null);
+      if(!q||!q.ok)return $('#st').replaceChildren(HI('letter','এই বার্তাটি পাওয়া যায়নি'));
+      const k=await q.json();if(k.wait)return setTimeout(()=>wait(id,k),1500);fx(0,70);return route(id,k)}
+    const t=Math.floor(ms/1000);[Math.floor(t/86400),Math.floor(t%86400/3600),Math.floor(t%3600/60),t%60].forEach((x,i)=>cells[i].textContent=bn(x))};
+  const iv=setInterval(tick,1000);tick()}
 
 function play(d){
   const st=$('#st'),done=new Set(),put=f=>{const w=H('div','sc');st.replaceChildren(w);f(w);return w};
@@ -293,8 +308,6 @@ function play(d){
   const opts=[
     ['balloon','বেলুনের বার্তা','ফাটিয়ে পড়ো',d.balloons.length,balloons],
     ['heart','কেন তুমি স্পেশাল','কয়েকটি কারণ',d.reasons.length,reasons],
-    ['photo','স্মৃতির ছবি','সুন্দর কিছু মুহূর্ত',d.photos.length,gallery],
-    ['mic','ভয়েস মেসেজ','শুনে নাও',d.audio&&d.audio.startsWith('data:audio/'),voice],
     ['letter','আমার চিঠি','মনের কথা',d.letter,letter]].filter(o=>o[3]);
   function gift(w){const g=H('button','gift');g.innerHTML=ic('gift',130);g.onclick=()=>{fx(0,60);wish()};
     w.append(H('p','',d.name),g,H('h2','','তোমার জন্য একটি ছোট্ট সারপ্রাইজ'),H('p','','psst… গিফটটিতে ট্যাপ করো'))}
@@ -313,6 +326,7 @@ function play(d){
       hs.forEach(h=>{if(f>h.d){const k=Math.min(1,(f-h.d)/20);x.fillStyle=h.c;hrt(x,h.x,h.y,h.s*k*.9)}});
       if(++f<260&&cv.isConnected)requestAnimationFrame(a)})()}
   function menu(w){setFav('gift');w.append(HI('gift','তোমার জন্য সাজানো বার্তা'));
+    if(d.left!=null)w.append(H('p','nt',d.left>0?'এই লিঙ্কটি আর '+bn(d.left)+' বার খোলা যাবে':'এটিই শেষবার, পেজ রিফ্রেশ করলে আর খুলবে না'));
     opts.forEach(([ik,t,s,,fn])=>{const r=H('div','opt'),x=H('div',''),b=BT('btn',done.has(t)?'check':'arrowR',done.has(t)?'আবার খুলুন':'খুলুন');
       x.append(H('b','',t),H('small','',s));
       b.onclick=()=>{done.add(t);setFav(ik);put(v=>{fn(v);const k=BT('btn o','arrowL','ফিরে যান');k.onclick=()=>put(menu);v.append(k)})};
@@ -321,11 +335,13 @@ function play(d){
     d.balloons.forEach((t,i)=>{const b=H('button','bal');b.innerHTML=ic('balloon',84);b.style.filter=`hue-rotate(${i*80}deg)`;b.style.animationDelay=i*.4+'s';
       b.onclick=()=>{b.remove();m.textContent=t;fx(0,25)};bs.append(b)});w.append(HI('balloon','বেলুনের বার্তা'),bs,m)}
   function reasons(w){const u=H('ul','rs');d.reasons.forEach((t,i)=>{const l=H('li');l.innerHTML=ic('heart',20);l.append(H('span','',t));l.style.animationDelay=i*.8+'s';u.append(l)});w.append(HI('heart','কেন তুমি এত স্পেশাল'),u)}
-  function gallery(w){const g=H('div','gal');d.photos.forEach(p=>{if(!p.src.startsWith('data:image/'))return;const f=H('figure'),i=H('img');i.src=p.src;f.append(i,H('figcaption','',p.cap));g.append(f)});w.append(HI('photo','আমাদের স্মৃতি'),g)}
-  function voice(w){const a=H('audio');a.controls=true;a.src=d.audio;a.style.width='100%';w.append(HI('mic','তোমার জন্য ভয়েস মেসেজ'),a)}
   function letter(w){const p=H('div','letter'),t=d.letter+(d.sign?'\n\n— '+d.sign:'');w.append(HI('letter','চিঠি'),p);let i=0;
     const iv=setInterval(()=>{p.textContent=t.slice(0,++i);if(i>=t.length||!p.isConnected)clearInterval(iv)},45)}
   put(gift)}
+
+/* বিশ্রাম অবস্থা */
+async function status(){try{const j=await (await fetch('/api/status')).json(),m=j.sleeping?j.minutes:0;$('#rest').hidden=!m;$('#bl').disabled=!!m;if(m)$('#rm').textContent=m;return m}catch(e){return 0}}
+status();setInterval(status,60000);
 
 /* অ্যাডমিনকে পরামর্শ */
 let ftype='আইডিয়া';

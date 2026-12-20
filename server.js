@@ -1,5 +1,9 @@
 // মনের বার্তা – সার্ভার (Express + Firebase Admin)
 // Environment Variable: FIREBASE_SERVICE_ACCOUNT = সার্ভিস অ্যাকাউন্টের পুরো JSON
+// ঐচ্ছিক: HOURLY_LIMIT (ঘণ্টায় মোট লিঙ্ক, ডিফল্ট 30), REST_MINUTES (বিশ্রাম, ডিফল্ট 20), IP_HOURLY_LIMIT (একজনের ঘণ্টায় সীমা, ডিফল্ট 5)
+// কাউন্টডাউন: openAt পর্যন্ত লিঙ্ক বন্ধ থাকে; maxViews (১–৩) বার দেখা হলে ডকুমেন্ট সার্ভার থেকে মুছে যায়।
+// ঐচ্ছিক ক্লিনআপ: Firestore TTL policy → কালেকশন wishCards, ফিল্ড expireAt (খোলার ৩০ দিন পর নিজে মুছবে)।
+// গোপনীয়তা: ছবি, ভিডিও ও ভয়েস সার্ভারে কখনও সেভ হয় না, শুধু লেখা সেভ হয়।
 const express = require('express');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
@@ -25,22 +29,44 @@ const limited = k => {
   bad.set(k, a); return a.length >= 8;
 };
 
+// ---- বিশ্রাম ব্যবস্থা: ঘণ্টায় সীমা পেরোলে লিঙ্ক বানানো কিছুক্ষণ বন্ধ ----
+const LIMIT = +process.env.HOURLY_LIMIT || 30, REST = +process.env.REST_MINUTES || 20, IPLIM = +process.env.IP_HOURLY_LIMIT || 5;
+let made = [], sleepUntil = 0;
+const ipMade = new Map(), HOUR = 36e5;
+const sleepMinutes = () => {
+  const t = Date.now();
+  if (t < sleepUntil) return Math.ceil((sleepUntil - t) / 6e4);
+  if (sleepUntil) { sleepUntil = 0; made = []; }
+  return 0;
+};
+const recent = ip => (ipMade.get(ip) || []).filter(x => Date.now() - x < HOUR);
+const record = ip => {
+  const t = Date.now();
+  made = made.filter(x => t - x < HOUR); made.push(t);
+  ipMade.set(ip, [...recent(ip), t]);
+  if (made.length >= LIMIT) sleepUntil = t + REST * 6e4;
+};
+app.get('/api/status', (req, res) => { const m = sleepMinutes(); res.json({ sleeping: m > 0, minutes: m }); });
+
 const clean = b => ({
   name: S(b.name, 40), age: S(b.age, 3), from: S(b.from, 40),
   reasons: A(b.reasons, 5).map(x => S(x, 120)),
   balloons: A(b.balloons, 4).map(x => S(x, 120)),
-  letter: S(b.letter, 1500), sign: S(b.sign, 40),
-  photos: A(b.photos, 6)
-    .filter(p => p && typeof p.src === 'string' && p.src.startsWith('data:image/'))
-    .map(p => ({ src: p.src, cap: S(p.cap, 80) })),
-  audio: typeof b.audio === 'string' && b.audio.startsWith('data:audio/') ? b.audio : ''
+  letter: S(b.letter, 1500), sign: S(b.sign, 40)
 });
 
 app.post('/api/cards', async (req, res) => {
   if (!db) return res.status(503).json({ error: 'ডাটাবেস সেটআপ করা নেই' });
+  const m = sleepMinutes();
+  if (m) return res.status(503).json({ sleeping: true, minutes: m, error: `ওয়েবসাইট এখন বিশ্রামে আছে, প্রায় ${m} মিনিট পরে আবার চেষ্টা করুন` });
+  if (recent(req.ip).length >= IPLIM) return res.status(429).json({ error: `এক ঘণ্টায় সর্বোচ্চ ${IPLIM}টি লিঙ্ক বানানো যায়, একটু পরে চেষ্টা করুন` });
   const data = clean(req.body || {});
   if (!data.name) return res.status(400).json({ error: 'নাম দিন' });
-  if (JSON.stringify(data).length > 900000) return res.status(413).json({ error: 'ছবি/ভয়েস বেশি বড়, কয়েকটি কমান' });
+  const now = Date.now();
+  let openAt = Number(req.body.openAt) || 0;
+  if (openAt <= now + 3e4) openAt = 0;
+  if (openAt > now + 366 * 864e5) return res.status(400).json({ error: 'এক বছরের বেশি দূরের তারিখ দেওয়া যায় না' });
+  const maxViews = Math.min(3, Math.max(1, parseInt(req.body.maxViews) || 1));
   const pin = S(req.body.pin, 12);
   let lock = null;
   if (pin) {
@@ -50,19 +76,39 @@ app.post('/api/cards', async (req, res) => {
   }
   try {
     const id = crypto.randomBytes(6).toString('base64url').replace(/[-_]/g, 'x').toLowerCase();
-    await col().doc(id).set({ data, lock, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+    await col().doc(id).set({ data, lock, openAt, maxViews, views: 0, expireAt: new Date((openAt || now) + 30 * 864e5), createdAt: admin.firestore.FieldValue.serverTimestamp() });
+    record(req.ip);
     res.json({ id });
   } catch (e) { console.error(e); res.status(500).json({ error: 'সেভ হয়নি, আবার চেষ্টা করুন' }); }
 });
+
+const waitInfo = d => ({ wait: true, openAt: d.openAt, now: Date.now(), name: d.data.name });
+// একবার দেখানো: সময় হয়েছে কি না দেখা, পিন মেলানো, দেখার সংখ্যা গোনা, সীমা পূর্ণ হলে ডকুমেন্ট মুছে ফেলা
+const take = (id, pin) => db.runTransaction(async tx => {
+  const ref = col().doc(id), s = await tx.get(ref);
+  if (!s.exists) return { code: 404 };
+  const d = s.data();
+  if (d.openAt && Date.now() < d.openAt) return { code: 425, body: waitInfo(d) };
+  if (d.lock) {
+    const got = hash(pin, d.lock.salt), want = Buffer.from(d.lock.hash, 'hex');
+    if (!crypto.timingSafeEqual(got, want)) return { code: 401 };
+  }
+  const views = (d.views || 0) + 1, left = Math.max(0, (d.maxViews || 1) - views);
+  if (left === 0) tx.delete(ref); else tx.update(ref, { views });
+  return { code: 200, body: { ...d.data, left } };
+});
+const send = (res, r) => res.status(r.code).json(r.body || { error: r.code === 401 ? 'পিন ঠিক নয়' : 'পাওয়া যায়নি' });
 
 app.get('/api/cards/:id', async (req, res) => {
   if (!db) return res.status(503).json({ error: 'ডাটাবেস সেটআপ করা নেই' });
   try {
     const s = await col().doc(req.params.id).get();
     if (!s.exists) return res.status(404).json({ error: 'পাওয়া যায়নি' });
-    const { data, lock } = s.data();
-    res.json(lock ? { locked: true, name: data.name } : data);
-  } catch (e) { res.status(500).json({ error: 'সমস্যা হয়েছে' }); }
+    const d = s.data();
+    if (d.openAt && Date.now() < d.openAt) return res.json(waitInfo(d));
+    if (d.lock) return res.json({ locked: true, name: d.data.name });
+    send(res, await take(req.params.id, ''));
+  } catch (e) { console.error(e); res.status(500).json({ error: 'সমস্যা হয়েছে' }); }
 });
 
 app.post('/api/cards/:id/open', async (req, res) => {
@@ -70,15 +116,10 @@ app.post('/api/cards/:id/open', async (req, res) => {
   const key = req.params.id + req.ip;
   if (limited(key)) return res.status(429).json({ error: 'অনেকবার ভুল হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন' });
   try {
-    const s = await col().doc(req.params.id).get();
-    if (!s.exists) return res.status(404).json({ error: 'পাওয়া যায়নি' });
-    const { data, lock } = s.data();
-    if (lock) {
-      const got = hash(S(req.body.pin, 12), lock.salt), want = Buffer.from(lock.hash, 'hex');
-      if (!crypto.timingSafeEqual(got, want)) { bad.get(key).push(Date.now()); return res.status(401).json({ error: 'পিন ঠিক নয়' }); }
-    }
-    res.json(data);
-  } catch (e) { res.status(500).json({ error: 'সমস্যা হয়েছে' }); }
+    const r = await take(req.params.id, S(req.body.pin, 12));
+    if (r.code === 401) bad.get(key).push(Date.now());
+    send(res, r);
+  } catch (e) { console.error(e); res.status(500).json({ error: 'সমস্যা হয়েছে' }); }
 });
 
 // ---- অ্যাডমিনকে পরামর্শ: Firestore-এ জমা + Resend দিয়ে মেইল ----
