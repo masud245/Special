@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22url%28%23g%29%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%2224%22%20y2%3D%2224%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23e91e8c%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8a00%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M4%206a3%203%200%200%201%203-3h10a3%203%200%200%201%203%203v8a3%203%200%200%201-3%203h-6l-4.5%204v-4H7a3%203%200%200%201-3-3z%22/%3E%3Cpath%20d%3D%22M12%2013.7s-3.4-1.9-3.4-4.1a1.8%201.8%200%200%201%203.4-.9%201.8%201.8%200%200%201%203.4.9c0%202.2-3.4%204.1-3.4%204.1z%22/%3E%3C/svg%3E">
 <title>মনের বার্তা – জন্মদিনের সারপ্রাইজ</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -12,13 +13,13 @@ main{max-width:620px;margin:0 auto;padding:20px 16px 50px}
 section[hidden]{display:none}
 h1{font-size:clamp(2rem,9vw,3rem);margin:10px 0 4px;text-align:center}
 .sub{text-align:center;opacity:.9;margin:0 0 22px}
-.box{background:#ffffff26;border:1px solid #ffffff44;border-radius:20px;padding:16px;margin-bottom:14px;backdrop-filter:blur(6px)}
-.box h3{margin:0 0 10px}
+.box{background:#fffffff2;color:#3b1f4a;border:0;border-radius:20px;padding:16px;margin-bottom:14px;backdrop-filter:blur(6px)}
+.box h3{margin:0 0 10px;display:flex;align-items:center;gap:8px}.box input,.box textarea{border:2px solid #f3c6e3}.box .btn{background:linear-gradient(90deg,#e91e8c,#ff8a00);color:#fff}.box .btn.o{background:transparent;color:#c2185b;border:2px solid #f3c6e3}.ic{flex:none;display:inline-flex}
 input,textarea{width:100%;font:inherit;padding:11px 13px;border:0;border-radius:12px;margin-bottom:8px;background:#fff;color:#3b1f4a}
 textarea{min-height:110px}
 .btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 18px;cursor:pointer;background:#fff;color:#c2185b;width:100%;margin-top:8px}
 .btn.o{background:transparent;color:#fff;border:2px solid #fff}
-.big{display:block;text-align:left;padding:20px}.big small{display:block;font-weight:400;opacity:.8;margin-top:4px}
+.big{display:flex;align-items:center;gap:14px;text-align:left;padding:20px}.big small{display:block;font-weight:400;opacity:.8;margin-top:4px}
 .ph{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin-bottom:6px}
 .ph img{width:90px;height:90px;object-fit:cover;border-radius:12px;grid-row:span 2}
 .ph input[type=file]{padding:8px;font-size:.8rem}
@@ -44,60 +45,100 @@ ul.rs li{background:#ffffff2e;border-radius:14px;padding:12px 16px;margin-bottom
 .gal figure{margin:0;flex:0 0 82%;scroll-snap-align:center;background:#fff;color:#3b1f4a;border-radius:16px;padding:10px}
 .gal img{width:100%;border-radius:10px}
 .letter{white-space:pre-wrap;text-align:left;background:#fff;color:#3b1f4a;border-radius:16px;padding:18px;width:100%;font-size:1.15rem;line-height:1.7}
+
+.tb{background:linear-gradient(#fff,#ffe3ec);color:#7a1038;border-radius:24px;padding:18px 14px;width:100%}
+.tb canvas{width:100%;max-width:360px;height:auto}
+.tb .nm{color:#c2185b}
+.opt{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;background:#fff;color:#3b1f4a;border-radius:18px;padding:12px;width:100%;text-align:left}
+.opt .ic{justify-content:center}.opt small{display:block;opacity:.85}
+.opt .btn{background:linear-gradient(90deg,#e91e8c,#ff8a00);color:#fff;margin:0;width:auto;padding:10px 16px}
+#home{position:relative}
+.fbb{position:absolute;top:0;right:0;width:46px;height:46px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px #0003}
+#fbw{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:#000a;backdrop-filter:blur(4px)}
+#fbw[hidden]{display:none}
+.fbc{width:min(480px,100%);max-height:92vh;overflow:auto;background:#fff;color:#3b1f4a;border-radius:20px;padding:18px}
+.fbh{display:flex;justify-content:space-between;align-items:center}.fbh b{font-size:1.2rem;display:flex;align-items:center;gap:8px}
+.fbh button{width:36px;height:36px;border:0;border-radius:10px;background:#f6e3ef;color:#3b1f4a;cursor:pointer}
+.fbc p{margin:8px 0;opacity:.8}.fbc input,.fbc textarea{border:2px solid #f3c6e3}
+#fbw .btn{background:linear-gradient(90deg,#e91e8c,#ff8a00);color:#fff;margin-top:0}
+.tp{display:flex;gap:8px;margin-bottom:10px}.tp button{flex:1;font:inherit;padding:9px 6px;border-radius:12px;border:2px solid #f3c6e3;background:#fff;color:#3b1f4a;cursor:pointer}
+.tp button.on{background:linear-gradient(90deg,#e91e8c,#ff8a00);color:#fff;border-color:transparent}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px}
+h1{display:flex;align-items:center;justify-content:center;gap:10px}
+.hi{display:flex;align-items:center;justify-content:center;gap:10px}
+h1 svg,.hi svg,.gift svg,ul.rs svg,.btn.o svg{stroke:#fff}
+.box .btn svg,.opt .btn svg,#fbw .btn svg,.tp button.on svg{stroke:#fff}
+.box .btn.o svg{stroke:url(#g)}
+.gift svg{stroke-width:1.1}
+.bal svg{fill:url(#g);fill-opacity:.3}
+ul.rs li{display:flex;align-items:center;gap:10px;text-align:left}
+.tp button{display:flex;align-items:center;justify-content:center;gap:6px}
+.fbh button{display:grid;place-items:center}
 </style>
 </head>
 <body data-m="link">
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#e91e8c"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs></svg>
 <canvas id="fx"></canvas>
 <main>
 <section id="home">
-  <h1>🎂 মনের বার্তা</h1>
+  <button class="fbb" id="fb" aria-label="অ্যাডমিনকে পরামর্শ পাঠান" title="পরামর্শ পাঠান"><i class="ic" data-ic="bulb" data-s="26"></i></button>
+  <h1><i class="ic" data-ic="logo" data-s="46"></i> মনের বার্তা</h1>
   <p class="sub">প্রিয় মানুষের জন্মদিনে মনের কথা সাজিয়ে পাঠান</p>
-  <button class="btn big" id="bl">🔗 লিঙ্ক তৈরি<small>ছবি, ভয়েস, চিঠি ও বেলুনের বার্তাসহ অ্যানিমেশনওয়ালা লিঙ্ক</small></button>
-  <button class="btn big" id="bc">🎴 কার্ড বানান<small>নিজের লেখা ও ছবিসহ সুন্দর কার্ড, ছবি হিসেবে ডাউনলোড</small></button>
+  <button class="btn big" id="bl"><i class="ic" data-ic="link" data-s="40"></i><span>লিঙ্ক তৈরি<small>ছবি, ভয়েস, চিঠি ও বেলুনের বার্তাসহ অ্যানিমেশনওয়ালা লিঙ্ক</small></span></button>
+  <button class="btn big" id="bc"><i class="ic" data-ic="card" data-s="40"></i><span>কার্ড বানান<small>নিজের লেখা ও ছবিসহ সুন্দর কার্ড, ছবি হিসেবে ডাউনলোড</small></span></button>
 </section>
 
 <section id="form" hidden>
   <h1 id="ft"></h1><p class="sub"></p>
-  <div class="box"><h3>১. কার জন্য?</h3>
+  <div class="box"><h3><i class="ic" data-ic="user"></i> ১. কার জন্য?</h3>
     <input id="nm" maxlength="40" placeholder="যার জন্মদিন, তার নাম *">
     <input id="ag" inputmode="numeric" maxlength="3" placeholder="বয়স (না লিখলেও চলবে)">
     <input id="fr" maxlength="40" placeholder="আপনার নাম (কে পাঠাচ্ছে)"></div>
-  <div class="box"><h3>২. ৫টি কারণ: কেন সে স্পেশাল</h3><div id="rs"></div></div>
-  <div class="box"><h3>৩. স্মৃতির ছবি ও ক্যাপশন (সর্বোচ্চ ৬টি)</h3><div id="ps"></div></div>
-  <div class="box lk"><h3>৪. ভয়েস মেসেজ (ঐচ্ছিক)</h3>
-    <button class="btn o" id="rec" type="button">🎙️ রেকর্ড শুরু</button>
+  <div class="box"><h3><i class="ic" data-ic="heart"></i> ২. ৫টি কারণ: কেন সে স্পেশাল</h3><div id="rs"></div></div>
+  <div class="box"><h3><i class="ic" data-ic="photo"></i> ৩. স্মৃতির ছবি ও ক্যাপশন (সর্বোচ্চ ৬টি)</h3><div id="ps"></div></div>
+  <div class="box lk"><h3><i class="ic" data-ic="mic"></i> ৪. ভয়েস মেসেজ (ঐচ্ছিক)</h3>
+    <button class="btn o" id="rec" type="button"><i class="ic" data-ic="mic" data-s="20"></i><span>রেকর্ড শুরু</span></button>
     <audio id="au" controls hidden style="width:100%;margin-top:10px"></audio></div>
-  <div class="box"><h3>৫. আপনার চিঠি</h3>
+  <div class="box"><h3><i class="ic" data-ic="letter"></i> ৫. আপনার চিঠি</h3>
     <textarea id="lt" maxlength="1500" placeholder="মনের কথাগুলো লিখুন…"></textarea>
     <input id="sg" maxlength="40" placeholder="শেষে সই, যেমন: ইতি, তোমার বন্ধু"></div>
-  <div class="box lk"><h3>৬. ৪টি বেলুনের ছোট বার্তা</h3><div id="bs"></div></div>
-  <div class="box lk"><h3>৭. গোপন পিন (ঐচ্ছিক)</h3>
+  <div class="box lk"><h3><i class="ic" data-ic="balloon"></i> ৬. ৪টি বেলুনের ছোট বার্তা</h3><div id="bs"></div></div>
+  <div class="box lk"><h3><i class="ic" data-ic="lock"></i> ৭. গোপন পিন (ঐচ্ছিক)</h3>
     <input id="pin" maxlength="12" placeholder="কমপক্ষে ৪ অক্ষর। না দিলে লিঙ্ক সবার জন্য খোলা"></div>
-  <button class="btn" id="go">✨ তৈরি করুন</button>
-  <button class="btn o" id="back">← পিছনে</button>
+  <button class="btn" id="go"><i class="ic" data-ic="sparkle" data-s="20"></i>তৈরি করুন</button>
+  <button class="btn o" id="back"><i class="ic" data-ic="arrowL" data-s="20"></i>পিছনে</button>
 </section>
 
 <section id="rl" hidden>
-  <h1>🎉 লিঙ্ক তৈরি!</h1><p class="sub">এই লিঙ্কটি পাঠিয়ে দিন</p>
+  <h1><i class="ic" data-ic="sparkle" data-s="40"></i> লিঙ্ক তৈরি!</h1><p class="sub">এই লিঙ্কটি পাঠিয়ে দিন</p>
   <div class="box"><input id="lk" readonly>
-    <button class="btn" id="cp">📋 কপি</button>
-    <button class="btn" id="wa">💬 WhatsApp-এ পাঠান</button>
-    <button class="btn" id="sh">📤 শেয়ার</button>
-    <button class="btn o" id="op">👀 নিজে দেখুন</button></div>
+    <button class="btn" id="cp"><i class="ic" data-ic="copy" data-s="20"></i>কপি</button>
+    <button class="btn" id="wa"><i class="ic" data-ic="chat" data-s="20"></i>WhatsApp-এ পাঠান</button>
+    <button class="btn" id="sh"><i class="ic" data-ic="share" data-s="20"></i>শেয়ার</button>
+    <button class="btn o" id="op"><i class="ic" data-ic="eye" data-s="20"></i>নিজে দেখুন</button></div>
   <button class="btn o" onclick="location.href='/'">নতুন বানান</button>
 </section>
 
 <section id="rc" hidden>
-  <h1>🎴 আপনার কার্ড</h1><br>
+  <h1><i class="ic" data-ic="card" data-s="40"></i> আপনার কার্ড</h1><br>
   <canvas id="cv"></canvas>
-  <button class="btn" id="dl">🖼️ ছবি ডাউনলোড</button>
-  <button class="btn" id="ct">📋 লেখা কপি</button>
-  <button class="btn o" id="cs">📤 শেয়ার</button>
+  <button class="btn" id="dl"><i class="ic" data-ic="download" data-s="20"></i>ছবি ডাউনলোড</button>
+  <button class="btn" id="ct"><i class="ic" data-ic="copy" data-s="20"></i>লেখা কপি</button>
+  <button class="btn o" id="cs"><i class="ic" data-ic="share" data-s="20"></i>শেয়ার</button>
   <button class="btn o" onclick="location.href='/'">নতুন বানান</button>
 </section>
 
 <section id="vw" hidden><div id="st"></div></section>
 </main>
+<div id="fbw" hidden><div class="fbc" role="dialog" aria-label="পরামর্শ">
+  <div class="fbh"><b><i class="ic" data-ic="bulb"></i> অ্যাডমিনকে পরামর্শ পাঠান</b><button type="button" id="fbx" aria-label="বন্ধ"><i class="ic" data-ic="close" data-s="18"></i></button></div>
+  <div class="tp"><button type="button" data-t="আইডিয়া" class="on"><i class="ic" data-ic="bulb" data-s="22"></i>আইডিয়া</button><button type="button" data-t="সমস্যা"><i class="ic" data-ic="wrench" data-s="22"></i>সমস্যা</button><button type="button" data-t="শুভেচ্ছা"><i class="ic" data-ic="heart" data-s="22"></i>শুভেচ্ছা</button></div>
+  <textarea id="fbt" maxlength="1000" placeholder="আপনার পরামর্শ…"></textarea>
+  <input id="fbname" maxlength="40" placeholder="আপনার নাম (ঐচ্ছিক)">
+  <input id="fbc" maxlength="80" placeholder="ফোন বা ইমেইল (ঐচ্ছিক)">
+  <button class="btn" id="fbs" type="button"><i class="ic" data-ic="send" data-s="20"></i>পাঠান</button>
+  <p id="fbn" role="status"></p>
+</div></div>
 <div id="toast"></div>
 
 <script type="module">
@@ -117,16 +158,55 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const H=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const show=id=>{$$('main>section').forEach(s=>s.hidden=s.id!==id);scrollTo(0,0)};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
+const P={
+ cake:'<path d="M4 21h16M5 21v-7h14v7M5 17.5c2 1.6 4 1.6 7 0s5-1.6 7 0M12 14V9.5M12 7.5c-1.2-1-1.2-2.4 0-3.6 1.2 1.2 1.2 2.6 0 3.6z"/>',
+ link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+ card:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 16.5s-3.6-2-3.6-4.4a2 2 0 0 1 3.6-1.1 2 2 0 0 1 3.6 1.1c0 2.4-3.6 4.4-3.6 4.4zM8 7h8"/>',
+ balloon:'<path d="M12 2.5c3.5 0 6 2.6 6 6 0 3.6-3 6.5-6 8-3-1.5-6-4.4-6-8 0-3.4 2.5-6 6-6zM11 17h2l-1-1zM12 17c0 2 1.6 2 1.6 4.5"/>',
+ heart:'<path d="M12 21s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.2-8 11-8 11z"/>',
+ photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+ letter:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6"/>',
+ lock:'<rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/>',
+ bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>',
+
+ logo:'<path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-4.5 4v-4H7a3 3 0 0 1-3-3z"/><path d="M12 13.7s-3.4-1.9-3.4-4.1a1.8 1.8 0 0 1 3.4-.9 1.8 1.8 0 0 1 3.4.9c0 2.2-3.4 4.1-3.4 4.1z"/>',
+ wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1l-5.8 5.8a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>',
+ chat:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/>',
+ share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ download:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 20h16"/>',
+ sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+ arrowL:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+ arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ check:'<path d="M4.5 12.5l5 5 10-11"/>',
+ send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="2.5"/>',
+ gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13.5h18M12 9C10 5 6 5 6 7.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>'};
+const ic=(k,z=26)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="url(#g)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
+const setFav=k=>{let l=$('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.append(l)}
+  l.href='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#e91e8c"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs>${P[k]}</svg>`)};
+
+const setBtn=(b,k,t,z=20)=>{b.innerHTML=ic(k,z);b.append(H('span','',t))};
+const BT=(c,k,t)=>{const b=H('button',c);setBtn(b,k,t);return b};
+const HI=(k,t)=>{const h=H('h2','hi');setBtn(h,k,t,30);return h};
+const G=k=>{const d=H('div','gift');d.innerHTML=ic(k,120);return d};
+const hrt=(c,x,y,z)=>{c.beginPath();c.moveTo(x,y+z*.35);c.bezierCurveTo(x-z*.9,y-z*.2,x-z*.35,y-z*.8,x,y-z*.3);c.bezierCurveTo(x+z*.35,y-z*.8,x+z*.9,y-z*.2,x,y+z*.35);c.fill()};
 const inp=(c,p)=>{const e=H('input',c);e.placeholder=p;e.maxLength=120;return e};
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
 let mode='link',photos=Array(6).fill(null),audio=null,mr,tm;
 
 /* ইফেক্ট: ইমোজি ঝরানো */
 const fc=$('#fx'),fx2=fc.getContext('2d');let ps=[],on=false;
-function fx(chars,n=70){fc.width=innerWidth;fc.height=innerHeight;
-  for(let i=0;i<n;i++)ps.push({c:[...chars][i%[...chars].length],x:Math.random()*fc.width,y:-20-Math.random()*300,v:2+Math.random()*4,s:18+Math.random()*22,w:Math.random()*6,l:1});
+function fx(_,n=70){fc.width=innerWidth;fc.height=innerHeight;const C=['#ff4d8d','#ff8fb1','#ffb03a','#ffd93d','#ffffff','#b388ff'];
+  for(let i=0;i<n;i++)ps.push({k:i%3,c:C[i%6],x:Math.random()*fc.width,y:-20-Math.random()*300,v:2+Math.random()*4,s:8+Math.random()*10,w:Math.random()*6,r:Math.random()*6});
   if(!on){on=true;requestAnimationFrame(tick)}}
-function tick(){fx2.clearRect(0,0,fc.width,fc.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30+p.w)*1.5;fx2.font=p.s+'px serif';fx2.fillText(p.c,p.x,p.y)});
+function tick(){fx2.clearRect(0,0,fc.width,fc.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30+p.w)*1.5;p.r+=.05;fx2.fillStyle=p.c;
+    if(p.k===0)hrt(fx2,p.x,p.y,p.s*1.3);
+    else{fx2.save();fx2.translate(p.x,p.y);fx2.rotate(p.r);if(p.k===1)fx2.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);else{fx2.beginPath();fx2.arc(0,0,p.s/3,0,7);fx2.fill()}fx2.restore()}});
   ps=ps.filter(p=>p.y<fc.height+30);if(ps.length)requestAnimationFrame(tick);else on=false}
 
 /* ফর্ম তৈরি */
@@ -141,13 +221,13 @@ $('#rec').onclick=async()=>{
   if(mr&&mr.state==='recording'){mr.stop();return}
   try{const st=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(st,{audioBitsPerSecond:24000});const ch=[];
     mr.ondataavailable=e=>ch.push(e.data);
-    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(tm);$('#rec').textContent='🎙️ আবার রেকর্ড করুন';
+    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(tm);setBtn($('#rec'),'mic','আবার রেকর্ড করুন');
       const fr=new FileReader();fr.onload=()=>{audio=fr.result;$('#au').src=audio;$('#au').hidden=false};fr.readAsDataURL(new Blob(ch,{type:mr.mimeType}))};
-    mr.start();$('#rec').textContent='⏹️ থামান (সর্বোচ্চ ১৫ সেকেন্ড)';tm=setTimeout(()=>mr.stop(),15000)
+    mr.start();setBtn($('#rec'),'stop','থামান (সর্বোচ্চ ১৫ সেকেন্ড)');tm=setTimeout(()=>mr.stop(),15000)
   }catch(e){toast('মাইক্রোফোন চালু করা যায়নি')}};
 
-const start=m=>{mode=m;document.body.dataset.m=m;$('#ft').textContent=m==='link'?'🔗 লিঙ্ক তৈরি':'🎴 কার্ড বানান';show('form')};
-$('#bl').onclick=()=>start('link');$('#bc').onclick=()=>start('card');$('#back').onclick=()=>show('home');
+const start=m=>{mode=m;document.body.dataset.m=m;setFav(m==='link'?'link':'card');setBtn($('#ft'),m==='link'?'link':'card',m==='link'?'লিঙ্ক তৈরি':'কার্ড বানান',40);show('form')};
+$('#bl').onclick=()=>start('link');$('#bc').onclick=()=>start('card');$('#back').onclick=()=>{setFav('logo');show('home')};
 
 const val=s=>$(s).value.trim();
 const collect=()=>({name:val('#nm'),age:val('#ag'),from:val('#fr'),
@@ -162,9 +242,9 @@ $('#go').onclick=async()=>{
   $('#go').disabled=true;toast('লিঙ্ক তৈরি হচ্ছে…');
   try{const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,pin})});
     const j=await r.json();if(!r.ok)throw j.error;
-    const link=location.origin+'/c/'+j.id;$('#lk').value=link;show('rl');fx('🎉🎊✨❤️',60);
-    const txt=`🎂 তোমার জন্য একটি সারপ্রাইজ বার্তা!${pin?' পিন: '+pin:''}\n${link}`;
-    $('#cp').onclick=()=>navigator.clipboard.writeText(link).then(()=>toast('কপি হয়েছে ✔'));
+    const link=location.origin+'/c/'+j.id;$('#lk').value=link;show('rl');setFav('logo');fx(0,60);
+    const txt=`তোমার জন্য একটি সারপ্রাইজ বার্তা!${pin?' পিন: '+pin:''}\n${link}`;
+    $('#cp').onclick=()=>navigator.clipboard.writeText(link).then(()=>toast('কপি হয়েছে'));
     $('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(txt));
     $('#sh').onclick=()=>navigator.share?navigator.share({text:txt}).catch(()=>{}):$('#cp').click();
     $('#op').onclick=()=>open(link)
@@ -178,7 +258,7 @@ async function card(d){
   try{await document.fonts.load('700 40px "Hind Siliguri"','শুভ')}catch(e){}
   const g=x.createLinearGradient(0,0,900,1300);g.addColorStop(0,'#6a11cb');g.addColorStop(.6,'#e91e8c');g.addColorStop(1,'#ff8a3d');
   x.fillStyle=g;x.fillRect(0,0,900,1300);x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect(50,50,800,1200,50);x.fill();
-  x.textAlign='center';x.fillStyle='#fff';x.font='700 76px '+f;x.fillText('🎂 শুভ জন্মদিন!',450,170);
+  x.textAlign='center';x.fillStyle='#fff';x.font='700 76px '+f;x.fillText('শুভ জন্মদিন!',450,170);
   let y=240;
   if(d.photos[0]){const im=await load(d.photos[0].src);x.save();x.beginPath();x.arc(450,y+150,150,0,7);x.clip();
     const k=Math.max(300/im.width,300/im.height);x.drawImage(im,450-im.width*k/2,y+150-im.height*k/2,im.width*k,im.height*k);x.restore();
@@ -187,10 +267,10 @@ async function card(d){
   x.font='500 42px '+f;
   wrap(x,d.letter||d.reasons.join('। ')||'তোমার জন্য অনেক ভালোবাসা ও শুভকামনা!',720).slice(0,8).forEach(l=>{x.fillText(l,450,y);y+=64});
   x.font='500 40px '+f;x.fillText((d.sign||d.from)?'— '+(d.sign||d.from):'',450,1190);
-  show('rc');fx('🎈🎉✨',50);
-  const txt=`🎂 শুভ জন্মদিন, ${d.name}!\n\n${d.letter||d.reasons.join('\n')}\n\n${d.sign||d.from?'— '+(d.sign||d.from):''}`;
+  show('rc');setFav('card');fx(0,50);
+  const txt=`শুভ জন্মদিন, ${d.name}!\n\n${d.letter||d.reasons.join('\n')}\n\n${d.sign||d.from?'— '+(d.sign||d.from):''}`;
   $('#dl').onclick=()=>{const a=document.createElement('a');a.download='mon-er-barta.png';a.href=c.toDataURL('image/png');a.click()};
-  $('#ct').onclick=()=>navigator.clipboard.writeText(txt).then(()=>toast('কপি হয়েছে ✔'));
+  $('#ct').onclick=()=>navigator.clipboard.writeText(txt).then(()=>toast('কপি হয়েছে'));
   $('#cs').onclick=()=>c.toBlob(b=>{const fl=new File([b],'mon-er-barta.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[fl]}))navigator.share({files:[fl],text:txt}).catch(()=>{});
     else if(navigator.share)navigator.share({text:txt}).catch(()=>{});else $('#ct').click()})}
@@ -199,36 +279,72 @@ async function card(d){
 async function viewer(id){
   show('vw');const st=$('#st');
   const r=await fetch('/api/cards/'+id).catch(()=>null);
-  if(!r||!r.ok)return st.replaceChildren(H('h2','','😢 এই বার্তাটি খুঁজে পাওয়া যায়নি'));
+  if(!r||!r.ok)return st.replaceChildren(HI('letter','এই বার্তাটি খুঁজে পাওয়া যায়নি'));
   const j=await r.json();if(!j.locked)return play(j);
   const w=H('div','sc'),i=H('input');i.type='password';i.placeholder='গোপন পিন';
-  const b=H('button','btn','🔓 খুলুন');
+  const b=BT('btn','lock','খুলুন');
   b.onclick=async()=>{const q=await fetch('/api/cards/'+id+'/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:i.value})});
     const d=await q.json();q.ok?play(d):toast(d.error||'পিন ঠিক নয়')};
-  w.append(H('div','gift','🔒'),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ আছে'),i,b);st.replaceChildren(w)}
+  w.append(G('lock'),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ আছে'),i,b);st.replaceChildren(w)}
 
 function play(d){
-  const st=$('#st'),sc=[gift];let n=0;
-  if(d.balloons.length)sc.push(balloons);sc.push(title);
-  if(d.reasons.length)sc.push(reasons);if(d.photos.length)sc.push(gallery);
-  if(d.audio&&d.audio.startsWith('data:audio/'))sc.push(voice);if(d.letter)sc.push(letter);
-  const next=()=>{if(n>=sc.length)return end();const w=H('div','sc');st.replaceChildren(w);sc[n++](w)};
-  const go=(w,t='এগিয়ে যান ➜')=>{const b=H('button','btn',t);b.onclick=next;w.append(b)};
-  function gift(w){const g=H('button','gift','🎁');g.onclick=()=>{fx('🎉✨🎊',80);setTimeout(next,900)};w.append(g,H('p','','খুলতে ট্যাপ করুন'))}
-  function balloons(w){const m=H('div','msg','🎈 বেলুন ফাটিয়ে বার্তা পড়ুন'),bs=H('div','bs');let left=d.balloons.length;
-    d.balloons.forEach((t,i)=>{const b=H('button','bal','🎈');b.style.filter=`hue-rotate(${i*80}deg)`;b.style.animationDelay=i*.4+'s';
-      b.onclick=()=>{b.remove();m.textContent=t;fx('✨🎉',25);if(!--left)go(w)};bs.append(b)});w.append(bs,m)}
-  function title(w){fx('❤️💖🌸',60);const a=d.age?H('p','','আজ '+d.age+' বছরে পা দিলে 🎈'):'';
-    w.append(H('div','gift','🎂'),H('h2','','শুভ জন্মদিন!'),H('p','nm',d.name),a||'',d.from?H('p','','— '+d.from+' এর পক্ষ থেকে'):'');go(w)}
-  function reasons(w){const u=H('ul','rs');d.reasons.forEach((t,i)=>{const l=H('li','','💖 '+t);l.style.animationDelay=i*.8+'s';u.append(l)});w.append(H('h2','','কেন তুমি এত স্পেশাল ✨'),u);go(w)}
-  function gallery(w){const g=H('div','gal');d.photos.forEach(p=>{if(!p.src.startsWith('data:image/'))return;const f=H('figure'),i=H('img');i.src=p.src;f.append(i,H('figcaption','',p.cap));g.append(f)});w.append(H('h2','','📸 আমাদের স্মৃতি'),g);go(w)}
-  function voice(w){const a=H('audio');a.controls=true;a.src=d.audio;a.style.width='100%';w.append(H('h2','','🎙️ তোমার জন্য একটি ভয়েস মেসেজ'),a);go(w)}
-  function letter(w){const p=H('div','letter'),t=d.letter+(d.sign?'\n\n— '+d.sign:'');w.append(H('h2','','💌 চিঠি'),p);let i=0;
-    const iv=setInterval(()=>{p.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(iv);go(w,'🎂 শেষ করুন')}},45)}
-  function end(){const w=H('div','sc'),b=H('button','btn o','🔄 আবার দেখুন'),m=H('a','btn','✨ আমিও একটি বানাই');m.href='/';m.style.textDecoration='none';m.style.textAlign='center';
-    b.onclick=()=>{n=0;next()};w.append(H('div','gift','❤️'),H('h2','','অনেক অনেক ভালোবাসা!'),b,m);st.replaceChildren(w);fx('❤️🎉🎈✨',100)}
-  next()}
+  const st=$('#st'),done=new Set(),put=f=>{const w=H('div','sc');st.replaceChildren(w);f(w);return w};
+  document.title=d.name+'-এর জন্য সারপ্রাইজ';setFav('gift');
+  const opts=[
+    ['balloon','বেলুনের বার্তা','ফাটিয়ে পড়ো',d.balloons.length,balloons],
+    ['heart','কেন তুমি স্পেশাল','কয়েকটি কারণ',d.reasons.length,reasons],
+    ['photo','স্মৃতির ছবি','সুন্দর কিছু মুহূর্ত',d.photos.length,gallery],
+    ['mic','ভয়েস মেসেজ','শুনে নাও',d.audio&&d.audio.startsWith('data:audio/'),voice],
+    ['letter','আমার চিঠি','মনের কথা',d.letter,letter]].filter(o=>o[3]);
+  function gift(w){const g=H('button','gift');g.innerHTML=ic('gift',130);g.onclick=()=>{fx(0,60);wish()};
+    w.append(H('p','',d.name),g,H('h2','','তোমার জন্য একটি ছোট্ট সারপ্রাইজ'),H('p','','psst… গিফটটিতে ট্যাপ করো'))}
+  function wish(){put(w=>w.append(H('h2','','একটি ইচ্ছা করো…')));
+    setTimeout(()=>put(w=>w.append(G('sparkle'),H('h1','','শুভ জন্মদিন'),H('p','','এমন একজনের জন্য, যে উদযাপনের যোগ্য'))),1900);
+    setTimeout(treeScene,4200)}
+  function treeScene(){put(w=>{const t=H('div','tb'),cv=H('canvas');t.append(cv,H('p','','আজ তোমার দিন'),H('h2','nm','শুভ জন্মদিন, '+d.name));
+      if(d.age)t.append(H('p','','আর দেখতে দেখতে তুমি '+d.age+' বছরে পা দিলে'));if(d.from)t.append(H('p','','— '+d.from));
+      const b=BT('btn','arrowR','এগিয়ে যান');b.onclick=()=>put(menu);t.append(b);w.append(t);tree(cv);fx(0,45)})}
+  function tree(cv){const x=cv.getContext('2d'),hs=[];cv.width=360;cv.height=330;
+    for(let i=0;i<260;i++){const t=Math.random()*6.283,r=Math.sqrt(Math.random()),px=16*Math.pow(Math.sin(t),3),py=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+      hs.push({x:180+px*r*8.2,y:120-py*r*7.2,s:7+Math.random()*9,c:['#ff4d8d','#ff8fb1','#ffb03a','#ff6b6b'][i%4],d:30+Math.random()*130})}
+    let f=0;(function a(){x.clearRect(0,0,360,330);const g=Math.min(1,f/40);x.strokeStyle='#4a1a2c';x.lineCap='round';
+      x.lineWidth=12;x.beginPath();x.moveTo(180,330);x.lineTo(180,330-150*g);x.stroke();
+      x.lineWidth=7;[-1,1].forEach(s=>{x.beginPath();x.moveTo(180,200);x.lineTo(180+s*50*g,200-60*g);x.stroke()});
+      hs.forEach(h=>{if(f>h.d){const k=Math.min(1,(f-h.d)/20);x.fillStyle=h.c;hrt(x,h.x,h.y,h.s*k*.9)}});
+      if(++f<260&&cv.isConnected)requestAnimationFrame(a)})()}
+  function menu(w){setFav('gift');w.append(HI('gift','তোমার জন্য সাজানো বার্তা'));
+    opts.forEach(([ik,t,s,,fn])=>{const r=H('div','opt'),x=H('div',''),b=BT('btn',done.has(t)?'check':'arrowR',done.has(t)?'আবার খুলুন':'খুলুন');
+      x.append(H('b','',t),H('small','',s));
+      b.onclick=()=>{done.add(t);setFav(ik);put(v=>{fn(v);const k=BT('btn o','arrowL','ফিরে যান');k.onclick=()=>put(menu);v.append(k)})};
+      const ci=H('div','ic');ci.innerHTML=ic(ik,40);r.append(ci,x,b);w.append(r)})}
+  function balloons(w){const m=H('div','msg','বেলুন ফাটিয়ে বার্তা পড়ুন'),bs=H('div','bs');
+    d.balloons.forEach((t,i)=>{const b=H('button','bal');b.innerHTML=ic('balloon',84);b.style.filter=`hue-rotate(${i*80}deg)`;b.style.animationDelay=i*.4+'s';
+      b.onclick=()=>{b.remove();m.textContent=t;fx(0,25)};bs.append(b)});w.append(HI('balloon','বেলুনের বার্তা'),bs,m)}
+  function reasons(w){const u=H('ul','rs');d.reasons.forEach((t,i)=>{const l=H('li');l.innerHTML=ic('heart',20);l.append(H('span','',t));l.style.animationDelay=i*.8+'s';u.append(l)});w.append(HI('heart','কেন তুমি এত স্পেশাল'),u)}
+  function gallery(w){const g=H('div','gal');d.photos.forEach(p=>{if(!p.src.startsWith('data:image/'))return;const f=H('figure'),i=H('img');i.src=p.src;f.append(i,H('figcaption','',p.cap));g.append(f)});w.append(HI('photo','আমাদের স্মৃতি'),g)}
+  function voice(w){const a=H('audio');a.controls=true;a.src=d.audio;a.style.width='100%';w.append(HI('mic','তোমার জন্য ভয়েস মেসেজ'),a)}
+  function letter(w){const p=H('div','letter'),t=d.letter+(d.sign?'\n\n— '+d.sign:'');w.append(HI('letter','চিঠি'),p);let i=0;
+    const iv=setInterval(()=>{p.textContent=t.slice(0,++i);if(i>=t.length||!p.isConnected)clearInterval(iv)},45)}
+  put(gift)}
 
+/* অ্যাডমিনকে পরামর্শ */
+let ftype='আইডিয়া';
+$('#fb').onclick=()=>{$('#fbn').textContent='';$('#fbw').hidden=false;setTimeout(()=>$('#fbt').focus(),60)};
+$('#fbx').onclick=()=>{$('#fbw').hidden=true};
+$('#fbw').addEventListener('click',e=>{if(e.target.id==='fbw')e.target.hidden=true});
+$$('#fbw .tp button').forEach(b=>b.onclick=()=>{ftype=b.dataset.t;$$('#fbw .tp button').forEach(x=>x.classList.toggle('on',x===b))});
+$('#fbs').onclick=async()=>{
+  const t=$('#fbt').value.trim(),n=$('#fbn'),b=$('#fbs');
+  if(t.length<5){n.textContent='কয়েকটি শব্দ লিখে তারপর পাঠান।';return}
+  b.disabled=true;n.textContent='পাঠানো হচ্ছে…';
+  try{const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,type:ftype,name:$('#fbname').value.trim(),contact:$('#fbc').value.trim()})});
+    if(r.status===429)n.textContent='একটু পরে আবার পাঠান।';
+    else if(!r.ok)throw 0;
+    else{$('#fbt').value='';n.textContent='ধন্যবাদ! আপনার পরামর্শ অ্যাডমিনের কাছে পৌঁছে গেছে';setTimeout(()=>{$('#fbw').hidden=true},1800)}
+  }catch(e){n.textContent='পাঠানো যায়নি। পরে চেষ্টা করুন।'}
+  b.disabled=false};
+
+$$('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,+e.dataset.s||24));setFav('logo');
 const m=location.pathname.match(/^\/c\/([a-z0-9]+)/);
 if(m)viewer(m[1]);
 </script>

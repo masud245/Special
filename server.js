@@ -81,6 +81,42 @@ app.post('/api/cards/:id/open', async (req, res) => {
   } catch (e) { res.status(500).json({ error: 'সমস্যা হয়েছে' }); }
 });
 
+// ---- অ্যাডমিনকে পরামর্শ: Firestore-এ জমা + Resend দিয়ে মেইল ----
+// Environment: RESEND_API_KEY (দরকারি), ADMIN_EMAIL (ঐচ্ছিক, ডিফল্ট masudbd10k@gmail.com), MAIL_FROM (ঐচ্ছিক)
+const fbHits = new Map();
+app.post('/api/feedback', async (req, res) => {
+  const b = req.body || {}, text = S(b.text, 1000).trim();
+  if (text.length < 5) return res.status(400).json({ error: 'কয়েকটি শব্দ লিখুন' });
+  const k = req.ip, t = Date.now(), hits = (fbHits.get(k) || []).filter(x => t - x < 6e5);
+  if (hits.length >= 5) return res.status(429).json({ error: 'একটু পরে আবার পাঠান' });
+  hits.push(t); fbHits.set(k, hits);
+  const type = ['আইডিয়া', 'সমস্যা', 'শুভেচ্ছা'].includes(b.type) ? b.type : 'আইডিয়া';
+  const f = { text, type, name: S(b.name, 40).trim(), contact: S(b.contact, 80).trim() };
+  let saved = false, mailed = false;
+  if (db) {
+    try { await db.collection('feedback').add({ ...f, createdAt: admin.firestore.FieldValue.serverTimestamp() }); saved = true; }
+    catch (e) { console.error('feedback সেভ হয়নি:', e.message); }
+  }
+  const key = process.env.RESEND_API_KEY;
+  if (key) {
+    try {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: process.env.MAIL_FROM || 'মনের বার্তা <onboarding@resend.dev>',
+          to: [process.env.ADMIN_EMAIL || 'masudbd10k@gmail.com'],
+          subject: ('মনের বার্তা: নতুন ' + type).slice(0, 100),
+          text: `ধরন: ${type}\nনাম: ${f.name || '—'}\nযোগাযোগ: ${f.contact || '—'}\n\n${text}`
+        })
+      });
+      mailed = r.ok;
+      if (!r.ok) console.error('Resend ত্রুটি', r.status, await r.text());
+    } catch (e) { console.error('মেইল যায়নি:', e.message); }
+  }
+  saved || mailed ? res.json({ ok: true }) : res.status(503).json({ error: 'এখন পাঠানো যাচ্ছে না' });
+});
+
 app.get('/', page);
 app.get('/c/:id', page);
 app.listen(process.env.PORT || 3000, () => console.log('মনের বার্তা চালু হয়েছে'));
