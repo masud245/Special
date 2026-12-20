@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22url%28%23g%29%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%2224%22%20y2%3D%2224%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23e91e8c%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8a00%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M4%206a3%203%200%200%201%203-3h10a3%203%200%200%201%203%203v8a3%203%200%200%201-3%203h-6l-4.5%204v-4H7a3%203%200%200%201-3-3z%22/%3E%3Cpath%20d%3D%22M12%2013.7s-3.4-1.9-3.4-4.1a1.8%201.8%200%200%201%203.4-.9%201.8%201.8%200%200%201%203.4.9c0%202.2-3.4%204.1-3.4%204.1z%22/%3E%3C/svg%3E">
-<title>মনের বার্তা – জন্মদিনের সারপ্রাইজ</title>
+<title>মনের বার্তা – শুভেচ্ছা ও সারপ্রাইজ বার্তা</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -77,37 +77,64 @@ ul.rs li{display:flex;align-items:center;gap:10px;text-align:left}
 .cd{display:none}[data-m=card] .cd{display:block}.nt{margin:0 0 10px;font-size:.9rem;opacity:.75}.btn:disabled{opacity:.55;cursor:not-allowed}
 .cd4{display:flex;gap:10px;justify-content:center}.cc{background:#ffffff2e;border-radius:16px;padding:12px 6px;min-width:70px}.cc b{display:block;font-size:2rem}.cc small{opacity:.9}
 select{width:100%;font:inherit;padding:11px 13px;border:2px solid #f3c6e3;border-radius:12px;background:#fff;color:#3b1f4a}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.og .btn{flex-direction:column;margin:0;padding:18px 8px;text-align:center}
+body:not([data-o=custom]) .cu{display:none}body:not([data-o=birthday]) .bd{display:none}
+.bg{position:fixed;inset:0;z-index:-2;opacity:0;pointer-events:none}
+#st{text-shadow:0 1px 8px #0003}.tb{text-shadow:none}
+.tb .btn{background:linear-gradient(90deg,#e91e8c,#ff8a00);color:#fff}.tb .btn svg{stroke:#fff}
+.gbtn{background:none;border:0;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.gs{display:flex;justify-content:center}
+.gb{overflow:visible;animation:fb 3s ease-in-out infinite;filter:drop-shadow(0 10px 18px #0003)}
+@keyframes fb{50%{transform:translateY(-10px) rotate(-2deg)}}
+.gb .lid{transform-origin:20px 90px;transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
+.gb .gg{opacity:.3;transform-origin:80px 78px;transition:opacity .8s,transform .9s}
+.op .gb{animation:shk .45s 2}
+@keyframes shk{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.op .gb .lid{transform:translate(-22px,-60px) rotate(-30deg)}
+.op .gb .gg{opacity:1;transform:scale(1.7)}
+.fr,.hint{display:flex;align-items:center;gap:8px;margin:0;opacity:.95}.fr{font-size:1.15rem}.fr svg,.hint svg{stroke:#fff}
+.hint{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.5}}
 </style>
 </head>
 <body data-m="link">
+<div id="bgA" class="bg"></div><div id="bgB" class="bg"></div>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#e91e8c"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs></svg>
 <canvas id="fx"></canvas>
 <main>
 <section id="home">
   <button class="fbb" id="fb" aria-label="অ্যাডমিনকে পরামর্শ পাঠান" title="পরামর্শ পাঠান"><i class="ic" data-ic="bulb" data-s="26"></i></button>
   <h1><i class="ic" data-ic="logo" data-s="46"></i> মনের বার্তা</h1>
-  <p class="sub">প্রিয় মানুষের জন্মদিনে মনের কথা সাজিয়ে পাঠান</p>
+  <p class="sub">জন্মদিন, ঈদ, শুভেচ্ছা, যেকোনো উপলক্ষে মনের কথা সাজিয়ে পাঠান</p>
   <div class="box" id="rest" hidden><h3><i class="ic" data-ic="moon" data-s="28"></i> ওয়েবসাইট এখন বিশ্রামে আছে</h3><p class="nt" style="margin:0;opacity:.9">অনেকে একসাথে লিঙ্ক বানানোয় কিছুক্ষণ থামানো হয়েছে। প্রায় <b id="rm">০</b> মিনিট পরে নিজে থেকেই চালু হবে। কার্ড বানানো এখনও চালু আছে, আর পাঠানো লিঙ্কগুলোও খুলবে।</p></div>
   <button class="btn big" id="bl"><i class="ic" data-ic="link" data-s="40"></i><span>লিঙ্ক তৈরি<small>কারণ, চিঠি ও বেলুনের বার্তাসহ অ্যানিমেশনওয়ালা লিঙ্ক</small></span></button>
   <button class="btn big" id="bc"><i class="ic" data-ic="card" data-s="40"></i><span>কার্ড বানান<small>নিজের লেখা ও ছবিসহ সুন্দর কার্ড, ছবি হিসেবে ডাউনলোড</small></span></button>
 </section>
 
+<section id="oc" hidden>
+  <h1 id="ot"></h1><p class="sub">কোন উপলক্ষে বার্তা বানাবেন?</p>
+  <div id="og" class="og"></div>
+  <button class="btn o" id="ob"><i class="ic" data-ic="arrowL" data-s="20"></i>পিছনে</button>
+</section>
+
 <section id="form" hidden>
   <h1 id="ft"></h1><p class="sub"></p>
   <div class="box"><h3><i class="ic" data-ic="user"></i> ১. কার জন্য?</h3>
+    <input class="cu" id="ctt" maxlength="40" placeholder="বার্তার শিরোনাম, যেমন: শুভ যাত্রা">
     <input id="nm" maxlength="40" placeholder="যার জন্মদিন, তার নাম *">
-    <input id="ag" inputmode="numeric" maxlength="3" placeholder="বয়স (না লিখলেও চলবে)">
+    <input class="bd" id="ag" inputmode="numeric" maxlength="3" placeholder="বয়স (না লিখলেও চলবে)">
     <input id="fr" maxlength="40" placeholder="আপনার নাম (কে পাঠাচ্ছে)"></div>
-  <div class="box"><h3><i class="ic" data-ic="heart"></i> ২. ৫টি কারণ: কেন সে স্পেশাল</h3><div id="rs"></div></div>
+  <div class="box"><h3><i class="ic" data-ic="heart"></i> ২. কয়েকটি বিশেষ কথা (সর্বোচ্চ ৫টি)</h3><div id="rs"></div></div>
   <div class="box cd"><h3><i class="ic" data-ic="photo"></i> ৩. কার্ডের ছবি (ঐচ্ছিক)</h3><p class="nt">ছবিটি আপনার ফোনেই থাকে, কোথাও আপলোড হয় না।</p><div id="ps"></div></div>
   <div class="box"><h3><i class="ic" data-ic="letter"></i> ৪. আপনার চিঠি</h3>
+    <div class="tp" id="sm"></div>
     <textarea id="lt" maxlength="1500" placeholder="মনের কথাগুলো লিখুন…"></textarea>
     <input id="sg" maxlength="40" placeholder="শেষে সই, যেমন: ইতি, তোমার বন্ধু"></div>
   <div class="box lk"><h3><i class="ic" data-ic="balloon"></i> ৫. ৪টি বেলুনের ছোট বার্তা</h3><div id="bs"></div></div>
   <div class="box lk"><h3><i class="ic" data-ic="clock"></i> ৬. কাউন্টডাউন ও দেখার সীমা</h3>
-    <p class="nt">জন্মদিনের তারিখ ও সময় দিলে তখন পর্যন্ত লিঙ্ক বন্ধ থাকবে ও কাউন্টডাউন চলবে। ফাঁকা রাখলে সাথে সাথে খুলবে।</p>
+    <p class="nt">উপলক্ষের তারিখ ও সময় দিলে তখন পর্যন্ত লিঙ্ক বন্ধ থাকবে ও কাউন্টডাউন চলবে। ফাঁকা রাখলে সাথে সাথে খুলবে।</p>
     <input id="cdt" type="datetime-local">
-    <select id="mv"><option value="1">১ বার দেখলে সার্ভার থেকে মুছে যাবে</option><option value="2" selected>২ বার দেখলে সার্ভার থেকে মুছে যাবে</option><option value="3">৩ বার দেখলে সার্ভার থেকে মুছে যাবে</option></select></div>
+    <p class="nt">কতবার দেখলে লিঙ্কটি সার্ভার থেকে মুছে যাবে? (১ থেকে ১০)</p>
+    <input id="mv" type="number" inputmode="numeric" min="1" max="10" value="3"></div>
   <div class="box lk"><h3><i class="ic" data-ic="lock"></i> ৭. গোপন পিন (ঐচ্ছিক)</h3>
     <input id="pin" maxlength="12" placeholder="কমপক্ষে ৪ অক্ষর। না দিলে লিঙ্ক সবার জন্য খোলা"></div>
   <button class="btn" id="go"><i class="ic" data-ic="sparkle" data-s="20"></i>তৈরি করুন</button>
@@ -192,6 +219,8 @@ const P={
  stop:'<rect x="6" y="6" width="12" height="12" rx="2.5"/>',
  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
  gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13.5h18M12 9C10 5 6 5 6 7.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>'};
 const ic=(k,z=26)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="url(#g)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
 const setFav=k=>{let l=$('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.append(l)}
@@ -204,7 +233,7 @@ const G=k=>{const d=H('div','gift');d.innerHTML=ic(k,120);return d};
 const hrt=(c,x,y,z)=>{c.beginPath();c.moveTo(x,y+z*.35);c.bezierCurveTo(x-z*.9,y-z*.2,x-z*.35,y-z*.8,x,y-z*.3);c.bezierCurveTo(x+z*.35,y-z*.8,x+z*.9,y-z*.2,x,y+z*.35);c.fill()};
 const inp=(c,p)=>{const e=H('input',c);e.placeholder=p;e.maxLength=120;return e};
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
-let mode='link',photos=Array(6).fill(null),audio=null,mr,tm;
+let mode='link',cur='birthday',photos=Array(6).fill(null),audio=null,mr,tm;
 
 /* ইফেক্ট: ইমোজি ঝরানো */
 const fc=$('#fx'),fx2=fc.getContext('2d');let ps=[],on=false;
@@ -217,7 +246,7 @@ function tick(){fx2.clearRect(0,0,fc.width,fc.height);ps.forEach(p=>{p.y+=p.v;p.
   ps=ps.filter(p=>p.y<fc.height+30);if(ps.length)requestAnimationFrame(tick);else on=false}
 
 /* ফর্ম তৈরি */
-for(let i=0;i<5;i++)$('#rs').append(inp('r','কারণ '+(i+1)));
+for(let i=0;i<5;i++)$('#rs').append(inp('r','কথা '+(i+1)));
 for(let i=0;i<4;i++)$('#bs').append(inp('bl','বেলুন '+(i+1)+'-এর বার্তা'));
 const shrink=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let q=.8,u;do{u=c.toDataURL('image/jpeg',q);q-=.1}while(u.length>90000&&q>.2);r(u)};i.src=URL.createObjectURL(f)});
 for(let i=0;i<1;i++){const d=H('div','ph'),f=H('input'),im=H('img'),c=inp('cap','ক্যাপশন');f.type='file';f.accept='image/*';im.hidden=true;
@@ -225,11 +254,46 @@ for(let i=0;i<1;i++){const d=H('div','ph'),f=H('input'),im=H('img'),c=inp('cap',
   d.append(im,f,c);$('#ps').append(d)}
 
 
-const start=m=>{mode=m;document.body.dataset.m=m;setFav(m==='link'?'link':'card');setBtn($('#ft'),m==='link'?'link':'card',m==='link'?'লিঙ্ক তৈরি':'কার্ড বানান',40);show('form')};
-$('#bl').onclick=()=>start('link');$('#bc').onclick=()=>start('card');$('#back').onclick=()=>{setFav('logo');show('home')};
+const O={
+birthday:{n:'জন্মদিন',i:'cake',t:'শুভ জন্মদিন',pre:'একটি ইচ্ছা করো…',sub:'এমন একজনের জন্য, যে উদযাপনের যোগ্য',l1:'আজ তোমার দিন',rh:'কেন তুমি এত স্পেশাল',c:['#6a11cb','#e91e8c','#ff8a3d'],s:['প্রিয় {ন}, জন্মদিনের অনেক অনেক শুভেচ্ছা! তুমি সারাজীবন হাসিখুশি থাকো, এই কামনাই করি।','{ন}, তোমার জন্মদিনে রইল ভালোবাসা আর দোয়া। আগামী দিনগুলো হোক রঙিন।']},
+eid:{n:'ঈদ মোবারক',i:'moon',t:'ঈদ মোবারক',pre:'চাঁদ উঠেছে…',sub:'আপনার ও পরিবারের জন্য অনেক শুভকামনা',l1:'আনন্দময় হোক এই ঈদ',rh:'ঈদের কিছু কথা',c:['#0f5132','#1e8f5a','#d4a017'],s:['{ন}, আপনাকে ও আপনার পরিবারকে জানাই ঈদের শুভেচ্ছা। ঈদ মোবারক!','ঈদের এই আনন্দ ছড়িয়ে পড়ুক সবার মাঝে। ঈদ মোবারক, {ন}!']},
+newyear:{n:'নববর্ষ',i:'sun',t:'শুভ নববর্ষ',pre:'নতুন দিন আসছে…',sub:'নতুন বছর আনুক নতুন আশা',l1:'নতুন বছরের শুভেচ্ছা',rh:'নতুন বছরের কামনা',c:['#b71c1c','#ff5722','#ffc107'],s:['{ন}, নতুন বছরে তোমার জীবন ভরে উঠুক সুখ, শান্তি আর সফলতায়। শুভ নববর্ষ!','পুরোনো দুঃখ ভুলে নতুন আশায় পথ চলি। শুভ নববর্ষ, {ন}!']},
+wedding:{n:'বিবাহ ও বার্ষিকী',i:'gift',t:'শুভ বিবাহ',pre:'দুটি মন এক হলো…',sub:'নতুন জীবনের জন্য অনেক ভালোবাসা',l1:'সুখের হোক পথচলা',rh:'শুভকামনার কথা',c:['#880e4f','#e91e8c','#ffb74d'],s:['{ন}, তোমাদের নতুন জীবন হোক ভালোবাসা আর সুখে ভরা। শুভ বিবাহ!','একসাথে পথচলা হোক আজীবন। {ন}, তোমাদের জন্য অনেক দোয়া ও শুভকামনা।']},
+love:{n:'ভালোবাসা',i:'heart',t:'ভালোবাসার বার্তা',pre:'মনের গভীরে একটি কথা…',sub:'শুধু তোমার জন্য',l1:'তোমাকে বলার আছে',rh:'কেন তুমি আমার প্রিয়',c:['#4a148c','#d81b60','#ff7043'],s:['{ন}, তুমি আমার প্রতিটি দিনের সবচেয়ে সুন্দর অংশ। ভালোবাসি তোমাকে।','প্রিয় {ন}, তুমি পাশে থাকলে সবকিছুই সুন্দর লাগে।']},
+congrats:{n:'অভিনন্দন',i:'star',t:'অভিনন্দন',pre:'একটি সুখবর…',sub:'তোমার সাফল্যে আমরা গর্বিত',l1:'এই সাফল্য তোমারই প্রাপ্য',rh:'তোমার সাফল্যের কথা',c:['#1a237e','#3949ab','#26c6da'],s:['{ন}, তোমার এই সাফল্যে আমরা সবাই গর্বিত। অনেক অনেক অভিনন্দন!','পরিশ্রমের ফল পেয়েছ, {ন}। সামনে আরও বড় সাফল্য অপেক্ষা করছে।']},
+thanks:{n:'ধন্যবাদ',i:'sparkle',t:'ধন্যবাদ',pre:'একটি ছোট্ট কৃতজ্ঞতা…',sub:'পাশে থাকার জন্য',l1:'আপনার প্রতি কৃতজ্ঞ',rh:'কৃতজ্ঞতার কারণ',c:['#004d40','#00897b','#80cbc4'],s:['{ন}, পাশে থাকার জন্য অন্তর থেকে ধন্যবাদ।','আপনার সহযোগিতা আমি কখনও ভুলব না, {ন}। অনেক ধন্যবাদ।']},
+wish:{n:'সাধারণ শুভেচ্ছা',i:'letter',t:'শুভেচ্ছা',pre:'একটি বিশেষ বার্তা…',sub:'আপনার জন্য শুভকামনা',l1:'আপনার জন্য শুভকামনা',rh:'কয়েকটি বিশেষ কথা',c:['#6a11cb','#e91e8c','#ff8a3d'],s:['{ন}, আপনার জীবন ভরে উঠুক সুখ ও শান্তিতে। অনেক শুভেচ্ছা রইল।','সবসময় ভালো থাকুন, সুস্থ থাকুন। শুভকামনা, {ন}!']},
+custom:{n:'নিজের বিষয়',i:'logo',t:'',pre:'একটি বিশেষ বার্তা…',sub:'',l1:'আপনার জন্য',rh:'কয়েকটি বিশেষ কথা',c:['#37474f','#e91e8c','#ff8a3d'],s:['{ন}, আপনার জন্য রইল আন্তরিক শুভকামনা।','প্রিয় {ন}, মনের কথাগুলো আপনাকে পাঠালাম।']}};
+const occ=o=>O[o]||O.birthday,ttl=d=>d.occ==='custom'?(d.title||'শুভেচ্ছা'):occ(d.occ).t;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(h,p)=>'#'+rgb(h).map(v=>Math.round(v+(255-v)*p).toString(16).padStart(2,'0')).join('');
+const hue=(h,d)=>{const[r,g,b]=rgb(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dl=mx-mn;let H=0,S=0;
+  if(dl){S=dl/(1-Math.abs(2*l-1));H=60*(mx===r?((g-b)/dl)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4)}
+  return `hsl(${Math.round((H+d+360)%360)},${Math.round(S*100)}%,${Math.round(l*100)}%)`};
+let bgf=0;
+const theme=(o,n=0)=>{const c=occ(o).c.map(x=>hue(x,n*38)),A=[$('#bgA'),$('#bgB')],t=A[bgf^1],p=A[bgf];
+  t.style.transition='none';t.style.opacity=0;t.style.background=`linear-gradient(160deg,${c[0]},${c[1]} 60%,${c[2]})`;t.style.zIndex=-1;p.style.zIndex=-2;t.offsetWidth;
+  t.style.transition='opacity 1s';t.style.opacity=1;bgf^=1;setTimeout(()=>{p.style.opacity=0},1050)};
+const gbox=c=>{const r=c[2];return `<svg class="gb" viewBox="0 0 160 180" width="190" height="214"><defs>
+<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${mix(c[1],.8)}"/></linearGradient>
+<linearGradient id="gL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${mix(c[1],.55)}"/></linearGradient>
+<linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(r,.4)}"/><stop offset="1" stop-color="${r}"/></linearGradient>
+<radialGradient id="gG"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<circle class="gg" cx="80" cy="78" r="62" fill="url(#gG)"/><ellipse cx="80" cy="169" rx="52" ry="7" fill="#0003"/>
+<rect x="28" y="84" width="104" height="80" rx="9" fill="url(#gB)"/><rect x="72" y="84" width="16" height="80" fill="url(#gR)"/>
+<g class="lid"><rect x="20" y="62" width="120" height="28" rx="9" fill="url(#gL)"/><rect x="72" y="62" width="16" height="28" fill="url(#gR)"/>
+<path d="M80 62C60 28 34 44 50 58c8 7 22 4 30 4zM80 62C100 28 126 44 110 58c-8 7-22 4-30 4z" fill="url(#gR)"/><circle cx="80" cy="60" r="7" fill="${hue(r,-14)}"/></g></svg>`};
+const BX=o=>{const d=H('div','gs');d.innerHTML=gbox(occ(o).c);return d};
+Object.keys(O).forEach(k=>{const b=H('button','btn');b.innerHTML=ic(O[k].i,34);b.append(H('span','',O[k].n));b.onclick=()=>choose(k);$('#og').append(b)});
+function choose(k){cur=k;document.body.dataset.o=k;setFav(O[k].i);setBtn($('#ft'),O[k].i,O[k].n,40);
+  $('#nm').placeholder=k==='birthday'?'যার জন্মদিন, তার নাম *':'যাকে পাঠাচ্ছেন, তার নাম *';
+  $('#sm').replaceChildren(...O[k].s.map((t,i)=>{const b=H('button',null,'নমুনা '+bn(i+1));b.type='button';b.onclick=()=>{$('#lt').value=t.replace(/\{ন\}/g,val('#nm')||'প্রিয়')};return b}));
+  show('form')}
+const start=m=>{mode=m;document.body.dataset.m=m;setFav(m==='link'?'link':'card');setBtn($('#ot'),m==='link'?'link':'card',m==='link'?'লিঙ্ক তৈরি':'কার্ড বানান',40);show('oc')};
+$('#bl').onclick=()=>start('link');$('#bc').onclick=()=>start('card');$('#back').onclick=()=>show('oc');$('#ob').onclick=()=>{setFav('logo');show('home')};
 
 const val=s=>$(s).value.trim();
-const collect=()=>({name:val('#nm'),age:val('#ag'),from:val('#fr'),
+const collect=()=>({occ:cur,title:val('#ctt'),name:val('#nm'),age:cur==='birthday'?val('#ag'):'',from:val('#fr'),
   reasons:$$('.r').map(e=>e.value.trim()).filter(Boolean),
   photos:photos.map((p,i)=>p&&{src:p,cap:$$('.cap')[i].value.trim()}).filter(Boolean),
   audio,letter:val('#lt'),sign:val('#sg'),balloons:$$('.bl').map(e=>e.value.trim()).filter(Boolean)});
@@ -238,7 +302,7 @@ $('#go').onclick=async()=>{
   const d=collect();if(!d.name)return toast('যার জন্মদিন, তার নাম লিখুন');
   if(mode==='card')return card(d);
   const pin=val('#pin');if(pin&&pin.length<4)return toast('পিন কমপক্ষে ৪ অক্ষরের হবে');
-  const t=new Date(val('#cdt')).getTime(),openAt=isNaN(t)?0:t,maxViews=+$('#mv').value;
+  const t=new Date(val('#cdt')).getTime(),openAt=isNaN(t)?0:t,maxViews=Math.min(10,Math.max(1,parseInt($('#mv').value)||3));
   if(openAt&&openAt<Date.now())return toast('কাউন্টডাউনের সময় ভবিষ্যতের হতে হবে');
   $('#go').disabled=true;toast('লিঙ্ক তৈরি হচ্ছে…');
   try{const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,photos:[],audio:null,pin,openAt,maxViews})});
@@ -258,9 +322,9 @@ function wrap(x,t,m){const ls=[];let l='';t.split(/\s+/).forEach(w=>{const z=l?l
 async function card(d){
   const c=$('#cv'),x=c.getContext('2d'),f='"Hind Siliguri",sans-serif';c.width=900;c.height=1300;
   try{await document.fonts.load('700 40px "Hind Siliguri"','শুভ')}catch(e){}
-  const g=x.createLinearGradient(0,0,900,1300);g.addColorStop(0,'#6a11cb');g.addColorStop(.6,'#e91e8c');g.addColorStop(1,'#ff8a3d');
+  const g=x.createLinearGradient(0,0,900,1300);const T=occ(d.occ);g.addColorStop(0,T.c[0]);g.addColorStop(.6,T.c[1]);g.addColorStop(1,T.c[2]);
   x.fillStyle=g;x.fillRect(0,0,900,1300);x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect(50,50,800,1200,50);x.fill();
-  x.textAlign='center';x.fillStyle='#fff';x.font='700 76px '+f;x.fillText('শুভ জন্মদিন!',450,170);
+  x.textAlign='center';x.fillStyle='#fff';const hd=ttl(d)+(d.occ==='custom'?'':'!');let z=76;x.font=`700 ${z}px ${f}`;while(x.measureText(hd).width>760&&z>36){z-=4;x.font=`700 ${z}px ${f}`}x.fillText(hd,450,170);
   let y=240;
   if(d.photos[0]){const im=await load(d.photos[0].src);x.save();x.beginPath();x.arc(450,y+150,150,0,7);x.clip();
     const k=Math.max(300/im.width,300/im.height);x.drawImage(im,450-im.width*k/2,y+150-im.height*k/2,im.width*k,im.height*k);x.restore();
@@ -270,7 +334,7 @@ async function card(d){
   wrap(x,d.letter||d.reasons.join('। ')||'তোমার জন্য অনেক ভালোবাসা ও শুভকামনা!',720).slice(0,8).forEach(l=>{x.fillText(l,450,y);y+=64});
   x.font='500 40px '+f;x.fillText((d.sign||d.from)?'— '+(d.sign||d.from):'',450,1190);
   show('rc');setFav('card');fx(0,50);
-  const txt=`শুভ জন্মদিন, ${d.name}!\n\n${d.letter||d.reasons.join('\n')}\n\n${d.sign||d.from?'— '+(d.sign||d.from):''}`;
+  const txt=`${ttl(d)}, ${d.name}!\n\n${d.letter||d.reasons.join('\n')}\n\n${d.sign||d.from?'— '+(d.sign||d.from):''}`;
   $('#dl').onclick=()=>{const a=document.createElement('a');a.download='mon-er-barta.png';a.href=c.toDataURL('image/png');a.click()};
   $('#ct').onclick=()=>navigator.clipboard.writeText(txt).then(()=>toast('কপি হয়েছে'));
   $('#cs').onclick=()=>c.toBlob(b=>{const fl=new File([b],'mon-er-barta.png',{type:'image/png'});
@@ -284,17 +348,17 @@ async function viewer(id){
   const r=await fetch('/api/cards/'+id).catch(()=>null);
   if(!r||!r.ok)return $('#st').replaceChildren(HI('letter','এই বার্তাটি পাওয়া যায়নি, হয়তো আগেই দেখা হয়ে গেছে'));
   route(id,await r.json())}
-function route(id,j){if(j.wait)wait(id,j);else if(j.locked)lockScreen(id,j);else play(j)}
+function route(id,j){theme(j.occ);if(j.wait)wait(id,j);else if(j.locked)lockScreen(id,j);else play(j)}
 function lockScreen(id,j){
   const w=H('div','sc'),i=H('input'),b=BT('btn','lock','খুলুন');i.type='password';i.placeholder='গোপন পিন';
   b.onclick=async()=>{const q=await fetch('/api/cards/'+id+'/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:i.value})});
     const d=await q.json();if(q.ok)play(d);else if(q.status===425)wait(id,d);else toast(d.error||'পিন ঠিক নয়')};
-  w.append(G('lock'),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ আছে'),i,b);$('#st').replaceChildren(w)}
+  w.append(BX(j.occ),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ আছে'),i,b);$('#st').replaceChildren(w)}
 function wait(id,j){
   const w=H('div','sc'),box=H('div','cd4'),off=j.now-Date.now();
   const cells=['দিন','ঘণ্টা','মিনিট','সেকেন্ড'].map(l=>{const c=H('div','cc'),n=H('b','','০');c.append(n,H('small','',l));box.append(c);return n});
   setFav('clock');document.title='সারপ্রাইজ অপেক্ষা করছে';
-  w.append(G('gift'),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ অপেক্ষা করছে'),H('p','','সময় হলেই এটি নিজে থেকে খুলবে'),box);$('#st').replaceChildren(w);
+  w.append(BX(j.occ),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ অপেক্ষা করছে'),H('p','','সময় হলেই এটি নিজে থেকে খুলবে'),box);$('#st').replaceChildren(w);
   const tick=async()=>{const ms=j.openAt-(Date.now()+off);
     if(ms<=0){clearInterval(iv);const q=await fetch('/api/cards/'+id).catch(()=>null);
       if(!q||!q.ok)return $('#st').replaceChildren(HI('letter','এই বার্তাটি পাওয়া যায়নি'));
@@ -303,20 +367,29 @@ function wait(id,j){
   const iv=setInterval(tick,1000);tick()}
 
 function play(d){
-  const st=$('#st'),done=new Set(),put=f=>{const w=H('div','sc');st.replaceChildren(w);f(w);return w};
+  const T=occ(d.occ);let sn=0;const st=$('#st'),put=f=>{theme(d.occ,sn++);const w=H('div','sc');st.replaceChildren(w);f(w);return w};
   document.title=d.name+'-এর জন্য সারপ্রাইজ';setFav('gift');
   const opts=[
-    ['balloon','বেলুনের বার্তা','ফাটিয়ে পড়ো',d.balloons.length,balloons],
-    ['heart','কেন তুমি স্পেশাল','কয়েকটি কারণ',d.reasons.length,reasons],
+    ['balloon','বেলুনের বার্তা','তোমার জন্য ছোট্ট কিছু কথা',d.balloons.length,balloons],
+    ['heart',T.rh,'মন থেকে বলা কিছু কথা',d.reasons.length,reasons],
     ['letter','আমার চিঠি','মনের কথা',d.letter,letter]].filter(o=>o[3]);
-  function gift(w){const g=H('button','gift');g.innerHTML=ic('gift',130);g.onclick=()=>{fx(0,60);wish()};
-    w.append(H('p','',d.name),g,H('h2','','তোমার জন্য একটি ছোট্ট সারপ্রাইজ'),H('p','','psst… গিফটটিতে ট্যাপ করো'))}
-  function wish(){put(w=>w.append(H('h2','','একটি ইচ্ছা করো…')));
-    setTimeout(()=>put(w=>w.append(G('sparkle'),H('h1','','শুভ জন্মদিন'),H('p','','এমন একজনের জন্য, যে উদযাপনের যোগ্য'))),1900);
-    setTimeout(treeScene,4200)}
-  function treeScene(){put(w=>{const t=H('div','tb'),cv=H('canvas');t.append(cv,H('p','','আজ তোমার দিন'),H('h2','nm','শুভ জন্মদিন, '+d.name));
-      if(d.age)t.append(H('p','','আর দেখতে দেখতে তুমি '+d.age+' বছরে পা দিলে'));if(d.from)t.append(H('p','','— '+d.from));
-      const b=BT('btn','arrowR','এগিয়ে যান');b.onclick=()=>put(menu);t.append(b);w.append(t);tree(cv);fx(0,45)})}
+  function gift(w){const g=H('button','gbtn'),fr=H('p','fr'),hn=H('p','hint');g.innerHTML=gbox(T.c);
+    g.onclick=()=>{if(g.classList.contains('op'))return;g.classList.add('op');fx(0,40);setTimeout(()=>fx(0,70),800);setTimeout(wish,2000)};
+    setBtn(fr,'heart',d.name+'-এর জন্য',20);setBtn(hn,'sparkle','psst… গিফটটিতে ট্যাপ করো',18);
+    w.append(fr,g,H('h2','','তোমার জন্য একটি ছোট্ট সারপ্রাইজ'),hn)}
+  function wish(){put(w=>w.append(H('h2','',T.pre)));
+    setTimeout(()=>put(w=>{fx(0,60);w.append(G('sparkle'),H('h1','',ttl(d)),H('p','',T.sub))}),2000);
+    setTimeout(treeScene,4600)}
+  function treeScene(){put(w=>{const t=H('div','tb'),cv=H('canvas');t.append(cv,H('p','',T.l1),H('h2','nm',ttl(d)+', '+d.name));
+    if(d.age&&(!d.occ||d.occ==='birthday'))t.append(H('p','','আর দেখতে দেখতে তুমি '+d.age+' বছরে পা দিলে'));
+    if(d.from)t.append(H('p','','— '+d.from));
+    if(d.left!=null)t.append(H('p','nt',d.left>0?'এই লিঙ্কটি আর '+bn(d.left)+' বার খোলা যাবে':'এটিই শেষবার, পেজ রিফ্রেশ করলে আর খুলবে না'));
+    if(opts.length){const b=BT('btn','arrowR','এগিয়ে যান');b.onclick=nextItem;t.append(b)}
+    w.append(t);tree(cv);fx(0,45)})}
+  let i=0;
+  function nextItem(){const o=opts[i++];if(!o)return;
+    put(w=>{const b=BT('btn','arrowR','খুলুন');w.append(G(o[0]),H('h2','',o[1]),H('p','',o[2]),b);
+      b.onclick=()=>{setFav(o[0]);put(v=>{o[4](v);if(i<opts.length){const n=BT('btn','arrowR','এগিয়ে যান');n.onclick=nextItem;v.append(n)}})}})}
   function tree(cv){const x=cv.getContext('2d'),hs=[];cv.width=360;cv.height=330;
     for(let i=0;i<260;i++){const t=Math.random()*6.283,r=Math.sqrt(Math.random()),px=16*Math.pow(Math.sin(t),3),py=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
       hs.push({x:180+px*r*8.2,y:120-py*r*7.2,s:7+Math.random()*9,c:['#ff4d8d','#ff8fb1','#ffb03a','#ff6b6b'][i%4],d:30+Math.random()*130})}
@@ -325,16 +398,10 @@ function play(d){
       x.lineWidth=7;[-1,1].forEach(s=>{x.beginPath();x.moveTo(180,200);x.lineTo(180+s*50*g,200-60*g);x.stroke()});
       hs.forEach(h=>{if(f>h.d){const k=Math.min(1,(f-h.d)/20);x.fillStyle=h.c;hrt(x,h.x,h.y,h.s*k*.9)}});
       if(++f<260&&cv.isConnected)requestAnimationFrame(a)})()}
-  function menu(w){setFav('gift');w.append(HI('gift','তোমার জন্য সাজানো বার্তা'));
-    if(d.left!=null)w.append(H('p','nt',d.left>0?'এই লিঙ্কটি আর '+bn(d.left)+' বার খোলা যাবে':'এটিই শেষবার, পেজ রিফ্রেশ করলে আর খুলবে না'));
-    opts.forEach(([ik,t,s,,fn])=>{const r=H('div','opt'),x=H('div',''),b=BT('btn',done.has(t)?'check':'arrowR',done.has(t)?'আবার খুলুন':'খুলুন');
-      x.append(H('b','',t),H('small','',s));
-      b.onclick=()=>{done.add(t);setFav(ik);put(v=>{fn(v);const k=BT('btn o','arrowL','ফিরে যান');k.onclick=()=>put(menu);v.append(k)})};
-      const ci=H('div','ic');ci.innerHTML=ic(ik,40);r.append(ci,x,b);w.append(r)})}
   function balloons(w){const m=H('div','msg','বেলুন ফাটিয়ে বার্তা পড়ুন'),bs=H('div','bs');
     d.balloons.forEach((t,i)=>{const b=H('button','bal');b.innerHTML=ic('balloon',84);b.style.filter=`hue-rotate(${i*80}deg)`;b.style.animationDelay=i*.4+'s';
       b.onclick=()=>{b.remove();m.textContent=t;fx(0,25)};bs.append(b)});w.append(HI('balloon','বেলুনের বার্তা'),bs,m)}
-  function reasons(w){const u=H('ul','rs');d.reasons.forEach((t,i)=>{const l=H('li');l.innerHTML=ic('heart',20);l.append(H('span','',t));l.style.animationDelay=i*.8+'s';u.append(l)});w.append(HI('heart','কেন তুমি এত স্পেশাল'),u)}
+  function reasons(w){const u=H('ul','rs');d.reasons.forEach((t,i)=>{const l=H('li');l.innerHTML=ic('heart',20);l.append(H('span','',t));l.style.animationDelay=i*.8+'s';u.append(l)});w.append(HI('heart',T.rh),u)}
   function letter(w){const p=H('div','letter'),t=d.letter+(d.sign?'\n\n— '+d.sign:'');w.append(HI('letter','চিঠি'),p);let i=0;
     const iv=setInterval(()=>{p.textContent=t.slice(0,++i);if(i>=t.length||!p.isConnected)clearInterval(iv)},45)}
   put(gift)}
