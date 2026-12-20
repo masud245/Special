@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>মনের বার্তা – জন্মদিনের সারপ্রাইজ</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;color:#fff;min-height:100vh;background:linear-gradient(160deg,#6a11cb,#e91e8c 60%,#ff8a3d) fixed}
+main{max-width:620px;margin:0 auto;padding:20px 16px 50px}
+section[hidden]{display:none}
+h1{font-size:clamp(2rem,9vw,3rem);margin:10px 0 4px;text-align:center}
+.sub{text-align:center;opacity:.9;margin:0 0 22px}
+.box{background:#ffffff26;border:1px solid #ffffff44;border-radius:20px;padding:16px;margin-bottom:14px;backdrop-filter:blur(6px)}
+.box h3{margin:0 0 10px}
+input,textarea{width:100%;font:inherit;padding:11px 13px;border:0;border-radius:12px;margin-bottom:8px;background:#fff;color:#3b1f4a}
+textarea{min-height:110px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 18px;cursor:pointer;background:#fff;color:#c2185b;width:100%;margin-top:8px}
+.btn.o{background:transparent;color:#fff;border:2px solid #fff}
+.big{display:block;text-align:left;padding:20px}.big small{display:block;font-weight:400;opacity:.8;margin-top:4px}
+.ph{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.ph img{width:90px;height:90px;object-fit:cover;border-radius:12px;grid-row:span 2}
+.ph input[type=file]{padding:8px;font-size:.8rem}
+[data-m=card] .lk{display:none}
+#cv{width:100%;border-radius:18px;box-shadow:0 10px 30px #0005}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a0a3a;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
+#toast.on{opacity:1}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+/* ভিউয়ার */
+#st{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.sc{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;animation:in .7s}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.gift{font-size:130px;background:none;border:0;cursor:pointer;animation:bn 1.2s infinite}
+@keyframes bn{50%{transform:translateY(-16px) rotate(4deg)}}
+.bs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.bal{font-size:86px;background:none;border:0;cursor:pointer;animation:fl 3s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(-18px) rotate(6deg)}}
+.msg{min-height:3.4em;font-size:1.3rem;background:#ffffff2e;border-radius:16px;padding:12px 16px;width:100%}
+.nm{font-size:clamp(2.4rem,12vw,4rem);font-weight:700;margin:0}
+ul.rs{list-style:none;padding:0;margin:0;width:100%}
+ul.rs li{background:#ffffff2e;border-radius:14px;padding:12px 16px;margin-bottom:10px;opacity:0;animation:in .7s forwards;font-size:1.1rem}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;padding-bottom:8px}
+.gal figure{margin:0;flex:0 0 82%;scroll-snap-align:center;background:#fff;color:#3b1f4a;border-radius:16px;padding:10px}
+.gal img{width:100%;border-radius:10px}
+.letter{white-space:pre-wrap;text-align:left;background:#fff;color:#3b1f4a;border-radius:16px;padding:18px;width:100%;font-size:1.15rem;line-height:1.7}
+</style>
+</head>
+<body data-m="link">
+<canvas id="fx"></canvas>
+<main>
+<section id="home">
+  <h1>🎂 মনের বার্তা</h1>
+  <p class="sub">প্রিয় মানুষের জন্মদিনে মনের কথা সাজিয়ে পাঠান</p>
+  <button class="btn big" id="bl">🔗 লিঙ্ক তৈরি<small>ছবি, ভয়েস, চিঠি ও বেলুনের বার্তাসহ অ্যানিমেশনওয়ালা লিঙ্ক</small></button>
+  <button class="btn big" id="bc">🎴 কার্ড বানান<small>নিজের লেখা ও ছবিসহ সুন্দর কার্ড, ছবি হিসেবে ডাউনলোড</small></button>
+</section>
+
+<section id="form" hidden>
+  <h1 id="ft"></h1><p class="sub"></p>
+  <div class="box"><h3>১. কার জন্য?</h3>
+    <input id="nm" maxlength="40" placeholder="যার জন্মদিন, তার নাম *">
+    <input id="ag" inputmode="numeric" maxlength="3" placeholder="বয়স (না লিখলেও চলবে)">
+    <input id="fr" maxlength="40" placeholder="আপনার নাম (কে পাঠাচ্ছে)"></div>
+  <div class="box"><h3>২. ৫টি কারণ: কেন সে স্পেশাল</h3><div id="rs"></div></div>
+  <div class="box"><h3>৩. স্মৃতির ছবি ও ক্যাপশন (সর্বোচ্চ ৬টি)</h3><div id="ps"></div></div>
+  <div class="box lk"><h3>৪. ভয়েস মেসেজ (ঐচ্ছিক)</h3>
+    <button class="btn o" id="rec" type="button">🎙️ রেকর্ড শুরু</button>
+    <audio id="au" controls hidden style="width:100%;margin-top:10px"></audio></div>
+  <div class="box"><h3>৫. আপনার চিঠি</h3>
+    <textarea id="lt" maxlength="1500" placeholder="মনের কথাগুলো লিখুন…"></textarea>
+    <input id="sg" maxlength="40" placeholder="শেষে সই, যেমন: ইতি, তোমার বন্ধু"></div>
+  <div class="box lk"><h3>৬. ৪টি বেলুনের ছোট বার্তা</h3><div id="bs"></div></div>
+  <div class="box lk"><h3>৭. গোপন পিন (ঐচ্ছিক)</h3>
+    <input id="pin" maxlength="12" placeholder="কমপক্ষে ৪ অক্ষর। না দিলে লিঙ্ক সবার জন্য খোলা"></div>
+  <button class="btn" id="go">✨ তৈরি করুন</button>
+  <button class="btn o" id="back">← পিছনে</button>
+</section>
+
+<section id="rl" hidden>
+  <h1>🎉 লিঙ্ক তৈরি!</h1><p class="sub">এই লিঙ্কটি পাঠিয়ে দিন</p>
+  <div class="box"><input id="lk" readonly>
+    <button class="btn" id="cp">📋 কপি</button>
+    <button class="btn" id="wa">💬 WhatsApp-এ পাঠান</button>
+    <button class="btn" id="sh">📤 শেয়ার</button>
+    <button class="btn o" id="op">👀 নিজে দেখুন</button></div>
+  <button class="btn o" onclick="location.href='/'">নতুন বানান</button>
+</section>
+
+<section id="rc" hidden>
+  <h1>🎴 আপনার কার্ড</h1><br>
+  <canvas id="cv"></canvas>
+  <button class="btn" id="dl">🖼️ ছবি ডাউনলোড</button>
+  <button class="btn" id="ct">📋 লেখা কপি</button>
+  <button class="btn o" id="cs">📤 শেয়ার</button>
+  <button class="btn o" onclick="location.href='/'">নতুন বানান</button>
+</section>
+
+<section id="vw" hidden><div id="st"></div></section>
+</main>
+<div id="toast"></div>
+
+<script type="module">
+// Firebase কনফিগারেশন (ডেটা সার্ভারের মাধ্যমে সেভ হয়, তাই ব্রাউজারে লাগে না; ভবিষ্যতের জন্য রাখা)
+const firebaseConfig={
+  apiKey:"AIzaSyD6WCQw3Ok7tPx-7ps7FZAyfOLEAfwb-EE",
+  authDomain:"monerbarta-ad9f4.firebaseapp.com",
+  projectId:"monerbarta-ad9f4",
+  storageBucket:"monerbarta-ad9f4.firebasestorage.app",
+  messagingSenderId:"239484601064",
+  appId:"1:239484601064:web:3035f8807093d0418fff5d",
+  measurementId:"G-ZL6D01G08G"
+};
+window.firebaseConfig=firebaseConfig;
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const H=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const show=id=>{$$('main>section').forEach(s=>s.hidden=s.id!==id);scrollTo(0,0)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
+const inp=(c,p)=>{const e=H('input',c);e.placeholder=p;e.maxLength=120;return e};
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+let mode='link',photos=Array(6).fill(null),audio=null,mr,tm;
+
+/* ইফেক্ট: ইমোজি ঝরানো */
+const fc=$('#fx'),fx2=fc.getContext('2d');let ps=[],on=false;
+function fx(chars,n=70){fc.width=innerWidth;fc.height=innerHeight;
+  for(let i=0;i<n;i++)ps.push({c:[...chars][i%[...chars].length],x:Math.random()*fc.width,y:-20-Math.random()*300,v:2+Math.random()*4,s:18+Math.random()*22,w:Math.random()*6,l:1});
+  if(!on){on=true;requestAnimationFrame(tick)}}
+function tick(){fx2.clearRect(0,0,fc.width,fc.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30+p.w)*1.5;fx2.font=p.s+'px serif';fx2.fillText(p.c,p.x,p.y)});
+  ps=ps.filter(p=>p.y<fc.height+30);if(ps.length)requestAnimationFrame(tick);else on=false}
+
+/* ফর্ম তৈরি */
+for(let i=0;i<5;i++)$('#rs').append(inp('r','কারণ '+(i+1)));
+for(let i=0;i<4;i++)$('#bs').append(inp('bl','বেলুন '+(i+1)+'-এর বার্তা'));
+const shrink=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let q=.8,u;do{u=c.toDataURL('image/jpeg',q);q-=.1}while(u.length>90000&&q>.2);r(u)};i.src=URL.createObjectURL(f)});
+for(let i=0;i<6;i++){const d=H('div','ph'),f=H('input'),im=H('img'),c=inp('cap','ক্যাপশন');f.type='file';f.accept='image/*';im.hidden=true;
+  f.onchange=async()=>{if(f.files[0]){photos[i]=await shrink(f.files[0]);im.src=photos[i];im.hidden=false}};
+  d.append(im,f,c);$('#ps').append(d)}
+
+$('#rec').onclick=async()=>{
+  if(mr&&mr.state==='recording'){mr.stop();return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(st,{audioBitsPerSecond:24000});const ch=[];
+    mr.ondataavailable=e=>ch.push(e.data);
+    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(tm);$('#rec').textContent='🎙️ আবার রেকর্ড করুন';
+      const fr=new FileReader();fr.onload=()=>{audio=fr.result;$('#au').src=audio;$('#au').hidden=false};fr.readAsDataURL(new Blob(ch,{type:mr.mimeType}))};
+    mr.start();$('#rec').textContent='⏹️ থামান (সর্বোচ্চ ১৫ সেকেন্ড)';tm=setTimeout(()=>mr.stop(),15000)
+  }catch(e){toast('মাইক্রোফোন চালু করা যায়নি')}};
+
+const start=m=>{mode=m;document.body.dataset.m=m;$('#ft').textContent=m==='link'?'🔗 লিঙ্ক তৈরি':'🎴 কার্ড বানান';show('form')};
+$('#bl').onclick=()=>start('link');$('#bc').onclick=()=>start('card');$('#back').onclick=()=>show('home');
+
+const val=s=>$(s).value.trim();
+const collect=()=>({name:val('#nm'),age:val('#ag'),from:val('#fr'),
+  reasons:$$('.r').map(e=>e.value.trim()).filter(Boolean),
+  photos:photos.map((p,i)=>p&&{src:p,cap:$$('.cap')[i].value.trim()}).filter(Boolean),
+  audio,letter:val('#lt'),sign:val('#sg'),balloons:$$('.bl').map(e=>e.value.trim()).filter(Boolean)});
+
+$('#go').onclick=async()=>{
+  const d=collect();if(!d.name)return toast('যার জন্মদিন, তার নাম লিখুন');
+  if(mode==='card')return card(d);
+  const pin=val('#pin');if(pin&&pin.length<4)return toast('পিন কমপক্ষে ৪ অক্ষরের হবে');
+  $('#go').disabled=true;toast('লিঙ্ক তৈরি হচ্ছে…');
+  try{const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,pin})});
+    const j=await r.json();if(!r.ok)throw j.error;
+    const link=location.origin+'/c/'+j.id;$('#lk').value=link;show('rl');fx('🎉🎊✨❤️',60);
+    const txt=`🎂 তোমার জন্য একটি সারপ্রাইজ বার্তা!${pin?' পিন: '+pin:''}\n${link}`;
+    $('#cp').onclick=()=>navigator.clipboard.writeText(link).then(()=>toast('কপি হয়েছে ✔'));
+    $('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(txt));
+    $('#sh').onclick=()=>navigator.share?navigator.share({text:txt}).catch(()=>{}):$('#cp').click();
+    $('#op').onclick=()=>open(link)
+  }catch(e){toast(typeof e==='string'?e:'সেভ হয়নি, আবার চেষ্টা করুন')}
+  $('#go').disabled=false};
+
+/* কার্ড (ছবি) */
+function wrap(x,t,m){const ls=[];let l='';t.split(/\s+/).forEach(w=>{const z=l?l+' '+w:w;if(x.measureText(z).width>m&&l){ls.push(l);l=w}else l=z});if(l)ls.push(l);return ls}
+async function card(d){
+  const c=$('#cv'),x=c.getContext('2d'),f='"Hind Siliguri",sans-serif';c.width=900;c.height=1300;
+  try{await document.fonts.load('700 40px "Hind Siliguri"','শুভ')}catch(e){}
+  const g=x.createLinearGradient(0,0,900,1300);g.addColorStop(0,'#6a11cb');g.addColorStop(.6,'#e91e8c');g.addColorStop(1,'#ff8a3d');
+  x.fillStyle=g;x.fillRect(0,0,900,1300);x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect(50,50,800,1200,50);x.fill();
+  x.textAlign='center';x.fillStyle='#fff';x.font='700 76px '+f;x.fillText('🎂 শুভ জন্মদিন!',450,170);
+  let y=240;
+  if(d.photos[0]){const im=await load(d.photos[0].src);x.save();x.beginPath();x.arc(450,y+150,150,0,7);x.clip();
+    const k=Math.max(300/im.width,300/im.height);x.drawImage(im,450-im.width*k/2,y+150-im.height*k/2,im.width*k,im.height*k);x.restore();
+    x.lineWidth=8;x.strokeStyle='#fff';x.beginPath();x.arc(450,y+150,150,0,7);x.stroke();y+=350}
+  x.font='700 70px '+f;x.fillText(d.name+(d.age?' ('+d.age+')':''),450,y+70);y+=150;
+  x.font='500 42px '+f;
+  wrap(x,d.letter||d.reasons.join('। ')||'তোমার জন্য অনেক ভালোবাসা ও শুভকামনা!',720).slice(0,8).forEach(l=>{x.fillText(l,450,y);y+=64});
+  x.font='500 40px '+f;x.fillText((d.sign||d.from)?'— '+(d.sign||d.from):'',450,1190);
+  show('rc');fx('🎈🎉✨',50);
+  const txt=`🎂 শুভ জন্মদিন, ${d.name}!\n\n${d.letter||d.reasons.join('\n')}\n\n${d.sign||d.from?'— '+(d.sign||d.from):''}`;
+  $('#dl').onclick=()=>{const a=document.createElement('a');a.download='mon-er-barta.png';a.href=c.toDataURL('image/png');a.click()};
+  $('#ct').onclick=()=>navigator.clipboard.writeText(txt).then(()=>toast('কপি হয়েছে ✔'));
+  $('#cs').onclick=()=>c.toBlob(b=>{const fl=new File([b],'mon-er-barta.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[fl]}))navigator.share({files:[fl],text:txt}).catch(()=>{});
+    else if(navigator.share)navigator.share({text:txt}).catch(()=>{});else $('#ct').click()})}
+
+/* ভিউয়ার: লিঙ্কে ঢুকলে */
+async function viewer(id){
+  show('vw');const st=$('#st');
+  const r=await fetch('/api/cards/'+id).catch(()=>null);
+  if(!r||!r.ok)return st.replaceChildren(H('h2','','😢 এই বার্তাটি খুঁজে পাওয়া যায়নি'));
+  const j=await r.json();if(!j.locked)return play(j);
+  const w=H('div','sc'),i=H('input');i.type='password';i.placeholder='গোপন পিন';
+  const b=H('button','btn','🔓 খুলুন');
+  b.onclick=async()=>{const q=await fetch('/api/cards/'+id+'/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:i.value})});
+    const d=await q.json();q.ok?play(d):toast(d.error||'পিন ঠিক নয়')};
+  w.append(H('div','gift','🔒'),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ আছে'),i,b);st.replaceChildren(w)}
+
+function play(d){
+  const st=$('#st'),sc=[gift];let n=0;
+  if(d.balloons.length)sc.push(balloons);sc.push(title);
+  if(d.reasons.length)sc.push(reasons);if(d.photos.length)sc.push(gallery);
+  if(d.audio&&d.audio.startsWith('data:audio/'))sc.push(voice);if(d.letter)sc.push(letter);
+  const next=()=>{if(n>=sc.length)return end();const w=H('div','sc');st.replaceChildren(w);sc[n++](w)};
+  const go=(w,t='এগিয়ে যান ➜')=>{const b=H('button','btn',t);b.onclick=next;w.append(b)};
+  function gift(w){const g=H('button','gift','🎁');g.onclick=()=>{fx('🎉✨🎊',80);setTimeout(next,900)};w.append(g,H('p','','খুলতে ট্যাপ করুন'))}
+  function balloons(w){const m=H('div','msg','🎈 বেলুন ফাটিয়ে বার্তা পড়ুন'),bs=H('div','bs');let left=d.balloons.length;
+    d.balloons.forEach((t,i)=>{const b=H('button','bal','🎈');b.style.filter=`hue-rotate(${i*80}deg)`;b.style.animationDelay=i*.4+'s';
+      b.onclick=()=>{b.remove();m.textContent=t;fx('✨🎉',25);if(!--left)go(w)};bs.append(b)});w.append(bs,m)}
+  function title(w){fx('❤️💖🌸',60);const a=d.age?H('p','','আজ '+d.age+' বছরে পা দিলে 🎈'):'';
+    w.append(H('div','gift','🎂'),H('h2','','শুভ জন্মদিন!'),H('p','nm',d.name),a||'',d.from?H('p','','— '+d.from+' এর পক্ষ থেকে'):'');go(w)}
+  function reasons(w){const u=H('ul','rs');d.reasons.forEach((t,i)=>{const l=H('li','','💖 '+t);l.style.animationDelay=i*.8+'s';u.append(l)});w.append(H('h2','','কেন তুমি এত স্পেশাল ✨'),u);go(w)}
+  function gallery(w){const g=H('div','gal');d.photos.forEach(p=>{if(!p.src.startsWith('data:image/'))return;const f=H('figure'),i=H('img');i.src=p.src;f.append(i,H('figcaption','',p.cap));g.append(f)});w.append(H('h2','','📸 আমাদের স্মৃতি'),g);go(w)}
+  function voice(w){const a=H('audio');a.controls=true;a.src=d.audio;a.style.width='100%';w.append(H('h2','','🎙️ তোমার জন্য একটি ভয়েস মেসেজ'),a);go(w)}
+  function letter(w){const p=H('div','letter'),t=d.letter+(d.sign?'\n\n— '+d.sign:'');w.append(H('h2','','💌 চিঠি'),p);let i=0;
+    const iv=setInterval(()=>{p.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(iv);go(w,'🎂 শেষ করুন')}},45)}
+  function end(){const w=H('div','sc'),b=H('button','btn o','🔄 আবার দেখুন'),m=H('a','btn','✨ আমিও একটি বানাই');m.href='/';m.style.textDecoration='none';m.style.textAlign='center';
+    b.onclick=()=>{n=0;next()};w.append(H('div','gift','❤️'),H('h2','','অনেক অনেক ভালোবাসা!'),b,m);st.replaceChildren(w);fx('❤️🎉🎈✨',100)}
+  next()}
+
+const m=location.pathname.match(/^\/c\/([a-z0-9]+)/);
+if(m)viewer(m[1]);
+</script>
+</body>
+</html>

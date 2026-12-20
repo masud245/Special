@@ -1,0 +1,12 @@
+{
+  "name": "mon-er-barta",
+  "version": "1.0.0",
+  "description": "মনের বার্তা – জন্মদিনের সারপ্রাইজ কার্ড ও লিঙ্ক",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "firebase-admin": "^12.6.0"
+  }
+}
