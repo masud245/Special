@@ -3,7 +3,7 @@
 // ঐচ্ছিক: HOURLY_LIMIT (ঘণ্টায় মোট লিঙ্ক, ডিফল্ট 30), REST_MINUTES (বিশ্রাম, ডিফল্ট 20), IP_HOURLY_LIMIT (একজনের ঘণ্টায় সীমা, ডিফল্ট 5)
 // কাউন্টডাউন: openAt পর্যন্ত লিঙ্ক বন্ধ থাকে; maxViews (১–৩) বার দেখা হলে ডকুমেন্ট সার্ভার থেকে মুছে যায়।
 // ঐচ্ছিক ক্লিনআপ: Firestore TTL policy → কালেকশন wishCards, ফিল্ড expireAt (খোলার ৩০ দিন পর নিজে মুছবে)।
-// গোপনীয়তা: ছবি, ভিডিও ও ভয়েস সার্ভারে কখনও সেভ হয় না, শুধু লেখা সেভ হয়।
+// গোপনীয়তা: ভিডিও ও ভয়েস সেভ হয় না। ছবি শুধু ব্রাউজারে এনক্রিপ্ট হয়ে আসে (চাবি লিঙ্কের # অংশে থাকে, সার্ভারে আসে না), তাই সার্ভার ছবি পড়তে পারে না।
 const express = require('express');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
@@ -17,7 +17,7 @@ try {
 } catch (e) { console.error('সার্ভিস অ্যাকাউন্ট JSON ঠিক নেই:', e.message); }
 
 const app = express();
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '1200kb' }));
 const page = (req, res) => res.sendFile(path.join(__dirname, 'index.html'));
 const col = () => db.collection('wishCards');
 const S = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
@@ -51,6 +51,7 @@ app.get('/api/status', (req, res) => { const m = sleepMinutes(); res.json({ slee
 const OCC = ['birthday', 'eid', 'newyear', 'wedding', 'love', 'congrats', 'thanks', 'wish', 'custom'];
 const clean = b => ({
   occ: OCC.includes(b.occ) ? b.occ : 'birthday', title: S(b.title, 40),
+  enc: typeof b.enc === 'string' && b.enc.length <= 900000 && /^[A-Za-z0-9_-]*$/.test(b.enc) ? b.enc : '',
   music: Number.isInteger(b.music) && b.music >= 0 && b.music < 6 ? b.music : -1,
   name: S(b.name, 40), age: S(b.age, 3), from: S(b.from, 40),
   reasons: A(b.reasons, 5).map(x => S(x, 120)),

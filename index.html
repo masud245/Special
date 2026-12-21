@@ -25,7 +25,7 @@ textarea{min-height:110px}
 .ph input[type=file]{padding:8px;font-size:.8rem}
 [data-m=card] .lk{display:none}
 #cv{width:100%;border-radius:18px;box-shadow:0 10px 30px #0005}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a0a3a;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#2a0a3a;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
 #toast.on{opacity:1}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 /* ভিউয়ার */
@@ -70,7 +70,7 @@ h1 svg,.hi svg,.gift svg,ul.rs svg,.btn.o svg{stroke:#fff}
 .box .btn svg,.opt .btn svg,#fbw .btn svg,.tp button.on svg{stroke:#fff}
 .box .btn.o svg{stroke:url(#g)}
 .gift svg{stroke-width:1.1}
-.bal svg{fill:url(#g);fill-opacity:.3}
+
 ul.rs li{display:flex;align-items:center;gap:10px;text-align:left}
 .tp button{display:flex;align-items:center;justify-content:center;gap:6px}
 .fbh button{display:grid;place-items:center}
@@ -94,17 +94,14 @@ body:not([data-o=custom]) .cu{display:none}body:not([data-o=birthday]) .bd{displ
 .op .gb .gg{opacity:1;transform:scale(1.7)}
 .fr,.hint{display:flex;align-items:center;gap:8px;margin:0;opacity:.95}.fr{font-size:1.15rem;margin-bottom:26px}.fr svg,.hint svg{stroke:#fff}
 .hint{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.5}}
-#dock{position:fixed;right:8px;top:50%;transform:translateY(-50%) perspective(700px) rotateY(-16deg);z-index:8;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 7px;border-radius:26px;background:linear-gradient(145deg,#ffffff55,#ffffff1c);border:1px solid #ffffff70;backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:-12px 16px 32px #0004,inset 0 1px 0 #fff9,inset 0 -3px 8px #0002}
+#dock{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;z-index:8;display:flex;justify-content:space-around;align-items:center;padding:8px 8px;border-radius:26px;background:linear-gradient(145deg,#ffffff5a,#ffffff24);border:1px solid #ffffff75;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 -6px 30px #0003,0 14px 28px #0004,inset 0 1px 0 #fffa,inset 0 -3px 8px #0002;transform:perspective(900px) rotateX(9deg);transform-origin:bottom}
 #dock[hidden]{display:none}
-#dock button{width:54px;padding:7px 0 6px;border-radius:18px;border:1px solid #ffffff99;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:#7a1038;background:linear-gradient(160deg,#fff,#ffe9f4);box-shadow:0 6px 12px #0003,inset 0 -3px 5px #e91e8c26;transition:transform .2s,box-shadow .2s}
-#dock button small{font-size:.62rem;font-weight:700;line-height:1}
-#dock button:hover,#dock button:active{transform:translateY(-3px) scale(1.07);box-shadow:0 12px 18px #0004,inset 0 -3px 5px #e91e8c26}
-#dock button.on{background:linear-gradient(135deg,#e91e8c,#ff8a00);color:#fff}
-#dock button.on svg{stroke:#fff}
+#dock button{flex:1;max-width:100px;margin:0 5px;padding:8px 0 7px;border-radius:18px;border:1px solid #ffffff99;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;color:#7a1038;background:linear-gradient(160deg,#fff,#ffe9f4);box-shadow:0 6px 12px #0003,inset 0 -3px 5px #e91e8c26;transition:transform .2s,box-shadow .2s}
+#dock button small{font-size:.7rem;font-weight:700;line-height:1}
+#dock button:hover,#dock button:active{transform:translateY(-3px) scale(1.05)}
+#dock button.on{background:linear-gradient(135deg,#e91e8c,#ff8a00);color:#fff}#dock button.on svg{stroke:#fff}
 #dock button:disabled{opacity:.45;transform:none}
-#dock .t{width:34px;height:24px;padding:0;border-radius:12px}
-#dock.cl button:not(.t){display:none}#dock.cl .t svg{transform:rotate(180deg)}
-@media(max-width:700px){body.dk main{padding-right:84px}body.dk.dc main{padding-right:52px}}
+body.dk main{padding-bottom:118px}
 #amb{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .mr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f6e3ef;cursor:pointer}.mr span{flex:1}.box .mr input{width:auto;margin:0}
 .mr button{border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:4px}
@@ -112,6 +109,37 @@ body:not([data-o=custom]) .cu{display:none}body:not([data-o=birthday]) .bd{displ
 .pvx{position:fixed;top:12px;left:12px;z-index:9;width:auto;margin:0;padding:8px 14px;font-size:.85rem;background:#0005;backdrop-filter:blur(6px)}
 .bal.ps svg{transform:scale(1.22,1.12);transition:transform .11s ease-out}.bal svg{filter:drop-shadow(0 6px 8px #0003)}
 .mi{animation:in .5s}
+#kb{position:fixed;top:12px;right:12px;z-index:9}#kb[hidden]{display:none}
+#kbb{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff99;background:linear-gradient(160deg,#fff,#ffe9f4);box-shadow:0 6px 16px #0003;display:grid;place-items:center;cursor:pointer;transition:transform .2s}
+#kbb:hover{transform:scale(1.06)}#kbb[aria-expanded=true]{background:linear-gradient(135deg,#e91e8c,#ff8a00)}#kbb[aria-expanded=true] circle{fill:#fff}
+#km{position:absolute;top:54px;right:0;width:272px;background:#fff;color:#3b1f4a;border-radius:18px;padding:8px;box-shadow:0 18px 40px #0005;transform-origin:top right;animation:kin .18s ease-out}
+@keyframes kin{from{opacity:0;transform:scale(.92) translateY(-6px)}}
+#km[hidden]{display:none}
+#km button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:11px 10px;border-radius:12px;cursor:pointer}
+#km button:hover{background:#fdeef6}#km span{flex:1;display:flex;flex-direction:column}#km small{opacity:.7;font-size:.78rem}
+#km em{font-style:normal;font-weight:700;font-size:.78rem;color:#fff;background:linear-gradient(90deg,#e91e8c,#ff8a00);border-radius:99px;padding:3px 9px}
+.kfoot{border-top:1px solid #f6e3ef;margin-top:6px;padding:8px 10px 4px;font-size:.78rem;opacity:.7}
+#uw{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:#000a;backdrop-filter:blur(4px)}#uw[hidden]{display:none}
+.ucard{width:min(480px,100%);max-height:88vh;overflow:auto;background:#fff;color:#3b1f4a;border-radius:20px;padding:18px}
+.usum{background:linear-gradient(135deg,#e91e8c,#ff8a00);color:#fff;border-radius:16px;padding:14px 16px;margin:12px 0}.usum b{font-size:1.6rem;display:block}.usum small{opacity:.9}
+.ui{border-top:1px solid #f6e3ef;padding:12px 0}.uh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.uh small{margin-left:auto;opacity:.65}
+.new{font-style:normal;font-size:.7rem;font-weight:700;color:#c2185b;background:#fde4f2;padding:2px 8px;border-radius:99px}
+.ui ul{margin:8px 0 0;padding-left:20px}.ui li{margin:3px 0;font-size:.92rem}
+.bst{position:relative;width:100%;height:276px}
+.bw{position:absolute;animation:rise 1.5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rise{from{transform:translateY(340px);opacity:0}35%{opacity:1}}
+.bml{display:flex;flex-direction:column;gap:10px;width:100%}
+.bm{background:#ffffffeb;color:#3b1f4a;border-left:6px solid;border-radius:14px;padding:12px 16px;text-align:left;font-size:1.1rem;text-shadow:none;animation:bpop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bpop{from{opacity:0;transform:scale(.5) translateY(-30px) rotate(-4deg)}}
+.pst{position:relative;width:100%;height:350px}
+.pol{position:absolute;left:50%;top:0;width:230px;background:#fff;padding:10px 10px 14px;border-radius:6px;box-shadow:0 12px 28px #0005;transform:translateX(-50%) rotate(var(--r,0deg));animation:pin 1s cubic-bezier(.2,1.2,.4,1) both}
+.pol img{width:100%;height:230px;object-fit:cover;display:block;border-radius:3px;filter:blur(18px) brightness(1.7) saturate(.3);transition:filter 1.6s ease-out}
+.pol.dv img{filter:none}
+@keyframes pin{from{opacity:0;transform:translateX(-50%) translateY(280px) rotate(24deg) scale(.7)}}
+.pol{transition:transform .8s ease,width .8s ease}.pol img{transition:filter 1.6s ease-out,height .8s}
+.pol.pile{width:120px;transform:translate(calc(-50% + var(--tx)),calc(190px + var(--ty))) rotate(var(--r))}.pol.pile img{height:120px}
+.pcap{min-height:1.8em;font-size:1.25rem;font-style:italic;margin:0}
+[data-m=card] .pl,[data-m=link] .pc{display:none}[data-m=card] .ph:nth-child(n+2){display:none}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
@@ -142,7 +170,7 @@ body:not([data-o=custom]) .cu{display:none}body:not([data-o=birthday]) .bd{displ
     <input class="bd" id="ag" inputmode="numeric" maxlength="3" placeholder="বয়স (না লিখলেও চলবে)">
     <input id="fr" maxlength="40" placeholder="আপনার নাম (কে পাঠাচ্ছে)"></div>
   <div class="box"><h3><i class="ic" data-ic="heart"></i> ২. কয়েকটি বিশেষ কথা (সর্বোচ্চ ৫টি)</h3><div id="rs"></div></div>
-  <div class="box cd"><h3><i class="ic" data-ic="photo"></i> ৩. কার্ডের ছবি (ঐচ্ছিক)</h3><p class="nt">ছবিটি আপনার ফোনেই থাকে, কোথাও আপলোড হয় না।</p><div id="ps"></div></div>
+  <div class="box"><h3><i class="ic" data-ic="photo"></i> ৩. স্মৃতির ছবি (ঐচ্ছিক)</h3><p class="nt pl">সর্বোচ্চ ৬টি। ছবি আপনার ফোনেই এনক্রিপ্ট হয়, চাবি শুধু লিঙ্কের শেষে থাকে, সার্ভার ছবি পড়তে পারে না। প্রাপকের পর্দায় একটি একটি করে খুলবে।</p><p class="nt pc">কার্ডে প্রথম ছবিটি বসবে। ছবি আপনার ফোনেই থাকে, আপলোড হয় না।</p><div id="ps"></div></div>
   <div class="box"><h3><i class="ic" data-ic="letter"></i> ৪. আপনার চিঠি</h3>
     <div class="tp" id="sm"></div>
     <textarea id="lt" maxlength="1500" placeholder="মনের কথাগুলো লিখুন…"></textarea>
@@ -185,12 +213,23 @@ body:not([data-o=custom]) .cu{display:none}body:not([data-o=birthday]) .bd{displ
 
 <section id="vw" hidden><div id="st"></div></section>
 </main>
+<div id="kb">
+  <button id="kbb" aria-label="মেনু" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="url(#g)"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg></button>
+  <div id="km" role="menu" hidden>
+    <button role="menuitem" id="ku"><i class="ic" data-ic="refresh" data-s="24"></i><span><b>আপডেট ও নতুন কী</b><small id="kv"></small></span><em id="kn"></em></button>
+    <button role="menuitem" id="kf"><i class="ic" data-ic="bulb" data-s="24"></i><span><b>পরামর্শ পাঠান</b><small>অ্যাডমিনকে জানান</small></span></button>
+    <div class="kfoot" id="kfoot"></div>
+  </div>
+</div>
+<div id="uw" hidden><div class="ucard" role="dialog" aria-label="আপডেটের তালিকা">
+  <div class="fbh"><b><i class="ic" data-ic="refresh"></i> আপডেটের তালিকা</b><button type="button" id="ux" aria-label="বন্ধ"><i class="ic" data-ic="close" data-s="18"></i></button></div>
+  <div class="usum"><small>চলমান সংস্করণ</small><b id="uv"></b><span id="uc"></span></div>
+  <div id="ul"></div>
+</div></div>
 <nav id="dock" aria-label="মেনু">
-  <button class="t" id="dk-t" aria-label="ভাঁজ করুন"><i class="ic" data-ic="arrowR" data-s="16"></i></button>
   <button data-k="home" id="dk-home"><i class="ic" data-ic="home" data-s="24"></i><small>হোম</small></button>
   <button data-k="link" id="dk-link"><i class="ic" data-ic="link" data-s="24"></i><small>লিঙ্ক</small></button>
   <button data-k="card" id="dk-card"><i class="ic" data-ic="card" data-s="24"></i><small>কার্ড</small></button>
-  <button id="fb"><i class="ic" data-ic="bulb" data-s="24"></i><small>পরামর্শ</small></button>
 </nav>
 <div id="fbw" hidden><div class="fbc" role="dialog" aria-label="পরামর্শ">
   <div class="fbh"><b><i class="ic" data-ic="bulb"></i> অ্যাডমিনকে পরামর্শ পাঠান</b><button type="button" id="fbx" aria-label="বন্ধ"><i class="ic" data-ic="close" data-s="18"></i></button></div>
@@ -216,9 +255,29 @@ const firebaseConfig={
 };
 window.firebaseConfig=firebaseConfig;
 
+/* ===== আপডেটের ইতিহাস =====
+   প্রতিবার ফাইল আপডেট করলে নিচের তালিকার শেষে একটি নতুন { } লাইন যোগ করুন।
+   v = সংস্করণ নম্বর, d = তারিখ, n = কী কী বদলেছে। সংস্করণ ও আপডেট নম্বর মেনুতে নিজে থেকে বদলে যাবে। */
+const UPDATES=[
+ {v:'1.0',d:'২০ ডিসেম্বর ২০২৬',n:['লিঙ্ক ও কার্ড বানানোর প্রথম সংস্করণ','কার্ড ছবি হিসেবে ডাউনলোড ও কপি-শেয়ার']},
+ {v:'1.1',d:'২০ ডিসেম্বর ২০২৬',n:['নিজস্ব আইকন ও লোগো, ইমোজি সরানো','ভিডিওর ধাঁচে প্রাপকের অ্যানিমেশন']},
+ {v:'1.2',d:'২০ ডিসেম্বর ২০২৬',n:['অ্যাডমিনকে পরামর্শ পাঠানো (ডাটাবেস ও মেইল)']},
+ {v:'1.3',d:'২০ ডিসেম্বর ২০২৬',n:['ঘণ্টায় সীমা ও নিজে থেকে বিশ্রাম ব্যবস্থা','ছবি ও ভয়েস সার্ভারে সেভ না হওয়া']},
+ {v:'1.4',d:'২০ ডিসেম্বর ২০২৬',n:['কাউন্টডাউন ও দেখার সীমা','নির্দিষ্ট বার দেখলে সার্ভার থেকে মুছে যাওয়া']},
+ {v:'1.5',d:'২১ ডিসেম্বর ২০২৬',n:['সব উপলক্ষ: ঈদ, নববর্ষ, বিবাহ, ধন্যবাদ ও আরও','নমুনা বার্তা ও উপলক্ষের রঙ']},
+ {v:'1.6',d:'২১ ডিসেম্বর ২০২৬',n:['রঙিন গিফট বক্স খোলার অ্যানিমেশন','প্রতিটি পর্দায় আলাদা থিম','দেখার সংখ্যা নিজে লেখা']},
+ {v:'1.7',d:'২১ ডিসেম্বর ২০২৬',n:['ডান পাশে ভাসমান কাচের ৩D ডক']},
+ {v:'1.8',d:'২১ ডিসেম্বর ২০২৬',n:['ব্যাকগ্রাউন্ড গান বেছে নেওয়া','তারা, ঈদের চাঁদ ও লণ্ঠন','প্রিভিউ ও QR কোড']},
+ {v:'1.9',d:'২১ ডিসেম্বর ২০২৬',n:['বাস্তবসম্মত বেলুন ফাটানো: ফুলে ওঠা, টুকরো ছিটকানো, শব্দ ও কাঁপুনি']},
+ {v:'2.0',d:'২১ ডিসেম্বর ২০২৬',n:['থ্রি-ডট মেনু ও আপডেটের তালিকা','চলমান সংস্করণ ও আপডেট নম্বর দেখানো']},
+ {v:'2.1',d:'২১ ডিসেম্বর ২০২৬',n:['দেখা শেষ হলে নিজে থেকে পরের ধাপে যাওয়া, "এগিয়ে যান" বাটন বাদ','বেলুন নিচ থেকে উঠে আসে, একটি একটি করে ফাটালে আলাদা আলাদা বার্তা জমে থাকে']},
+ {v:'2.2',d:'২১ ডিসেম্বর ২০২৬',n:['ছবি ফোনেই এনক্রিপ্ট হয়ে লিঙ্কে যায়, প্রাপকের পর্দায় একটি একটি করে ডেভেলপ হয়ে খোলে','নেভিগেশন বার নিচে সরানো, পরামর্শ বাটন বার থেকে সরানো (মেনুতে আছে)']}
+];
+
+
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const H=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const show=id=>{stopM();$$('main>section').forEach(s=>s.hidden=s.id!==id);scrollTo(0,0);const v=id==='vw';$('#dock').hidden=v;document.body.classList.toggle('dk',!v);
+const show=id=>{stopM();$$('main>section').forEach(s=>s.hidden=s.id!==id);scrollTo(0,0);const v=id==='vw';$('#dock').hidden=v;$('#kb').hidden=v;document.body.classList.toggle('dk',!v);
   const k=id==='home'?'home':id==='rl'?'link':id==='rc'?'card':(id==='oc'||id==='form')?mode:'';$$('#dock [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k))};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
 const P={
@@ -258,6 +317,7 @@ const P={
  mute:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
  qr:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20v1"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/>',
  gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13.5h18M12 9C10 5 6 5 6 7.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>'};
 const ic=(k,z=26)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="url(#g)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
 const setFav=k=>{let l=$('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.append(l)}
@@ -292,8 +352,8 @@ function burst(x,y,c){fc.width=innerWidth;fc.height=innerHeight;ps.push({ring:1,
 /* ফর্ম তৈরি */
 for(let i=0;i<5;i++)$('#rs').append(inp('r','কথা '+(i+1)));
 for(let i=0;i<4;i++)$('#bs').append(inp('bl','বেলুন '+(i+1)+'-এর বার্তা'));
-const shrink=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let q=.8,u;do{u=c.toDataURL('image/jpeg',q);q-=.1}while(u.length>90000&&q>.2);r(u)};i.src=URL.createObjectURL(f)});
-for(let i=0;i<1;i++){const d=H('div','ph'),f=H('input'),im=H('img'),c=inp('cap','ক্যাপশন');f.type='file';f.accept='image/*';im.hidden=true;
+const shrink=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let q=.8,u;do{u=c.toDataURL('image/jpeg',q);q-=.1}while(u.length>60000&&q>.2);r(u)};i.src=URL.createObjectURL(f)});
+for(let i=0;i<6;i++){const d=H('div','ph'),f=H('input'),im=H('img'),c=inp('cap','ক্যাপশন');f.type='file';f.accept='image/*';im.hidden=true;
   f.onchange=async()=>{if(f.files[0]){photos[i]=await shrink(f.files[0]);im.src=photos[i];im.hidden=false}};
   d.append(im,f,c);$('#ps').append(d)}
 
@@ -340,7 +400,6 @@ function choose(k){cur=k;document.body.dataset.o=k;setFav(O[k].i);setBtn($('#ft'
 const start=m=>{mode=m;document.body.dataset.m=m;setFav(m==='link'?'link':'card');setBtn($('#ot'),m==='link'?'link':'card',m==='link'?'লিঙ্ক তৈরি':'কার্ড বানান',40);show('oc')};
 $('#bl').onclick=()=>start('link');$('#bc').onclick=()=>start('card');
 $('#dk-home').onclick=()=>{setFav('logo');show('home')};$('#dk-link').onclick=()=>start('link');$('#dk-card').onclick=()=>start('card');
-$('#dk-t').onclick=()=>{document.body.classList.toggle('dc',$('#dock').classList.toggle('cl'))};$('#back').onclick=()=>show('oc');$('#ob').onclick=()=>{setFav('logo');show('home')};
 
 const val=s=>$(s).value.trim();
 const collect=()=>({occ:cur,music:msel,title:val('#ctt'),name:val('#nm'),age:cur==='birthday'?val('#ag'):'',from:val('#fr'),
@@ -354,11 +413,13 @@ $('#go').onclick=async()=>{
   const pin=val('#pin');if(pin&&pin.length<4)return toast('পিন কমপক্ষে ৪ অক্ষরের হবে');
   const t=new Date(val('#cdt')).getTime(),openAt=isNaN(t)?0:t,maxViews=Math.min(10,Math.max(1,parseInt($('#mv').value)||3));
   if(openAt&&openAt<Date.now())return toast('কাউন্টডাউনের সময় ভবিষ্যতের হতে হবে');
+  let enc='',key='';
+  if(d.photos.length){try{toast('ছবি এনক্রিপ্ট হচ্ছে…');({enc,key}=await seal({photos:d.photos}))}catch(e){return toast('ছবি যোগ করতে নিরাপদ (https) সংযোগ লাগে')}}
   $('#go').disabled=true;toast('লিঙ্ক তৈরি হচ্ছে…');
-  try{const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lastD={...d,photos:[],audio:null,pin,openAt,maxViews})});
+  try{const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...(lastD={...d,audio:null,pin,openAt,maxViews}),photos:[],enc})});
     const j=await r.json();if(!r.ok){if(j.sleeping){await status();show('home')}throw j.error}
-    const link=location.origin+'/c/'+j.id;$('#lk').value=link;show('rl');setFav('logo');fx(0,60);
-    $('#ri').textContent=(openAt?'খোলার সময়: '+new Date(openAt).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})+'। ':'')+'প্রাপক '+bn(maxViews)+' বার দেখলে লিঙ্কটি সার্ভার থেকে মুছে যাবে।';
+    const link=location.origin+'/c/'+j.id+(key?'#'+key:'');$('#lk').value=link;show('rl');setFav('logo');fx(0,60);
+    $('#ri').textContent=(openAt?'খোলার সময়: '+new Date(openAt).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'})+'। ':'')+'প্রাপক '+bn(maxViews)+' বার দেখলে লিঙ্কটি সার্ভার থেকে মুছে যাবে।'+(key?' ছবির চাবি লিঙ্কের শেষে (#...) আছে, তাই পুরো লিঙ্কটি পাঠান।':'');
     const txt=`তোমার জন্য একটি সারপ্রাইজ বার্তা!${pin?' পিন: '+pin:''}\n${link}`;
     $('#cp').onclick=()=>navigator.clipboard.writeText(link).then(()=>toast('কপি হয়েছে'));
     $('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(txt));
@@ -398,11 +459,11 @@ async function viewer(id){
   const r=await fetch('/api/cards/'+id).catch(()=>null);
   if(!r||!r.ok)return $('#st').replaceChildren(HI('letter','এই বার্তাটি পাওয়া যায়নি, হয়তো আগেই দেখা হয়ে গেছে'));
   route(id,await r.json())}
-function route(id,j){theme(j.occ);amb(j.occ);if(j.wait)wait(id,j);else if(j.locked)lockScreen(id,j);else play(j)}
+async function route(id,j){theme(j.occ);amb(j.occ);if(j.wait)wait(id,j);else if(j.locked)lockScreen(id,j);else play(await prep(j))}
 function lockScreen(id,j){
   const w=H('div','sc'),i=H('input'),b=BT('btn','lock','খুলুন');i.type='password';i.placeholder='গোপন পিন';
   b.onclick=async()=>{const q=await fetch('/api/cards/'+id+'/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:i.value})});
-    const d=await q.json();if(q.ok)play(d);else if(q.status===425)wait(id,d);else toast(d.error||'পিন ঠিক নয়')};
+    const d=await q.json();if(q.ok)play(await prep(d));else if(q.status===425)wait(id,d);else toast(d.error||'পিন ঠিক নয়')};
   w.append(BX(j.occ),H('h2','',j.name+'-এর জন্য একটি সারপ্রাইজ আছে'),i,b);$('#st').replaceChildren(w)}
 function wait(id,j){
   const w=H('div','sc'),box=H('div','cd4'),off=j.now-Date.now();
@@ -419,8 +480,10 @@ function wait(id,j){
 function play(d){
   const T=occ(d.occ);let sn=0;const st=$('#st'),put=f=>{theme(d.occ,sn++);const w=H('div','sc');st.replaceChildren(w);f(w);return w};
   document.title=d.name+'-এর জন্য সারপ্রাইজ';setFav('gift');
+  const later=(f,ms)=>{const t=sn;setTimeout(()=>{if(sn===t)f()},ms)};
   const opts=[
     ['balloon','বেলুনের বার্তা','তোমার জন্য ছোট্ট কিছু কথা',d.balloons.length,balloons],
+    ['photo','স্মৃতির ছবি','কিছু সুন্দর মুহূর্ত',d.photos.length,gallery],
     ['heart',T.rh,'মন থেকে বলা কিছু কথা',d.reasons.length,reasons],
     ['letter','আমার চিঠি','মনের কথা',d.letter,letter]].filter(o=>o[3]);
   function gift(w){const g=H('button','gbtn'),fr=H('p','fr'),hn=H('p','hint');g.innerHTML=gbox(T.c);
@@ -437,12 +500,12 @@ function play(d){
     if(d.age&&(!d.occ||d.occ==='birthday'))t.append(H('p','','আর দেখতে দেখতে তুমি '+d.age+' বছরে পা দিলে'));
     if(d.from)t.append(H('p','','— '+d.from));
     if(d.left!=null)t.append(H('p','nt',d.left>0?'এই লিঙ্কটি আর '+bn(d.left)+' বার খোলা যাবে':'এটিই শেষবার, পেজ রিফ্রেশ করলে আর খুলবে না'));
-    if(opts.length){const b=BT('btn','arrowR','এগিয়ে যান');b.onclick=nextItem;t.append(b)}
+    if(opts.length)later(nextItem,7500);
     w.append(t);tree(cv);fx(0,45)})}
   let i=0;
   function nextItem(){const o=opts[i++];if(!o)return;
     put(w=>{const b=BT('btn','arrowR','খুলুন');w.append(G(o[0]),H('h2','',o[1]),H('p','',o[2]),b);
-      b.onclick=()=>{setFav(o[0]);put(v=>{o[4](v);if(i<opts.length){const n=BT('btn','arrowR','এগিয়ে যান');n.onclick=nextItem;v.append(n)}})}})}
+      b.onclick=()=>{setFav(o[0]);put(v=>{o[4](v,ms=>{if(i<opts.length)later(nextItem,ms)})})}})}
   function tree(cv){const x=cv.getContext('2d'),hs=[];cv.width=360;cv.height=330;
     for(let i=0;i<260;i++){const t=Math.random()*6.283,r=Math.sqrt(Math.random()),px=16*Math.pow(Math.sin(t),3),py=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
       hs.push({x:180+px*r*8.2,y:120-py*r*7.2,s:7+Math.random()*9,c:['#ff4d8d','#ff8fb1','#ffb03a','#ff6b6b'][i%4],d:30+Math.random()*130})}
@@ -451,16 +514,37 @@ function play(d){
       x.lineWidth=7;[-1,1].forEach(s=>{x.beginPath();x.moveTo(180,200);x.lineTo(180+s*50*g,200-60*g);x.stroke()});
       hs.forEach(h=>{if(f>h.d){const k=Math.min(1,(f-h.d)/20);x.fillStyle=h.c;hrt(x,h.x,h.y,h.s*k*.9)}});
       if(++f<260&&cv.isConnected)requestAnimationFrame(a)})()}
-  function balloons(w){const m=H('div','msg','বেলুনে ট্যাপ করে ফাটান'),bs=H('div','bs'),C=['#ff4d6d','#ffb703','#4cc9f0','#7ae582','#b388ff'];
-    d.balloons.forEach((t,i)=>{const c=C[i%5],b=H('button','bal');b.innerHTML=balSVG(c,i);b.style.animationDelay=i*.4+'s';
+  function balloons(w,adv){const st=H('div','bst'),ml=H('div','bml'),hint=H('p','nt','বেলুনে ট্যাপ করে একটি একটি করে ফাটান'),C=['#ff4d6d','#ffb703','#4cc9f0','#7ae582','#b388ff'];let left=d.balloons.length;
+    d.balloons.forEach((t,i)=>{const c=C[i%5],bw=H('div','bw'),b=H('button','bal');
+      bw.style.left=(i%2?54:6)+Math.random()*8+'%';bw.style.top=Math.floor(i/2)*132+(i%2?20:0)+'px';bw.style.animationDelay=i*.3+'s';
+      b.innerHTML=balSVG(c,i);b.style.animationDelay=-(i*.8)+'s';
       b.onclick=()=>{if(b.dataset.x)return;b.dataset.x=1;b.classList.add('ps');if(navigator.vibrate)navigator.vibrate(25);
         setTimeout(()=>{const r=b.getBoundingClientRect();b.style.visibility='hidden';burst(r.left+r.width/2,r.top+r.height*.4,c);popSnd();
-          m.textContent=t;m.classList.remove('mi');void m.offsetWidth;m.classList.add('mi')},110)};bs.append(b)});
-    w.append(HI('balloon','বেলুনের বার্তা'),bs,m)}
-  function reasons(w){const u=H('ul','rs');d.reasons.forEach((t,i)=>{const l=H('li');l.innerHTML=ic('heart',20);l.append(H('span','',t));l.style.animationDelay=i*.8+'s';u.append(l)});w.append(HI('heart',T.rh),u)}
-  function letter(w){const p=H('div','letter'),t=d.letter+(d.sign?'\n\n— '+d.sign:'');w.append(HI('letter','চিঠি'),p);let i=0;
-    const iv=setInterval(()=>{p.textContent=t.slice(0,++i);if(i>=t.length||!p.isConnected)clearInterval(iv)},45)}
+          const card=H('div','bm',t);card.style.borderColor=c;ml.append(card);card.scrollIntoView({block:'nearest',behavior:'smooth'});
+          if(!--left){hint.textContent='সবগুলো বেলুন ফেটেছে';setTimeout(()=>{st.style.cssText='height:0;overflow:hidden;transition:height .7s'},600);adv(3600)}},110)};
+      bw.append(b);st.append(bw)});
+    w.append(HI('balloon','বেলুনের বার্তা'),hint,st,ml)}
+  function gallery(w,adv){const ph=d.photos,st=H('div','pst'),cap=H('p','pcap');w.append(HI('photo','আমাদের স্মৃতি'),st,cap);let k=0;
+    const next=()=>{if(!st.isConnected)return;if(k>=ph.length){adv(2800);return}const p=ph[k++],f=H('figure','pol'),im=H('img');
+      im.src=p.src;f.append(im);f.style.setProperty('--r',(Math.random()*10-5)+'deg');st.append(f);cap.textContent='';
+      setTimeout(()=>{f.classList.add('dv');cap.textContent=p.cap||''},1500);
+      setTimeout(()=>{f.style.setProperty('--tx',(Math.random()*90-45)+'px');f.style.setProperty('--ty',(Math.random()*40-20)+'px');f.classList.add('pile');cap.textContent=''},4200);
+      setTimeout(next,4900)};next()}
+  function reasons(w,adv){const u=H('ul','rs');d.reasons.forEach((t,i)=>{const l=H('li');l.innerHTML=ic('heart',20);l.append(H('span','',t));l.style.animationDelay=i*.8+'s';u.append(l)});
+    w.append(HI('heart',T.rh),u);adv(d.reasons.length*800+3200)}
+  function letter(w,adv){const p=H('div','letter'),t=d.letter+(d.sign?'\n\n— '+d.sign:'');w.append(HI('letter','চিঠি'),p);let k=0;
+    const iv=setInterval(()=>{p.textContent=t.slice(0,++k);if(k>=t.length||!p.isConnected){clearInterval(iv);if(k>=t.length)adv(3500)}},45)}
   put(gift)}
+
+/* ছবি এনক্রিপশন: চাবি শুধু লিঙ্কের # অংশে থাকে */
+const b64u=b=>{const a=new Uint8Array(b);let t='';for(let i=0;i<a.length;i+=8192)t+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function seal(obj){const k=await crypto.subtle.generateKey({name:'AES-GCM',length:128},true,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),
+  ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj))),raw=await crypto.subtle.exportKey('raw',k),all=new Uint8Array(12+ct.byteLength);
+  all.set(iv);all.set(new Uint8Array(ct),12);return{enc:b64u(all),key:b64u(raw)}}
+async function unseal(enc,key){const k=await crypto.subtle.importKey('raw',unb64u(key),'AES-GCM',false,['decrypt']),a=unb64u(enc);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12))))}
+async function prep(d){d.photos=[];if(d.enc&&location.hash.length>1){try{d.photos=(await unseal(d.enc,location.hash.slice(1))).photos||[]}catch(e){}}return d}
 
 /* ব্যাকগ্রাউন্ড গান: কোডে তৈরি সুর */
 const MU=[
@@ -511,7 +595,7 @@ function preview(d,from){
   show('vw');amb(d.occ);play({...d,left:null});
   const x=BT('btn o','close','প্রিভিউ বন্ধ করুন');x.classList.add('pvx');document.body.append(x);
   x.onclick=()=>{stopM();if(sndEl)sndEl.remove();sndEl=null;x.remove();ab.style.display='none';[$('#bgA'),$('#bgB')].forEach(e=>e.style.opacity=0);document.title=t0;setFav('logo');show(prevSec)}}
-$('#pv').onclick=()=>preview({...collect(),photos:[],audio:null},'form');
+$('#pv').onclick=()=>preview({...collect(),audio:null},'form');
 $('#op').onclick=()=>preview(lastD,'rl');
 
 /* QR কোড */
@@ -521,13 +605,32 @@ $('#qb').onclick=()=>{if(!window.qrcode)return toast('QR কোড এখন ত
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(m+k*z,m+r*z,z,z);$('#qa').hidden=false};
 $('#qd').onclick=()=>{const a=document.createElement('a');a.download='mon-er-barta-qr.png';a.href=$('#qc').toDataURL('image/png');a.click()};
 
+/* থ্রি-ডট মেনু ও আপডেট */
+function renderUp(){
+  const cur=UPDATES[UPDATES.length-1],cnt=UPDATES.length;
+  $('#kv').textContent='সংস্করণ '+cur.v;$('#kn').textContent='#'+bn(cnt);
+  $('#kfoot').textContent='মনের বার্তা · সংস্করণ '+cur.v+' · আপডেট নং '+bn(cnt);
+  $('#uv').textContent='সংস্করণ '+cur.v;$('#uc').textContent='মোট '+bn(cnt)+' বার আপডেট হয়েছে · সর্বশেষ '+cur.d;
+  $('#ul').replaceChildren(...UPDATES.slice().reverse().map((u,i)=>{const c=H('div','ui'),h=H('div','uh'),ul=H('ul');
+    h.append(H('b','','সংস্করণ '+u.v));if(!i)h.append(H('em','new','চলমান'));h.append(H('small','',u.d));
+    u.n.forEach(t=>ul.append(H('li','',t)));c.append(h,ul);return c}))}
+const km=$('#km'),kb=$('#kbb'),kc=()=>{km.hidden=true;kb.setAttribute('aria-expanded','false')};
+kb.onclick=e=>{e.stopPropagation();km.hidden=!km.hidden;kb.setAttribute('aria-expanded',String(!km.hidden))};
+document.addEventListener('click',e=>{if(!e.target.closest('#kb'))kc()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){kc();$('#uw').hidden=true}});
+$('#ku').onclick=()=>{kc();$('#uw').hidden=false};
+$('#kf').onclick=()=>{kc();openFb()};
+$('#ux').onclick=()=>{$('#uw').hidden=true};
+$('#uw').addEventListener('click',e=>{if(e.target.id==='uw')e.target.hidden=true});
+renderUp();
+
 /* বিশ্রাম অবস্থা */
 async function status(){try{const j=await (await fetch('/api/status')).json(),m=j.sleeping?j.minutes:0;$('#rest').hidden=!m;$('#bl').disabled=!!m;$('#dk-link').disabled=!!m;if(m)$('#rm').textContent=m;return m}catch(e){return 0}}
 status();setInterval(status,60000);
 
 /* অ্যাডমিনকে পরামর্শ */
 let ftype='আইডিয়া';
-$('#fb').onclick=()=>{$('#fbn').textContent='';$('#fbw').hidden=false;setTimeout(()=>$('#fbt').focus(),60)};
+const openFb=()=>{$('#fbn').textContent='';$('#fbw').hidden=false;setTimeout(()=>$('#fbt').focus(),60)};
 $('#fbx').onclick=()=>{$('#fbw').hidden=true};
 $('#fbw').addEventListener('click',e=>{if(e.target.id==='fbw')e.target.hidden=true});
 $$('#fbw .tp button').forEach(b=>b.onclick=()=>{ftype=b.dataset.t;$$('#fbw .tp button').forEach(x=>x.classList.toggle('on',x===b))});
