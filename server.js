@@ -51,6 +51,7 @@ app.get('/api/status', (req, res) => { const m = sleepMinutes(); res.json({ slee
 const OCC = ['birthday', 'eid', 'newyear', 'wedding', 'love', 'congrats', 'thanks', 'wish', 'custom'];
 const clean = b => ({
   occ: OCC.includes(b.occ) ? b.occ : 'birthday', title: S(b.title, 40),
+  music: Number.isInteger(b.music) && b.music >= 0 && b.music < 6 ? b.music : -1,
   name: S(b.name, 40), age: S(b.age, 3), from: S(b.from, 40),
   reasons: A(b.reasons, 5).map(x => S(x, 120)),
   balloons: A(b.balloons, 4).map(x => S(x, 120)),
