@@ -50,7 +50,8 @@ app.get('/api/status', (req, res) => { const m = sleepMinutes(); res.json({ slee
 
 const OCC = ['birthday', 'eid', 'newyear', 'wedding', 'love', 'congrats', 'thanks', 'wish', 'custom'];
 const clean = b => ({
-  occ: OCC.includes(b.occ) ? b.occ : 'birthday', title: S(b.title, 40),
+  occ: OCC.includes(b.occ) ? b.occ : 'birthday', title: S(b.title, 40), sub: S(b.sub, 60), pre: S(b.pre, 60),
+  theme: Array.isArray(b.theme) && b.theme.length === 3 && b.theme.every(c => /^#[0-9a-fA-F]{6}$/.test(c)) ? b.theme : null,
   enc: typeof b.enc === 'string' && b.enc.length <= 900000 && /^[A-Za-z0-9_-]*$/.test(b.enc) ? b.enc : '',
   music: Number.isInteger(b.music) && b.music >= 0 && b.music < 6 ? b.music : -1,
   name: S(b.name, 40), age: S(b.age, 3), from: S(b.from, 40),
@@ -86,7 +87,7 @@ app.post('/api/cards', async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json({ error: 'সেভ হয়নি, আবার চেষ্টা করুন' }); }
 });
 
-const waitInfo = d => ({ wait: true, openAt: d.openAt, now: Date.now(), name: d.data.name, occ: d.data.occ });
+const waitInfo = d => ({ wait: true, openAt: d.openAt, now: Date.now(), name: d.data.name, occ: d.data.occ, theme: d.data.theme });
 // একবার দেখানো: সময় হয়েছে কি না দেখা, পিন মেলানো, দেখার সংখ্যা গোনা, সীমা পূর্ণ হলে ডকুমেন্ট মুছে ফেলা
 const take = (id, pin) => db.runTransaction(async tx => {
   const ref = col().doc(id), s = await tx.get(ref);
@@ -110,7 +111,7 @@ app.get('/api/cards/:id', async (req, res) => {
     if (!s.exists) return res.status(404).json({ error: 'পাওয়া যায়নি' });
     const d = s.data();
     if (d.openAt && Date.now() < d.openAt) return res.json(waitInfo(d));
-    if (d.lock) return res.json({ locked: true, name: d.data.name, occ: d.data.occ });
+    if (d.lock) return res.json({ locked: true, name: d.data.name, occ: d.data.occ, theme: d.data.theme });
     send(res, await take(req.params.id, ''));
   } catch (e) { console.error(e); res.status(500).json({ error: 'সমস্যা হয়েছে' }); }
 });
