@@ -173,7 +173,7 @@ app.post('/api/feedback', async (req, res) => {
   saved || mailed ? res.json({ ok: true }) : res.status(503).json({ error: 'এখন পাঠানো যাচ্ছে না' });
 });
 
-// ---- রেটিং: ১–৫ স্টার, একজনের (IP-র হ্যাশ) একটি ভোট (আবার দিলে আগেরটি বদলায়), মোট ও গড় সবাই দেখতে পাবে ----
+// ---- রেটিং: ১–৫ স্টার, একজনের (IP-র হ্যাশ) একটি ভোট (একবার দিলে আর বদলানো যায় না), মোট ও গড় সবাই দেখতে পাবে ----
 // Environment (ঐচ্ছিক): HASH_SALT = যেকোনো গোপন লেখা (IP হ্যাশ করার জন্য)
 const SALT = process.env.HASH_SALT || 'mon-er-barta', rtHits = new Map();
 const vid = req => crypto.createHash('sha256').update(SALT + '|' + req.ip).digest('hex').slice(0, 40);
@@ -196,13 +196,29 @@ app.post('/api/rating', async (req, res) => {
       const rs = await tx.get(rr), vs = await tx.get(vr);
       const d = rs.exists ? rs.data() : { sum: 0, count: 0, dist: [0, 0, 0, 0, 0] }, dist = (d.dist || [0, 0, 0, 0, 0]).slice();
       let sum = d.sum || 0, count = d.count || 0;
-      if (vs.exists) { const old = vs.data().stars; sum -= old; dist[old - 1] = Math.max(0, dist[old - 1] - 1); } else count++;
-      sum += stars; dist[stars - 1]++;
+      if (vs.exists) return null; // আগে রেটিং দেওয়া হয়েছে
+      count++; sum += stars; dist[stars - 1]++;
       tx.set(rr, { sum, count, dist }); tx.set(vr, { stars, at: admin.firestore.FieldValue.serverTimestamp() });
       return { sum, count, dist };
     });
+    if (!out) return res.status(409).json({ error: 'এই ইন্টারনেট সংযোগ থেকে আগেই রেটিং দেওয়া হয়েছে' });
     res.json(pubRating(out));
   } catch (e) { console.error(e); res.status(500).json({ error: 'রেটিং সেভ হয়নি' }); }
+});
+
+// ---- ভিজিটর গণনা: একই ইন্টারনেট সংযোগ (IP) একবারই গোনা হয়; আসল IP নয়, শুধু হ্যাশ জমা থাকে ----
+app.post('/api/visit', async (req, res) => {
+  if (!db) return res.status(503).json({ error: 'ডাটাবেস সেটআপ করা নেই' });
+  try {
+    const total = await db.runTransaction(async tx => {
+      const vr = db.collection('visitors').doc(vid(req)), cr = db.collection('meta').doc('visits');
+      const v = await tx.get(vr), c = await tx.get(cr);
+      let n = c.exists ? c.data().count || 0 : 0;
+      if (!v.exists) { n++; tx.set(vr, { at: admin.firestore.FieldValue.serverTimestamp() }); tx.set(cr, { count: n }); }
+      return n;
+    });
+    res.json({ count: total });
+  } catch (e) { console.error(e); res.status(500).json({ error: 'সমস্যা হয়েছে' }); }
 });
 
 // সেটআপ ঠিক আছে কি না দেখার জন্য (ইমেইল ঠিকানা আংশিক ঢাকা থাকে)

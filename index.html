@@ -203,6 +203,7 @@ input[type=date]{min-height:46px}
   <button class="btn big" id="bl"><i class="ic" data-ic="link" data-s="40"></i><span>লিঙ্ক তৈরি<small>কারণ, চিঠি ও বেলুনের বার্তাসহ অ্যানিমেশনওয়ালা লিঙ্ক</small></span></button>
   <button class="btn big" id="bc"><i class="ic" data-ic="card" data-s="40"></i><span>কার্ড বানান<small>নিজের লেখা ও ছবিসহ সুন্দর কার্ড, ছবি হিসেবে ডাউনলোড</small></span></button>
   <button class="btn big" id="bg"><i class="ic" data-ic="grid" data-s="40"></i><span>কার্ড গ্যালারি<small>রেডিমেড কার্ড দেখে পছন্দ করুন ও নিজের মতো বানান</small></span></button>
+  <div class="box" id="vbox" hidden style="margin-top:14px"><h3><i class="ic" data-ic="users"></i> মোট ভিজিটর</h3><div class="rta"><b id="vc"></b><small>জন এই ওয়েবসাইটে এসেছেন</small></div></div>
   <div class="box" id="rbox" style="margin-top:14px">
     <h3><i class="ic" data-ic="star"></i> ব্যবহারকারীদের রেটিং</h3>
     <div class="rtt"><div class="rta"><b id="r-avg">–</b><small>৫ এর মধ্যে</small></div><div><div class="rst" id="r-st"></div><small id="r-cnt">লোড হচ্ছে…</small></div></div>
@@ -385,7 +386,10 @@ const UPDATES=[
  {v:'3.3',d:'২২ ডিসেম্বর ২০২৬',t:'দুপুর ২:২৯'},
  {v:'3.4',d:'২২ ডিসেম্বর ২০২৬',t:'দুপুর ২:৩৪'},
  {v:'3.5',d:'২২ ডিসেম্বর ২০২৬',t:'দুপুর ২:৩৫'},
- {v:'3.6',d:'২২ ডিসেম্বর ২০২৬',t:'দুপুর ৩:১৭'}
+ {v:'3.6',d:'২২ ডিসেম্বর ২০২৬',t:'দুপুর ৩:১৭'},
+ {v:'3.7',d:'২২ ডিসেম্বর ২০২৬',t:'দুপুর ৩:৫০'},
+ {v:'3.8',d:'২২ ডিসেম্বর ২০২৬',t:'দুপুর ৩:৫১'},
+ {v:'3.9',d:'২২ ডিসেম্বর ২০২৬',t:'দুপুর ৩:৫২'}
 ];
 
 
@@ -927,13 +931,14 @@ function renderRating(d){const c=d.count||0;$('#r-avg').textContent=c?bn(d.avg.t
   const mx=Math.max(1,...d.dist);$('#r-ds').replaceChildren(...[5,4,3,2,1].map(s=>{const r=H('div','rrow'),n=d.dist[s-1]||0;
     r.innerHTML=`<span>${bn(s)}</span>${star1(true,14)}<div class="rbar"><i style="width:${n/mx*100}%"></i></div><em>${bn(n)}</em>`;return r}))}
 async function loadRating(){try{renderRating(await (await fetch('/api/rating')).json())}catch(e){$('#r-cnt').textContent='রেটিং এখন দেখানো যাচ্ছে না'}}
-async function sendRating(n){const m=$('#r-ms');m.textContent='পাঠানো হচ্ছে…';
+const lockRate=()=>[...$('#r-in').children].forEach(b=>b.disabled=true);
+async function sendRating(n){if(mine)return;const m=$('#r-ms');m.textContent='পাঠানো হচ্ছে…';
   try{const r=await fetch('/api/rating',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stars:n})}),j=await r.json();
     if(!r.ok){m.textContent=j.error||'রেটিং দেওয়া যায়নি';return}
-    mine=n;try{localStorage.setItem('mb_rate',n)}catch(e){}paintIn(n);renderRating(j);m.textContent='ধন্যবাদ! আপনার রেটিং: '+bn(n)+' স্টার (বদলাতে চাইলে আবার ট্যাপ করুন)'}
+    mine=n;try{localStorage.setItem('mb_rate',n)}catch(e){}paintIn(n);lockRate();renderRating(j);m.textContent='ধন্যবাদ! আপনার রেটিং: '+bn(n)+' স্টার'}
   catch(e){m.textContent='রেটিং দেওয়া যায়নি, পরে চেষ্টা করুন'}}
 [1,2,3,4,5].forEach(i=>{const b=H('button');b.type='button';b.setAttribute('aria-label',bn(i)+' স্টার');b.onmouseenter=()=>paintIn(i);b.onmouseleave=()=>paintIn(mine);b.onclick=()=>sendRating(i);$('#r-in').append(b)});
-paintIn(mine);if(mine)$('#r-ms').textContent='আপনার রেটিং: '+bn(mine)+' স্টার (বদলাতে চাইলে আবার ট্যাপ করুন)';
+paintIn(mine);if(mine){lockRate();$('#r-ms').textContent='আপনার রেটিং: '+bn(mine)+' স্টার'}
 loadRating();
 
 /* ===== রিঅ্যাকশন, দেয়াল, ক্যালেন্ডার, কাউন্টডাউন, ইনস্টল ===== */
@@ -989,6 +994,11 @@ $('#inst').onclick=async()=>{const u=navigator.userAgent;
   await new Promise(r=>{addEventListener('dpready',r,{once:true});setTimeout(r,3500)});b.disabled=false;
   if(window.__dp)askInstall().catch(()=>toast('বাটনটি আবার চাপুন'));else toast('অ্যাপটি আগে থেকে থাকতে পারে। না থাকলে ব্রাউজারের মেনু থেকে "Install app" চাপুন')};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+/* ===== ভিজিটর সংখ্যা ===== */
+(async()=>{const box=$('#vbox'),num=$('#vc'),note=num.nextElementSibling;box.hidden=false;num.textContent='…';
+  try{const r=await fetch('/api/visit',{method:'POST'});if(!r.ok)throw r.status;num.textContent=bn((await r.json()).count)}
+  catch(e){num.textContent='–';note.textContent='সংখ্যা আনা যাচ্ছে না'+(typeof e==='number'?' (কোড '+e+')':'')}})();
 
 $$('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,+e.dataset.s||24));setFav('logo');
 const rw=location.pathname.match(/^\/([rw])\/([a-z0-9]+)$/);
