@@ -50,7 +50,7 @@ const record = ip => {
 };
 app.get('/api/status', (req, res) => { const m = sleepMinutes(); res.json({ sleeping: m > 0, minutes: m }); });
 
-const OCC = ['birthday', 'eid', 'newyear', 'wedding', 'love', 'congrats', 'thanks', 'wish', 'custom'];
+const OCC = ['birthday', 'eid', 'newyear', 'wedding', 'love', 'congrats', 'thanks', 'wish', 'sorry', 'exam', 'custom'];
 const clean = b => ({
   occ: OCC.includes(b.occ) ? b.occ : 'birthday', title: S(b.title, 40), sub: S(b.sub, 60), pre: S(b.pre, 60),
   theme: Array.isArray(b.theme) && b.theme.length === 3 && b.theme.every(c => /^#[0-9a-fA-F]{6}$/.test(c)) ? b.theme : null,
@@ -59,7 +59,8 @@ const clean = b => ({
   name: S(b.name, 40), age: S(b.age, 3), from: S(b.from, 40),
   reasons: A(b.reasons, 5).map(x => S(x, 120)),
   balloons: A(b.balloons, 4).map(x => S(x, 120)),
-  letter: S(b.letter, 1500), sign: S(b.sign, 40)
+  letter: S(b.letter, 1500), sign: S(b.sign, 40),
+  cake: b.cake === true, salami: S(b.salami, 80), wheel: A(b.wheel, 6).map(x => S(x, 40)).filter(Boolean)
 });
 
 app.post('/api/cards', async (req, res) => {
@@ -85,7 +86,11 @@ app.post('/api/cards', async (req, res) => {
     const id = crypto.randomBytes(6).toString('base64url').replace(/[-_]/g, 'x').toLowerCase();
     await col().doc(id).set({ data, lock, openAt, maxViews, views: 0, expireAt: new Date((openAt || now) + 30 * 864e5), createdAt: admin.firestore.FieldValue.serverTimestamp() });
     record(req.ip);
-    res.json({ id });
+    // রিঅ্যাকশন আলাদা থাকে, কার্ড মুছে গেলেও প্রেরক দেখতে পায়
+    let k = secret();
+    try { await db.collection('reactions').doc(id).set({ name: data.name, key: sha(k), counts: {}, total: 0, expireAt: new Date((openAt || now) + 30 * 864e5) }); }
+    catch (e) { console.error('reaction ডকুমেন্ট হয়নি:', e.message); k = ''; }
+    res.json({ id, k });
   } catch (e) { console.error(e); res.status(500).json({ error: 'সেভ হয়নি, আবার চেষ্টা করুন' }); }
 });
 
@@ -203,6 +208,100 @@ app.post('/api/rating', async (req, res) => {
 // সেটআপ ঠিক আছে কি না দেখার জন্য (ইমেইল ঠিকানা আংশিক ঢাকা থাকে)
 app.get('/api/health', (req, res) => res.json({ db: !!db, mail: !!process.env.RESEND_API_KEY, to: (process.env.ADMIN_EMAIL || 'masudbd10k@gmail.com').replace(/^(.).*(@.+)$/, '$1***$2') }));
 
+// ---- রিঅ্যাকশন ও বন্ধুদের দেয়াল ----
+const REACT = ['love', 'happy', 'wow', 'touched'], hitMap = new Map();
+const tooMany = (k, max) => {
+  const t = Date.now(), a = (hitMap.get(k) || []).filter(x => t - x < HOUR);
+  if (a.length >= max) return true;
+  a.push(t); hitMap.set(k, a); return false;
+};
+const secret = () => crypto.randomBytes(12).toString('hex');
+const sha = v => crypto.createHash('sha256').update(String(v)).digest('hex');
+const okId = v => /^[a-z0-9]{4,20}$/.test(v);
+const expired = d => d.expireAt && (d.expireAt.toMillis ? d.expireAt.toMillis() : +new Date(d.expireAt)) < Date.now();
+const api = fn => async (req, res) => {
+  if (!db) return res.status(503).json({ error: 'ডাটাবেস সেটআপ করা নেই' });
+  if (!okId(req.params.id || 'none')) return res.status(404).json({ error: 'পাওয়া যায়নি' });
+  try { await fn(req, res); } catch (e) { console.error(e); res.status(500).json({ error: 'সমস্যা হয়েছে' }); }
+};
+const gone = res => res.status(404).json({ error: 'পাওয়া যায়নি' });
+
+app.post('/api/react/:id', api(async (req, res) => {
+  const r = req.body.r;
+  if (!REACT.includes(r)) return res.status(400).json({ error: 'ভুল রিঅ্যাকশন' });
+  if (tooMany('rx' + req.params.id + req.ip, 3)) return res.status(429).json({ error: 'একটু পরে চেষ্টা করুন' });
+  const ref = db.collection('reactions').doc(req.params.id);
+  const ok = await db.runTransaction(async tx => {
+    const s = await tx.get(ref);
+    if (!s.exists || expired(s.data()) || (s.data().total || 0) >= 30) return false;
+    const d = s.data();
+    tx.update(ref, { counts: { ...d.counts, [r]: (d.counts[r] || 0) + 1 }, total: (d.total || 0) + 1 });
+    return true;
+  });
+  ok ? res.json({ ok: true }) : gone(res);
+}));
+app.post('/api/react/:id/view', api(async (req, res) => {
+  const s = await db.collection('reactions').doc(req.params.id).get();
+  if (!s.exists || expired(s.data()) || s.data().key !== sha(req.body.k)) return gone(res);
+  res.json({ name: s.data().name, counts: s.data().counts });
+}));
+
+const walls = () => db.collection('walls');
+app.post('/api/walls', api(async (req, res) => {
+  const name = S(req.body.name, 40).trim();
+  if (!name) return res.status(400).json({ error: 'নাম দিন' });
+  if (tooMany('wall' + req.ip, 3)) return res.status(429).json({ error: 'এক ঘণ্টায় সর্বোচ্চ ৩টি দেয়াল বানানো যায়' });
+  const id = crypto.randomBytes(8).toString('hex'), k = secret();
+  await walls().doc(id).set({ name, title: S(req.body.title, 60).trim(), key: sha(k), entries: [], expireAt: new Date(Date.now() + 30 * 864e5) });
+  res.json({ id, k });
+}));
+app.get('/api/walls/:id', api(async (req, res) => {
+  const s = await walls().doc(req.params.id).get();
+  if (!s.exists || expired(s.data())) return gone(res);
+  const { name, title, entries } = s.data();
+  res.json({ name, title, entries });
+}));
+app.post('/api/walls/:id', api(async (req, res) => {
+  const n = S(req.body.n, 40).trim(), m = S(req.body.m, 200).trim();
+  if (!n || !m) return res.status(400).json({ error: 'নাম ও বার্তা দিন' });
+  if (tooMany('we' + req.params.id + req.ip, 5)) return res.status(429).json({ error: 'একটু পরে আবার লিখুন' });
+  const ref = walls().doc(req.params.id);
+  const code = await db.runTransaction(async tx => {
+    const s = await tx.get(ref);
+    if (!s.exists || expired(s.data())) return 404;
+    const entries = s.data().entries || [];
+    if (entries.length >= 50) return 409;
+    tx.update(ref, { entries: [...entries, { i: secret(), n, m }] });
+    return 200;
+  });
+  code === 200 ? res.json({ ok: true }) : code === 409 ? res.status(409).json({ error: 'দেয়াল ভরে গেছে (৫০টি)' }) : gone(res);
+}));
+app.delete('/api/walls/:id/:entry', api(async (req, res) => {
+  const ref = walls().doc(req.params.id);
+  const ok = await db.runTransaction(async tx => {
+    const s = await tx.get(ref);
+    if (!s.exists || s.data().key !== sha(req.body.k)) return false;
+    tx.update(ref, { entries: s.data().entries.filter(e => e.i !== req.params.entry) });
+    return true;
+  });
+  ok ? res.json({ ok: true }) : res.status(403).json({ error: 'অনুমতি নেই' });
+}));
+
+// ---- অ্যাপের মতো ইনস্টল (PWA) ----
+app.get('/manifest.webmanifest', (req, res) => res.type('application/manifest+json').send(JSON.stringify({
+  name: 'মনের বার্তা', short_name: 'মনের বার্তা', lang: 'bn', start_url: '/', scope: '/', display: 'standalone',
+  background_color: '#6a11cb', theme_color: '#e91e8c',
+  icons: [192, 512].map(z => ({ src: `/icon-${z}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose: 'any maskable' }))
+})));
+[192, 512].forEach(z => app.get(`/icon-${z}.png`, (req, res) => res.sendFile(path.join(__dirname, `icon-${z}.png`))));
+// শুধু হোমপেজ অফলাইনে রাখা হয়; বার্তার লিঙ্ক ও API কখনও ক্যাশ হয় না
+const SW = `self.addEventListener('install',e=>{e.waitUntil(caches.open('mb1').then(c=>c.add('/')));self.skipWaiting()});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.mode!=='navigate'||u.pathname!=='/')return;
+e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open('mb1').then(x=>x.put('/',c))}return r}).catch(()=>caches.match('/')))});`;
+app.get('/sw.js', (req, res) => res.type('application/javascript').send(SW));
+
 app.get('/', page);
+app.get('/r/:id', page);
+app.get('/w/:id', page);
 app.get('/c/:id', page);
 app.listen(process.env.PORT || 3000, () => console.log('মনের বার্তা চালু হয়েছে'));
