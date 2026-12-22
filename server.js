@@ -60,7 +60,8 @@ const clean = b => ({
   reasons: A(b.reasons, 5).map(x => S(x, 120)),
   balloons: A(b.balloons, 4).map(x => S(x, 120)),
   letter: S(b.letter, 1500), sign: S(b.sign, 40),
-  cake: b.cake === true, salami: S(b.salami, 80), wheel: A(b.wheel, 6).map(x => S(x, 40)).filter(Boolean)
+  cake: b.cake === true, style: ['cine', 'letter'].includes(b.style) ? b.style : '', last: S(b.last, 120),
+  songs: A(b.songs, 4).filter(x => /^[A-Za-z0-9]{22}$/.test(x)), salami: S(b.salami, 80), wheel: A(b.wheel, 6).map(x => S(x, 40)).filter(Boolean)
 });
 
 app.post('/api/cards', async (req, res) => {
@@ -94,7 +95,7 @@ app.post('/api/cards', async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json({ error: 'সেভ হয়নি, আবার চেষ্টা করুন' }); }
 });
 
-const waitInfo = d => ({ wait: true, openAt: d.openAt, now: Date.now(), name: d.data.name, occ: d.data.occ, theme: d.data.theme });
+const waitInfo = d => ({ wait: true, openAt: d.openAt, now: Date.now(), name: d.data.name, occ: d.data.occ, theme: d.data.theme, style: d.data.style });
 // একবার দেখানো: সময় হয়েছে কি না দেখা, পিন মেলানো, দেখার সংখ্যা গোনা, সীমা পূর্ণ হলে ডকুমেন্ট মুছে ফেলা
 const take = (id, pin) => db.runTransaction(async tx => {
   const ref = col().doc(id), s = await tx.get(ref);
@@ -118,7 +119,7 @@ app.get('/api/cards/:id', async (req, res) => {
     if (!s.exists) return res.status(404).json({ error: 'পাওয়া যায়নি' });
     const d = s.data();
     if (d.openAt && Date.now() < d.openAt) return res.json(waitInfo(d));
-    if (d.lock) return res.json({ locked: true, name: d.data.name, occ: d.data.occ, theme: d.data.theme });
+    if (d.lock) return res.json({ locked: true, name: d.data.name, occ: d.data.occ, theme: d.data.theme, style: d.data.style });
     send(res, await take(req.params.id, ''));
   } catch (e) { console.error(e); res.status(500).json({ error: 'সমস্যা হয়েছে' }); }
 });
@@ -303,6 +304,46 @@ app.delete('/api/walls/:id/:entry', api(async (req, res) => {
   ok ? res.json({ ok: true }) : res.status(403).json({ error: 'অনুমতি নেই' });
 }));
 
+// ---- পালানো "না" বাটন ও বন্ধুত্ব কুইজ (সঠিক উত্তর শুধু সার্ভারে থাকে) ----
+const fun = () => db.collection('funLinks');
+app.post('/api/fun', api(async (req, res) => {
+  const b = req.body, type = b.type === 'quiz' ? 'quiz' : 'ask', from = S(b.from, 40).trim();
+  const q = S(b.q, 120).trim();
+  const qs = A(b.qs, 10).map(x => ({ q: S(x && x.q, 120).trim(), o: A(x && x.o, 3).map(v => S(v, 60).trim()), a: [0, 1, 2].includes(x && x.a) ? x.a : 0 }))
+    .filter(x => x.q && x.o.length === 3 && x.o.every(Boolean));
+  if (!from || (type === 'ask' ? !q : !qs.length)) return res.status(400).json({ error: 'সব ঘর পূরণ করুন' });
+  if (tooMany('fun' + req.ip, 6)) return res.status(429).json({ error: 'একটু পরে আবার বানান' });
+  const id = crypto.randomBytes(8).toString('hex'), k = secret();
+  await fun().doc(id).set({ type, from, q, qs, key: sha(k), results: [], expireAt: new Date(Date.now() + 30 * 864e5) });
+  res.json({ id, k });
+}));
+app.get('/api/fun/:id', api(async (req, res) => {
+  const s = await fun().doc(req.params.id).get();
+  if (!s.exists || expired(s.data())) return gone(res);
+  const d = s.data();
+  res.json({ type: d.type, from: d.from, q: d.q, qs: d.qs.map(x => ({ q: x.q, o: x.o })) });
+}));
+app.post('/api/fun/:id/answer', api(async (req, res) => {
+  const n = S(req.body.name, 40).trim(), picks = A(req.body.picks, 10);
+  if (!n) return res.status(400).json({ error: 'নাম দিন' });
+  if (tooMany('ans' + req.params.id + req.ip, 5)) return res.status(429).json({ error: 'একটু পরে চেষ্টা করুন' });
+  const ref = fun().doc(req.params.id);
+  const out = await db.runTransaction(async tx => {
+    const s = await tx.get(ref);
+    if (!s.exists || expired(s.data())) return null;
+    const d = s.data(), score = d.qs.filter((x, i) => x.a === picks[i]).length;
+    if (d.results.length < 100) tx.update(ref, { results: [...d.results, { n, s: score }] });
+    return { score, total: d.qs.length };
+  });
+  out ? res.json(out) : gone(res);
+}));
+app.post('/api/fun/:id/view', api(async (req, res) => {
+  const s = await fun().doc(req.params.id).get();
+  if (!s.exists || expired(s.data()) || s.data().key !== sha(req.body.k)) return gone(res);
+  const d = s.data();
+  res.json({ type: d.type, total: d.qs.length, results: d.results });
+}));
+
 // ---- অ্যাপের মতো ইনস্টল (PWA) ----
 app.get('/manifest.webmanifest', (req, res) => res.type('application/manifest+json').send(JSON.stringify({
   name: 'মনের বার্তা', short_name: 'মনের বার্তা', lang: 'bn', start_url: '/', scope: '/', display: 'standalone',
@@ -319,5 +360,6 @@ app.get('/sw.js', (req, res) => res.type('application/javascript').send(SW));
 app.get('/', page);
 app.get('/r/:id', page);
 app.get('/w/:id', page);
+app.get('/f/:id', page);
 app.get('/c/:id', page);
 app.listen(process.env.PORT || 3000, () => console.log('মনের বার্তা চালু হয়েছে'));
