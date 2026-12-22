@@ -17,6 +17,8 @@ try {
 } catch (e) { console.error('সার্ভিস অ্যাকাউন্ট JSON ঠিক নেই:', e.message); }
 
 const app = express();
+app.set('trust proxy', 1); // হোস্টিংয়ের প্রক্সির পেছনে প্রকৃত IP পেতে (সীমা ও রেটিংয়ের জন্য জরুরি)
+app.use((req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'SAMEORIGIN' }); next(); });
 app.use(express.json({ limit: '1200kb' }));
 const page = (req, res) => res.sendFile(path.join(__dirname, 'index.html'));
 const col = () => db.collection('wishCards');
@@ -127,16 +129,18 @@ app.post('/api/cards/:id/open', async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json({ error: 'সমস্যা হয়েছে' }); }
 });
 
-// ---- অ্যাডমিনকে পরামর্শ: Firestore-এ জমা + Resend দিয়ে মেইল ----
-// Environment: RESEND_API_KEY (দরকারি), ADMIN_EMAIL (ঐচ্ছিক, ডিফল্ট masudbd10k@gmail.com), MAIL_FROM (ঐচ্ছিক)
-const fbHits = new Map();
+// ---- মতামত, পরামর্শ ও অভিযোগ: Firestore-এ জমা + Resend দিয়ে আপনার ইমেইলে স্বয়ংক্রিয় মেইল ----
+// Environment: RESEND_API_KEY (দরকারি), ADMIN_EMAIL (আপনার ব্যক্তিগত ইমেইল, ডিফল্ট masudbd10k@gmail.com), MAIL_FROM (ঐচ্ছিক)
+const fbHits = new Map(), TYPES = ['মতামত', 'আইডিয়া', 'সমস্যা', 'অভিযোগ', 'শুভেচ্ছা'], MAILRE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 app.post('/api/feedback', async (req, res) => {
   const b = req.body || {}, text = S(b.text, 1000).trim();
+  if (b.hp) return res.json({ ok: true });                                   // বট-ফাঁদ: লুকানো ঘর ভরা থাকলে চুপচাপ বাদ
+  if (!(Number(b.t) >= 1500)) return res.status(400).json({ error: 'একটু সময় নিয়ে লিখে পাঠান' }); // খুব দ্রুত পাঠানো = বট
   if (text.length < 5) return res.status(400).json({ error: 'কয়েকটি শব্দ লিখুন' });
   const k = req.ip, t = Date.now(), hits = (fbHits.get(k) || []).filter(x => t - x < 6e5);
   if (hits.length >= 5) return res.status(429).json({ error: 'একটু পরে আবার পাঠান' });
   hits.push(t); fbHits.set(k, hits);
-  const type = ['আইডিয়া', 'সমস্যা', 'শুভেচ্ছা'].includes(b.type) ? b.type : 'আইডিয়া';
+  const type = TYPES.includes(b.type) ? b.type : 'মতামত';
   const f = { text, type, name: S(b.name, 40).trim(), contact: S(b.contact, 80).trim() };
   let saved = false, mailed = false;
   if (db) {
@@ -152,8 +156,9 @@ app.post('/api/feedback', async (req, res) => {
         body: JSON.stringify({
           from: process.env.MAIL_FROM || 'মনের বার্তা <onboarding@resend.dev>',
           to: [process.env.ADMIN_EMAIL || 'masudbd10k@gmail.com'],
-          subject: ('মনের বার্তা: নতুন ' + type).slice(0, 100),
-          text: `ধরন: ${type}\nনাম: ${f.name || '—'}\nযোগাযোগ: ${f.contact || '—'}\n\n${text}`
+          reply_to: MAILRE.test(f.contact) ? f.contact : undefined,
+          subject: ((type === 'অভিযোগ' ? '[অভিযোগ] ' : '') + 'মনের বার্তা: নতুন ' + type).slice(0, 100),
+          text: `ধরন: ${type}\nনাম: ${f.name || '—'}\nযোগাযোগ: ${f.contact || '—'}\n\n${text}`   // শুধু সাধারণ লেখা, HTML নয়
         })
       });
       mailed = r.ok;
@@ -162,6 +167,41 @@ app.post('/api/feedback', async (req, res) => {
   }
   saved || mailed ? res.json({ ok: true }) : res.status(503).json({ error: 'এখন পাঠানো যাচ্ছে না' });
 });
+
+// ---- রেটিং: ১–৫ স্টার, একজনের (IP-র হ্যাশ) একটি ভোট (আবার দিলে আগেরটি বদলায়), মোট ও গড় সবাই দেখতে পাবে ----
+// Environment (ঐচ্ছিক): HASH_SALT = যেকোনো গোপন লেখা (IP হ্যাশ করার জন্য)
+const SALT = process.env.HASH_SALT || 'mon-er-barta', rtHits = new Map();
+const vid = req => crypto.createHash('sha256').update(SALT + '|' + req.ip).digest('hex').slice(0, 40);
+const pubRating = d => { const c = d.count || 0; return { count: c, avg: c ? Math.round(d.sum / c * 10) / 10 : 0, dist: d.dist || [0, 0, 0, 0, 0] }; };
+app.get('/api/rating', async (req, res) => {
+  if (!db) return res.json(pubRating({}));
+  try { const s = await db.collection('meta').doc('rating').get(); res.json(pubRating(s.exists ? s.data() : {})); }
+  catch (e) { res.json(pubRating({})); }
+});
+app.post('/api/rating', async (req, res) => {
+  if (!db) return res.status(503).json({ error: 'এখন রেটিং নেওয়া যাচ্ছে না' });
+  const stars = parseInt(req.body && req.body.stars);
+  if (!(stars >= 1 && stars <= 5)) return res.status(400).json({ error: '১ থেকে ৫ স্টার দিন' });
+  const k = req.ip, t = Date.now(), hits = (rtHits.get(k) || []).filter(x => t - x < HOUR);
+  if (hits.length >= 6) return res.status(429).json({ error: 'একটু পরে আবার চেষ্টা করুন' });
+  hits.push(t); rtHits.set(k, hits);
+  try {
+    const out = await db.runTransaction(async tx => {
+      const rr = db.collection('meta').doc('rating'), vr = db.collection('ratingVoters').doc(vid(req));
+      const rs = await tx.get(rr), vs = await tx.get(vr);
+      const d = rs.exists ? rs.data() : { sum: 0, count: 0, dist: [0, 0, 0, 0, 0] }, dist = (d.dist || [0, 0, 0, 0, 0]).slice();
+      let sum = d.sum || 0, count = d.count || 0;
+      if (vs.exists) { const old = vs.data().stars; sum -= old; dist[old - 1] = Math.max(0, dist[old - 1] - 1); } else count++;
+      sum += stars; dist[stars - 1]++;
+      tx.set(rr, { sum, count, dist }); tx.set(vr, { stars, at: admin.firestore.FieldValue.serverTimestamp() });
+      return { sum, count, dist };
+    });
+    res.json(pubRating(out));
+  } catch (e) { console.error(e); res.status(500).json({ error: 'রেটিং সেভ হয়নি' }); }
+});
+
+// সেটআপ ঠিক আছে কি না দেখার জন্য (ইমেইল ঠিকানা আংশিক ঢাকা থাকে)
+app.get('/api/health', (req, res) => res.json({ db: !!db, mail: !!process.env.RESEND_API_KEY, to: (process.env.ADMIN_EMAIL || 'masudbd10k@gmail.com').replace(/^(.).*(@.+)$/, '$1***$2') }));
 
 app.get('/', page);
 app.get('/c/:id', page);
