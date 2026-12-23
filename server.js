@@ -8,6 +8,7 @@ const express = require('express');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 const path = require('path');
+const fs = require('fs');
 
 let db = null;
 try {
@@ -361,5 +362,16 @@ app.get('/', page);
 app.get('/r/:id', page);
 app.get('/w/:id', page);
 app.get('/f/:id', page);
-app.get('/c/:id', page);
+// গোপন চিঠির লিঙ্ক শেয়ার করলে আলাদা শিরোনাম দেখায় (নাম বা লেখা প্রকাশ পায় না)
+app.get('/c/:id', async (req, res) => {
+  try {
+    const s = db && await col().doc(req.params.id).get();
+    if (s && s.exists && s.data().data.style === 'letter') {
+      const t = 'তোমার জন্য — একটি তালা দেওয়া চিঠি';
+      return res.type('html').send(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8')
+        .replace(/<title>[^<]*<\/title>/, `<title>${t}</title><meta property="og:title" content="${t}">`));
+    }
+  } catch (e) { console.error(e); }
+  page(req, res);
+});
 app.listen(process.env.PORT || 3000, () => console.log('মনের বার্তা চালু হয়েছে'));
